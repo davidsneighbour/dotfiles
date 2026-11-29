@@ -4,13 +4,20 @@
 #
 # @see https://github.com/anishathalye/dotbot for more info
 ################################################################################
-# AI tooling bootstrap (Ollama and related activation/install commands).
+# AI tool configuration links, and the restore and links of the tracked
+# third-party agent skills. Your own skills are not linked here: `skillz`
+# links them (see bashrc/helpers/skillz).
+#
+# force: false for every link. relink: true still repairs a missing or wrong
+# link, but a real file or folder at a link path makes Dotbot stop with an
+# error. With force: true, Dotbot deletes it (shutil.rmtree for a folder), and
+# folders such as ~/.hermes or ~/.ollama can hold gigabytes of local data.
 
 - defaults:
     link:
       create: true
       relink: true
-      force: true
+      force: false
 
 - clean: ["~"]
 
@@ -35,11 +42,9 @@
     ~/.codex/AGENTS.md:
       path: configs/agents/global-agents-instructions.md
     # Topic-specific global instructions, read on demand through the router
-    # table in global-agents-instructions.md. force: false keeps a real
-    # folder at this path; Dotbot then reports an error instead of deleting it.
+    # table in global-agents-instructions.md.
     ~/.config/agents/instructions:
       path: configs/agents/instructions
-      force: false
 
 # Third-party agent skills: restore the skills recorded in
 # configs/agents/skills-lock.json (never updates them) and link them into

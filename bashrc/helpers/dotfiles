@@ -72,9 +72,10 @@ ensure_dotbot_ready() {
   fi
 }
 
-# Refuse to run when a regular file replaced one of the AI config links:
-# Dotbot links with force: true and would overwrite the unsaved changes.
-# A missing or wrong link is fine here, because Dotbot creates or fixes it.
+# Refuse to run when a regular file replaced one of the AI config links. The
+# AI profile links with force: false, so Dotbot would also stop at that file;
+# this check stops earlier and explains how to merge the file into the
+# repository copy. A missing or wrong link is fine here: Dotbot fixes it.
 ensure_ai_config_links_safe() {
   local checkup="${REPO_ROOT}/tools/system-checkup/system-checkup"
   local output=''
@@ -82,7 +83,7 @@ ensure_ai_config_links_safe() {
 
   output="$("${checkup}" --check 40-ai-config-links 2>&1)" || rc="${?}"
   if [[ "${rc}" -eq 3 ]]; then
-    dnb_log error "Dotbot would overwrite AI config files that are no longer links:"
+    dnb_log error "AI config files are no longer links; merge them before running Dotbot:"
     printf '%s\n' "${output}" >&2
     exit 1
   fi

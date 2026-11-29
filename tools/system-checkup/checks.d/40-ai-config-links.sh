@@ -8,8 +8,9 @@
 # Exit status:
 #   0  all links point into the protected repository
 #   1  a link is missing or points elsewhere (running "dotfiles ai" fixes it)
-#   3  a regular file replaced a link; Dotbot would overwrite it (force: true),
-#      so the "dotfiles" helper refuses to run until it is merged by hand
+#   3  a regular file replaced a link; it holds changes that are not in the
+#      repository, so the "dotfiles" helper refuses to run until it is merged
+#      by hand (Dotbot itself would also stop there, because of force: false)
 
 # Checks run through system-checkup, which exports SYSTEM_CHECKUP_DIR.
 : "${SYSTEM_CHECKUP_DIR:?run this check with: system-checkup --check <name>}"

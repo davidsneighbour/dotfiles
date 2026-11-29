@@ -32,7 +32,7 @@ Bash helpers are standalone helper commands unless noted otherwise. Several Type
 
 Dotbot wrapper that runs a selected `configs/dotbot/config*.yaml` profile via the brew-installed `dotbot` binary.
 
-Before Dotbot runs, it runs the system checkup `40-ai-config-links`. When a regular file replaced `~/.claude/settings.json` or `~/.codex/config.toml`, it stops, because Dotbot (`force: true`) would overwrite that file. Merge the file into the repository copy, delete it, and run `dotfiles ai` again.
+Before Dotbot runs, it runs the system checkup `40-ai-config-links`. When a regular file replaced `~/.claude/settings.json` or `~/.codex/config.toml`, it stops, because that file holds changes that are not in the repository. The AI profile links with `force: false`, so Dotbot itself would also stop at that file instead of overwriting it; the check stops earlier and explains the fix. Merge the file into the repository copy, delete it, and run `dotfiles ai` again.
 
 CLI option notes:
 

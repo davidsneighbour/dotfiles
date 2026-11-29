@@ -12,7 +12,7 @@ The [Dotbot AI profile](../dotbot/config.ai.yaml) links this source to `~/.claud
 
 The global file holds only the rules that apply to every session. Rules for one topic are in separate files in [instructions/](instructions/). The agents read them only when a task needs them, so a session does not load rules that it does not use.
 
-The Dotbot AI profile links `~/.config/agents/instructions` to `configs/agents/instructions`. Claude Code and Codex use the same folder. Nothing is copied into `~/.claude/` or `~/.codex/`. The link has `force: false`: if a real folder is at that path, Dotbot reports an error and does not delete it. A missing or wrong link is repaired by the next `dotfiles ai` run.
+The Dotbot AI profile links `~/.config/agents/instructions` to `configs/agents/instructions`. Claude Code and Codex use the same folder. Nothing is copied into `~/.claude/` or `~/.codex/`. The AI profile links everything with `force: false`: if a real file or folder is at a link path, Dotbot reports an error and does not delete it. A missing or wrong link is repaired by the next `dotfiles ai` run.
 
 The agents do not load these files automatically. The section "Topic-specific instructions" in the global file is a router table: it lists each file with its absolute path below `~/.config/agents/instructions/` and the condition for reading it. The agent reads the table and then reads the files that apply to the task. Do not replace the table with an import of all files (for example the `@path` import of Claude Code), because that loads every file in every session.
 
