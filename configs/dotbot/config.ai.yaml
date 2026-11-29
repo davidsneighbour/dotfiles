@@ -21,9 +21,9 @@
 
 - clean: ["~"]
 
+# ~/.agents is not linked: it is a real folder that holds local state only
+# (the skillz links in ~/.agents/skills and the global skills CLI lockfile).
 - link:
-    ~/.agents:
-      path: ${HOME}/github.com/davidsneighbour/dotfiles-protected/ai-configs/agents
     ~/.claude/settings.json:
       path: ${HOME}/github.com/davidsneighbour/dotfiles-protected/ai-configs/claude/settings.json
     ~/.codex/config.toml:
