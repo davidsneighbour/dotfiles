@@ -6,6 +6,7 @@ import {
   layoutBars,
   loadConfig,
   type Monitor,
+  parseArguments,
   parseIniSection,
   parseMonitors,
   parseStarterConfig,
@@ -190,4 +191,33 @@ test("without labels there are no label bars", () => {
 
 test("shell quoting survives single quotes", () => {
   assert.equal(shellQuote("it's"), `'it'\\''s'`);
+});
+
+test("the timer arguments --close --session --delay are accepted", () => {
+  const options = parseArguments([
+    "--close",
+    "--session",
+    "abc",
+    "--delay",
+    "30",
+  ]);
+  assert.notEqual(options, "help");
+  if (options !== "help") {
+    assert.equal(options.command, "close");
+    assert.equal(options.session, "abc");
+    assert.equal(options.delaySeconds, 30);
+  }
+});
+
+test("--delay needs whole seconds from 1 to 3600 and works only with --close", () => {
+  for (const value of ["0", "3601", "1.5", "-1", "abc", "30; true"]) {
+    assert.throws(
+      () => parseArguments(["--close", "--delay", value]),
+      /--delay/,
+    );
+  }
+  assert.throws(
+    () => parseArguments(["--open", "--delay", "30"]),
+    /only with --close/,
+  );
 });

@@ -53,7 +53,7 @@ Polybar 3.7 draws only horizontal bars. The side bar is therefore a stack of sma
 1. Reads the configuration, the colours from `configs/session/polybar/configs/01-colours.ini`, and the font families from `01-fonts.ini`. The side bar thus uses the same design as the top bar, with larger font sizes.
 2. Gets the primary monitor from `polybar --list-monitors` and writes the bar configuration to `${XDG_RUNTIME_DIR}/dnb-browser-starter/bars-<token>.ini`.
 3. Starts one Polybar process for each bar. The bars use `override-redirect = true`, so i3 does not manage them or reserve space for them; they cover the windows below them. They start below the top bar (`top_offset_pixels`).
-4. Starts a timer (`sh -c 'sleep N; exec browser-starter.ts --close --session <token>'`). The token makes sure that an old timer never closes a newer bar.
+4. Starts a timer (`browser-starter.ts --close --session <token> --delay N`), directly and without a shell. It waits `N` seconds and then closes the bar. The token makes sure that an old timer never closes a newer bar.
 5. Writes the process IDs to `${XDG_RUNTIME_DIR}/dnb-browser-starter/state.json`.
 
 `--close` stops only the Polybar processes whose command line contains that session's bar configuration, so the top bar is never affected. Polybar runs the click commands; a profile click runs `--launch <directory>`, which starts Chrome as a separate process and then closes the bar.

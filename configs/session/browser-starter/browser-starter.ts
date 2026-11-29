@@ -988,7 +988,7 @@ function closeSession(sessionToken: string | null): void {
   ) {
     debug(`stopping timer ${String(timer)}`);
     try {
-      // The timer is a process group leader (sh and its sleep).
+      // The timer is a process group leader (spawned with detached: true).
       process.kill(-timer, "SIGTERM");
     } catch {
       // Already gone.
@@ -1051,23 +1051,22 @@ async function openSession(configFile: string): Promise<void> {
     closeSync(logFd);
   }
 
-  // The timer is `sh` running `sleep`, then it replaces itself with
-  // `browser-starter --close --session TOKEN`. An old timer never closes a
-  // newer session, because the token no longer matches.
-  const timer = spawn(
-    "/bin/sh",
-    [
-      "-c",
-      'sleep "$1"; shift; exec "$@"',
-      `${COMMAND_NAME}-timer`,
-      String(config.bar.timeoutSeconds),
-      ...scriptCommand(configFile),
-      "--close",
-      "--session",
-      token,
-    ],
-    { detached: true, stdio: "ignore" },
-  );
+  // The timer is `browser-starter --close --session TOKEN --delay SECONDS`,
+  // started directly without a shell. It waits, then closes the session. An
+  // old timer never closes a newer session, because the token no longer
+  // matches.
+  const [timerExecutable, ...timerArguments] = [
+    ...scriptCommand(configFile),
+    "--close",
+    "--session",
+    token,
+    "--delay",
+    String(config.bar.timeoutSeconds),
+  ];
+  const timer = spawn(timerExecutable, timerArguments, {
+    detached: true,
+    stdio: "ignore",
+  });
   timer.unref();
 
   const state: SessionState = {
@@ -1187,6 +1186,7 @@ Commands:
 Options:
   --config FILE         Configuration file (default: ${path.relative(REPO_ROOT, DEFAULT_CONFIG_FILE)}).
   --session TOKEN       With --close: close only this session (used by the timer).
+  --delay SECONDS       With --close: wait 1 to 3600 seconds first (used by the timer).
   --verbose             Print each step on stderr.
   --help                Show this help.
 
@@ -1210,18 +1210,20 @@ type Command =
   | "list-profiles"
   | "check";
 
-interface Options {
+export interface Options {
   command: Command;
   configFile: string;
   directory: string | null;
   session: string | null;
+  delaySeconds: number | null;
 }
 
-function parseArguments(argv: string[]): Options | "help" {
+export function parseArguments(argv: string[]): Options | "help" {
   let command: Command | null = null;
   let configFile = DEFAULT_CONFIG_FILE;
   let directory: string | null = null;
   let session: string | null = null;
+  let delaySeconds: number | null = null;
 
   const setCommand = (value: Command): void => {
     if (command !== null) {
@@ -1265,6 +1267,22 @@ function parseArguments(argv: string[]): Options | "help" {
         session = takeValue(argument, index);
         index += 1;
         break;
+      case "--delay": {
+        const value = takeValue(argument, index);
+        // Same range as bar.timeout_seconds.
+        if (
+          !/^[0-9]+$/.test(value) ||
+          Number(value) < 1 ||
+          Number(value) > 3600
+        ) {
+          throw new UsageError(
+            `--delay needs whole seconds from 1 to 3600 (got: ${value})`,
+          );
+        }
+        delaySeconds = Number(value);
+        index += 1;
+        break;
+      }
       case "--verbose":
         verbose = true;
         break;
@@ -1279,7 +1297,10 @@ function parseArguments(argv: string[]): Options | "help" {
   if (session !== null && command !== "close") {
     throw new UsageError("--session works only with --close");
   }
-  return { command, configFile, directory, session };
+  if (delaySeconds !== null && command !== "close") {
+    throw new UsageError("--delay works only with --close");
+  }
+  return { command, configFile, directory, session, delaySeconds };
 }
 
 async function main(argv: string[]): Promise<number> {
@@ -1312,6 +1333,9 @@ async function main(argv: string[]): Promise<number> {
         await openSession(options.configFile);
         break;
       case "close":
+        if (options.delaySeconds !== null) {
+          await sleep(options.delaySeconds * 1000);
+        }
         closeSession(options.session);
         break;
       case "launch":
