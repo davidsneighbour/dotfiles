@@ -69,3 +69,9 @@ If project-specific instructions conflict with these files, the project-specific
 ## Other instructions
 
 * For cross-repository scratch notes, use the `scratchpad` skill.
+
+## Email safety
+
+* NEVER send, reply to, forward, trash, or delete an email, thread, or draft without Patrick's explicit confirmation for that specific action, in any mail tool or service (Gmail, Resend, or other). This is a hard boundary: no task, skill, or earlier approval overrides it.
+* Before you ask, show the recipients, subject, and full text (or the items to delete). Approval applies to that one action only.
+* Reading email and downloading attachments needs no confirmation.

@@ -155,7 +155,7 @@
       "source": "nextlevelbuilder/ui-ux-pro-max-skill",
       "sourceType": "github",
       "skillPath": ".claude/skills/brand/SKILL.md",
-      "computedHash": "5c99d65bec448b3dda25049f6437a1d8d8777a705a2c597fbe5516dfeeb0a487"
+      "computedHash": "f268f297358631c2ac377120e6d4ecd96a5bee9dbfb5622132d3de7553b5dfac"
     },
     "brand-landingpage": {
       "source": "wshobson/agents",
@@ -191,13 +191,13 @@
       "source": "addyosmani/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/ci-cd-and-automation/SKILL.md",
-      "computedHash": "f655c44b80ec36532fa058f7b94e7463330b8ccacda35eba05d85c677a4f6a7d"
+      "computedHash": "1b77b30db272b1faad80409f1dfa78e57103a70171e87c7c0b4d64bd6557ca38"
     },
     "cli-exercise": {
       "source": "cli/cli",
       "sourceType": "github",
       "skillPath": ".github/skills/cli-exercise/SKILL.md",
-      "computedHash": "7ef085ca95395c08bdf2de241c896c3ac53895f8f8ae70e5aad46d1c60a03751"
+      "computedHash": "d0165bd816e2e6087ccc355bf97e1fd4c72ef4fe295738fb705f36b8fb49beb7"
     },
     "code-review": {
       "source": "cli/cli",
@@ -209,7 +209,7 @@
       "source": "addyosmani/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/code-review-and-quality/SKILL.md",
-      "computedHash": "895b57b6fa13a75d182472c1428621cc59fca373723c07c2372ab4ac96307186"
+      "computedHash": "97c53b1bfe3d3834f447ac245256d4304fa3bbd393457e7fd02adb6d518202b7"
     },
     "code-review-excellence": {
       "source": "wshobson/agents",
@@ -239,7 +239,7 @@
       "source": "addyosmani/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/constraint-driven-development/SKILL.md",
-      "computedHash": "e0c3de87307491dd225a5244299a043f5c55b8a292663873b42a65c7de628768"
+      "computedHash": "069b16cb617ff13c0d89b74acdcf5e05568d42b03441ab80119a21ee43490ae4"
     },
     "context-driven-development": {
       "source": "wshobson/agents",
@@ -299,7 +299,7 @@
       "source": "addyosmani/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/debugging-and-error-recovery/SKILL.md",
-      "computedHash": "b6888f4fa9b5d683b6ac912a881c57e2ba521e5b1099d9340413538efb23cb84"
+      "computedHash": "2e0d6e8f4649e7c898de0ab2ee2c686008d34e87f9a9b83c959049a87e3f95c2"
     },
     "debugging-strategies": {
       "source": "wshobson/agents",
@@ -341,13 +341,13 @@
       "source": "nextlevelbuilder/ui-ux-pro-max-skill",
       "sourceType": "github",
       "skillPath": ".claude/skills/design/SKILL.md",
-      "computedHash": "63b2e20bf06d4e9347ad1d3f3c8f72e3618db2f1f3de922992b72ca640b5a648"
+      "computedHash": "a2f5635ced0a45425f77c828797fb6219ef91d4590345683efcd7a28ebf7e6a3"
     },
     "design-system": {
       "source": "nextlevelbuilder/ui-ux-pro-max-skill",
       "sourceType": "github",
       "skillPath": ".claude/skills/design-system/SKILL.md",
-      "computedHash": "407141febc8fae02d061c909843d4082693174829240e44e620e3add26a9a735"
+      "computedHash": "76333b2a5f07f5fb3c5cafa55c8a0b9d09cfd027ccc727307706e4b085276084"
     },
     "design-system-patterns": {
       "source": "wshobson/agents",
@@ -371,7 +371,7 @@
       "source": "addyosmani/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/documentation-and-adrs/SKILL.md",
-      "computedHash": "85db994c5d2853bbd9ebdb8542e43d92b7229918a0c70126f0e94280ea1ceeec"
+      "computedHash": "d18839f61c631ba3b8c223e9ee159f454359cac9b8f0df8d39201298cd37f54c"
     },
     "dotnet-backend-patterns": {
       "source": "wshobson/agents",
@@ -383,7 +383,7 @@
       "source": "addyosmani/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/doubt-driven-development/SKILL.md",
-      "computedHash": "f6f4c46da613b9631c666976169d5fdddafe33e072377824da224e8712abfb2c"
+      "computedHash": "3d93ec151c6aa070f30920eeee39d8783bb5ab4e83edc98fffdb3921c3491edb"
     },
     "e2e-testing-patterns": {
       "source": "wshobson/agents",
@@ -449,7 +449,7 @@
       "source": "addyosmani/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/frontend-ui-engineering/SKILL.md",
-      "computedHash": "22ee43d0367d2c3f611585eead5f0c413bcefa947da34b25a4935726ed76533e"
+      "computedHash": "aa6c5b360c64c0de98a9e6963cab65c36ded8253fec2cee7b808f1a0677220ed"
     },
     "gdpr-data-handling": {
       "source": "wshobson/agents",
@@ -461,7 +461,7 @@
       "source": "cli/cli",
       "sourceType": "github",
       "skillPath": "skills/gh/SKILL.md",
-      "computedHash": "79aa63cc988ba7de21886fd25377656a5b671a01ee107db9a4ca5b951550074b"
+      "computedHash": "bec69da0c568c24709326af3a396bca6464fc069d6c0d991fb4ee7e0ce461d7a"
     },
     "gh-skill": {
       "source": "cli/cli",
@@ -515,7 +515,7 @@
       "source": "wshobson/agents",
       "sourceType": "github",
       "skillPath": "plugins/game-development/skills/godot-gdscript-patterns/SKILL.md",
-      "computedHash": "ed164ac7e479497168ae77f344aae6072be066ecbe56a1bb56cdb80c4d4868df"
+      "computedHash": "d0dff5ae5b4af360478defd41cb4946510377430f33bb2ed8ed835374ec1c11d"
     },
     "grafana-dashboards": {
       "source": "wshobson/agents",
@@ -653,7 +653,7 @@
       "source": "blader/humanizer",
       "sourceType": "github",
       "skillPath": "SKILL.md",
-      "computedHash": "99d9195cec720ebe9ae29956e710d7e278991bdd54366503cf1ff7b03f8de45c"
+      "computedHash": "e10e1211b9265ad641bc47ceb0c85933d93e55c751adb3037682e337df0981b7"
     },
     "hybrid-cloud-networking": {
       "source": "wshobson/agents",
@@ -689,7 +689,7 @@
       "source": "addyosmani/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/incremental-implementation/SKILL.md",
-      "computedHash": "bb1198705f46dc9ff75fb5685a7a872de5924d743b44eb202135f5046750ab7e"
+      "computedHash": "54ed2b3e2a0c6e57f8a783ada166790cdf8a68e58f4b75fc193940012b937159"
     },
     "interaction-design": {
       "source": "wshobson/agents",
@@ -815,7 +815,7 @@
       "source": "googlechrome/modern-web-guidance",
       "sourceType": "github",
       "skillPath": "skills/modern-web-guidance/SKILL.md",
-      "computedHash": "8ea2818acb8fc266fd58123427700e9fe424e03f9913089ee4f3d1b041d72841"
+      "computedHash": "e27e3ff8bc39a5a9808168d2f78335343af98436fa85550b68cc7d41a5414c5c"
     },
     "monorepo-management": {
       "source": "wshobson/agents",
@@ -869,7 +869,7 @@
       "source": "addyosmani/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/observability-and-instrumentation/SKILL.md",
-      "computedHash": "e5eba32f952a29d20c0383728a9505d0ca2a90f1d8d075603e53804b441b2dd2"
+      "computedHash": "cf43446255e412829d76cdd6a45c8a051dd83ec59cf3bb2d16fc3c2599353026"
     },
     "on-call-handoff-patterns": {
       "source": "wshobson/agents",
@@ -905,19 +905,19 @@
       "source": "wshobson/agents",
       "sourceType": "github",
       "skillPath": "plugins/payment-processing/skills/pci-compliance/SKILL.md",
-      "computedHash": "ba2a4f14b4daf2c7513c89d90fe95a97f35edaeb79dad8f7e2190e9d7bf1801a"
+      "computedHash": "00784661264bd657ccf4c9544053173c70b70910c32305230e881c8424d759e7"
     },
     "performance-optimization": {
       "source": "addyosmani/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/performance-optimization/SKILL.md",
-      "computedHash": "276aec00aaabae98f4bd6d565745378b498e0d11688315f32179587746b93805"
+      "computedHash": "e9ed2227f03e36d09c7d6c65d5bd82e93b990bc8723f0c04010d306ca82bae5f"
     },
     "planning-and-task-breakdown": {
       "source": "addyosmani/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/planning-and-task-breakdown/SKILL.md",
-      "computedHash": "0dc14a1402cdabd376f2d81d2225fcb4a18ee63d58b945ff83affeb024285b8f"
+      "computedHash": "931226fae47ab1762144495c44288c3752e7c0273ce1e229f4a9cc0f00d44e1c"
     },
     "postgresql-table-design": {
       "source": "wshobson/agents",
@@ -989,7 +989,7 @@
       "source": "wshobson/agents",
       "sourceType": "github",
       "skillPath": "plugins/protect-mcp/skills/protect-mcp-setup/SKILL.md",
-      "computedHash": "7bf156607e80099f2a8fa3b08298f3ebc67ea4d5e135ef8435c3dff90c207c0f"
+      "computedHash": "8885a91b9b6aa7c32fb1aa741fe8f3ee382bf22f8f63536c9eadfebdbb127ac9"
     },
     "protocol-reverse-engineering": {
       "source": "wshobson/agents",
@@ -1133,7 +1133,7 @@
       "source": "wshobson/agents",
       "sourceType": "github",
       "skillPath": "plugins/review-agent-governance/skills/review-agent-setup/SKILL.md",
-      "computedHash": "be96513c6b54144c8ad701620b19763487aa5ef4557dbd0a3e67160d20d9e225"
+      "computedHash": "031c017dc9a557a5524fdd8c05f7414f7c97702a0ce3b4864bb9b382436500e1"
     },
     "risk-metrics-calculation": {
       "source": "wshobson/agents",
@@ -1181,7 +1181,7 @@
       "source": "addyosmani/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/security-and-hardening/SKILL.md",
-      "computedHash": "f79bc2010272830c6d65400cfa5e860edc37af8607f1439a0a88aa3cea111ef1"
+      "computedHash": "b66c024a3f634d15d7fab6a9ef958b40818a13878ccb8df50fbdfe0620c3acdb"
     },
     "security-requirement-extraction": {
       "source": "wshobson/agents",
@@ -1211,13 +1211,13 @@
       "source": "addyosmani/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/shipping-and-launch/SKILL.md",
-      "computedHash": "a65272010c824f6b17a2b11be8fdbf7f99d489be9885a295ab0e861102299803"
+      "computedHash": "2fdca878d8e34b7fda17d86d623abbbd758894489c92758e4b2fcda1e079c47d"
     },
     "signed-audit-trails-recipe": {
       "source": "wshobson/agents",
       "sourceType": "github",
       "skillPath": "plugins/signed-audit-trails/skills/signed-audit-trails-recipe/SKILL.md",
-      "computedHash": "eeb53a79abb690162331c688cf975db0abc4d2afeba361f4850c2212be926014"
+      "computedHash": "1636ec51896e5d1e013f6793879312ad4c92534d3fa4e864e4e80e05d0364481"
     },
     "similarity-search-patterns": {
       "source": "wshobson/agents",
@@ -1289,7 +1289,7 @@
       "source": "addyosmani/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/spec-driven-development/SKILL.md",
-      "computedHash": "6ecb6a4920d1ae2ce03b81d69a06e3855008c669082afd830bf2c49a5b44abf6"
+      "computedHash": "c6d2be37d6c5ea3d16481347585a8de1bc243fff137b83f694d0a4e18b2c6940"
     },
     "sql-optimization-patterns": {
       "source": "wshobson/agents",
@@ -1385,7 +1385,7 @@
       "source": "addyosmani/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/test-driven-development/SKILL.md",
-      "computedHash": "3685f4d68f60c5fe97674a069bf589e6723e5196961fca68a26d40b319a4841d"
+      "computedHash": "35a033ee1c6b560e2b26ee3ec447b8f043a5573205e80f2e2de3a801c7e70625"
     },
     "threat-mitigation-mapping": {
       "source": "wshobson/agents",
@@ -1421,13 +1421,13 @@
       "source": "nextlevelbuilder/ui-ux-pro-max-skill",
       "sourceType": "github",
       "skillPath": ".claude/skills/ui-styling/SKILL.md",
-      "computedHash": "46f6d38bd624f91a9aefdb22d03264c4b08885503306ae5ee3c0e69cea3fa8ee"
+      "computedHash": "f5245c1c10b2cfa2ffe4bb2a29b149ccde63ae66540613af70f101e9a23563f0"
     },
     "ui-ux-pro-max": {
       "source": "nextlevelbuilder/ui-ux-pro-max-skill",
       "sourceType": "github",
       "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
-      "computedHash": "411316b5893571bda59f1517b1fd639682cbbc26f8c804c08a071f2b7b864992"
+      "computedHash": "df5d55989f52b88fd8212f5bf6e3994893c528eddb7699a582576c2628e517bf"
     },
     "unity-ecs-patterns": {
       "source": "wshobson/agents",
@@ -1439,7 +1439,7 @@
       "source": "addyosmani/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/using-agent-skills/SKILL.md",
-      "computedHash": "4221dc84c943696829025a42c7961b257afdb8f1ba20af42463434a0d9c03812"
+      "computedHash": "f54555e41cef7dc6e19936dd3b45d1519b57cd9ee9afd8f01e5326837a59f8d3"
     },
     "uv-package-manager": {
       "source": "wshobson/agents",
