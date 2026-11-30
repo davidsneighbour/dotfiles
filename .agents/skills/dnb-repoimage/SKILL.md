@@ -60,11 +60,12 @@ If none of these is true and `--check` reports all images as `current`, tell the
    ```
 
    Change each hit to `mainrepo.jpg` or remove it. If a file with the old name still exists in the repository, remove it with `git rm`. Do not change `CHANGELOG.md`, because it records history.
-9. **New uses.** If a new place needs a header image in a size that is not in `targets.json`, add an entry with `path`, `width`, `height`, and a short `usage` note. Then run `--write` again. When you remove the last use of an image, ask the user before you delete the image and its entry.
+9. **New uses.** If a new place needs a header image in a size that is not in `targets.json`, add an entry with `path`, `width`, `height`, and a short `usage` note. Then run `--write` again. When you remove the last use of an image, ask the user before you delete the image and its entry. `header-social.jpg` and `header-1800x900.jpg` are used outside the repository, so a search finds no use of them. Never treat them as unused.
 10. **Verify and commit.** Run `npm run check`. Commit `mainrepo.jpg`, the changed header images, the README, and `targets.json` if it changed, as `AGENTS.md` describes, for example `docs(theme): replace repository header image`. After the commit, run `--check` again: the commit hook can re-encode the images, and they must still be `current`.
 
 ## Tell the user
 
 * rofi reads its header image each time it opens, so the new image shows on the next open.
-* No file in the repository refers to `header-social.jpg` and `header-1800x900.jpg`. If one of them is the social preview image in the GitHub repository settings, the user must upload it there again. You cannot verify this from the repository.
+* `header-social.jpg` is the GitHub social preview. Neither `gh` nor the GitHub API can upload it: the GraphQL `Repository` fields `openGraphImageUrl` and `usesCustomOpenGraphImage` are read-only, and `updateRepository` has no image field. Tell the user to upload it in **Settings → General → Social preview** of the repository.
+* `header-1800x900.jpg` is used in blog posts outside this repository. Tell the user that it changed.
 * Say which focus value you used.
