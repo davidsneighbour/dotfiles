@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.41.0](https://github.com/davidsneighbour/dotfiles/compare/v2.40.1...v2.41.0) (2026-11-30)
+
+### Feat
+
+* **theme:** add dnb-repoimage skill for the repository header image ([7fc62ce](https://github.com/davidsneighbour/dotfiles/commit/7fc62ce7c40688508fd3891728a69435f70818d0))
+
+### Fix
+
+* **theme:** keep the main repository image unoptimised ([9f20e6b](https://github.com/davidsneighbour/dotfiles/commit/9f20e6bfd870f239e4b88cbac56316192555fa01))
+
+### Docs
+
+* **theme:** keep the dnb-repoimage skill free of photo-specific values ([5de27ed](https://github.com/davidsneighbour/dotfiles/commit/5de27edbb9339d3965aaf383497f4178f51fab26))
+* **theme:** record where the social and blog header images are used ([5fb4861](https://github.com/davidsneighbour/dotfiles/commit/5fb4861b4396dbc7d5c00ed521b5cafae6c2fb8f))
+* **theme:** replace repository header image with abstract orange circles ([d332e62](https://github.com/davidsneighbour/dotfiles/commit/d332e62dfca0aaa3cb0b16f11613f4af25f90d35))
+
 ## [2.40.1](https://github.com/davidsneighbour/dotfiles/compare/v2.40.0...v2.40.1) (2026-11-30)
 
 ### Docs
