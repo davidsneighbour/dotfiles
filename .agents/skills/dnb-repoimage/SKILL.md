@@ -26,7 +26,7 @@ node --experimental-strip-types .agents/skills/dnb-repoimage/scripts/repo-image.
 * `--preview FILE`: also writes a contact sheet of all crops. Put it in the scratchpad.
 * `--verbose`: prints the crop box of each image.
 
-The crop is the largest box with the aspect ratio of the image, centred on the focus point and kept inside the photo. The default focus is `focusY: 0.375`, the middle of the second quarter from the top. An image entry can have its own `focusX` or `focusY`.
+The crop is the largest box with the aspect ratio of the image, centred on the focus point and kept inside the photo. The focus is `focusX` and `focusY` in `targets.json`. Choose it again for each new photo in step 5. An image entry can have its own `focusX` or `focusY`.
 
 ## When to start
 
@@ -39,7 +39,7 @@ If none of these is true and `--check` reports all images as `current`, tell the
 ## Procedure
 
 1. **Find the new photo.** Use the path that the user gives. Otherwise look for a new or changed file with `git status --short .github/images`. If you find more than one candidate, ask which one to use.
-2. **Collect the licence facts.** Unsplash file names have the form `<name>-<id>-unsplash.jpg`. The photo ID is the 11 characters before `-unsplash`, for example `bNE-fgathpo`, and `https://unsplash.com/photos/<id>` opens the photo page. Ask the user whether the licence is the Unsplash License or the Unsplash+ License, unless they said so. Do not assume that it is the same licence as the old photo. For a photo that is not from Unsplash, ask for the source and the licence.
+2. **Collect the licence facts.** Unsplash file names have the form `<name>-<id>-unsplash.jpg`. The photo ID is the 11 characters before `-unsplash`, for example `AbCdEfGh-12`, and `https://unsplash.com/photos/<id>` opens the photo page. Ask the user whether the licence is the Unsplash License or the Unsplash+ License, unless they said so. Do not assume that it is the same licence as the old photo. For a photo that is not from Unsplash, ask for the source and the licence.
 3. **Note the old photo.** Read the "Original filename" line in [`.github/images/README.md`](../../../.github/images/README.md). You need it in step 8.
 4. **Replace the main image.** Move the new photo over the old one, so Git records a change of `mainrepo.jpg` and not a new file:
 
