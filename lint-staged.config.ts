@@ -16,7 +16,18 @@ export default {
     'node --experimental-strip-types scripts/lint-log-filenames.ts',
   ],
   '*.{scss,css}': ['stylelint --fix'],
-  '*.{png,jpeg,jpg,gif,svg}': ['sharp-lint-staged'],
+  // The main repository image stays byte-for-byte original: the
+  // dnb-repoimage skill crops the optimised header images from it.
+  '*.{png,jpeg,jpg,gif,svg}': (files: string[]) => {
+    const optimisable = files.filter(
+      (file) => !file.endsWith('/.github/images/mainrepo.jpg'),
+    );
+    return optimisable.length > 0
+      ? [
+          `sharp-lint-staged ${optimisable.map((file) => `"${file}"`).join(' ')}`,
+        ]
+      : [];
+  },
   '!(CHANGELOG)**/*.{md,markdown}': [
     'markdownlint-cli2 --config node_modules/@dnbhq/markdownlint-config/.markdownlint-cli2.jsonc --no-globs',
   ],

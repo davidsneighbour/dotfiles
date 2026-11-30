@@ -9,6 +9,8 @@ The main image is `.github/images/mainrepo.jpg`. It keeps the same file name for
 
 Never edit a header image by hand. Change the main image or `targets.json`, then make the images again with the helper.
 
+Keep `mainrepo.jpg` byte-for-byte as downloaded. Do not optimise or re-encode it. `lint-staged.config.ts` excludes it from the `sharp-lint-staged` commit hook.
+
 ## Helper
 
 Run the helper from the repository root. It reads [`targets.json`](targets.json). Paths in that file are relative to the repository root.
