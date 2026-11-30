@@ -1,0 +1,32 @@
+{
+  "source": ".github/images/mainrepo.jpg",
+  "focusX": 0.5,
+  "focusY": 0.375,
+  "quality": 50,
+  "targets": [
+    {
+      "path": ".github/images/header.jpg",
+      "width": 2000,
+      "height": 500,
+      "usage": "README.md header"
+    },
+    {
+      "path": ".github/images/header-1800x900.jpg",
+      "width": 1800,
+      "height": 900,
+      "usage": "2:1 header, no file in the repository refers to it"
+    },
+    {
+      "path": ".github/images/header-social.jpg",
+      "width": 1280,
+      "height": 640,
+      "usage": "social preview image, no file in the repository refers to it"
+    },
+    {
+      "path": "configs/session/i3/header-1800x600.jpg",
+      "width": 1800,
+      "height": 600,
+      "usage": "rofi dialog header (configs/session/rofi/theme.rasi)"
+    }
+  ]
+}

@@ -192,3 +192,5 @@ Xsettings
 xwininfo
 yarnpkg
 zseven
+mainrepo
+repoimage
