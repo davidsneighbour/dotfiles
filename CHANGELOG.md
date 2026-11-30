@@ -1,5 +1,41 @@
 # Changelog
 
+## [2.40.0](https://github.com/davidsneighbour/dotfiles/compare/v2.39.0...v2.40.0) (2026-11-30)
+
+### Feat
+
+* **agents:** add workspace-window-icon skill ([aca4ceb](https://github.com/davidsneighbour/dotfiles/commit/aca4ceb7fd8a1362682f0711b7b289b9b3f482ea))
+* **session:** add Chrome profile browser starter on Ctrl+Shift+Alt+B ([f599570](https://github.com/davidsneighbour/dotfiles/commit/f59957020ed982185e9a183688acc1b9429de381))
+* **session:** add Signal workspace icon ([d6ae4d8](https://github.com/davidsneighbour/dotfiles/commit/d6ae4d8f797818f59ab153acaf8d32aa104aafd6))
+* **session:** show browser starter labels below the icons ([070550e](https://github.com/davidsneighbour/dotfiles/commit/070550e80d78be8ff17a11ca4bd6f0ac090cc4d5))
+* **tools:** add Google Alerts manager ([218c7e3](https://github.com/davidsneighbour/dotfiles/commit/218c7e3aa06c9a51eefd46d7db6e000081004b72))
+
+### Fix
+
+* **dotbot:** keep ~/.agents as a real folder ([82acded](https://github.com/davidsneighbour/dotfiles/commit/82acded873646a9c18a0980e5624dc19512ff0ee))
+* **dotbot:** stop the AI profile from deleting real files and folders ([ecaab9b](https://github.com/davidsneighbour/dotfiles/commit/ecaab9bafbc455ff556f33499143540cf5cc88f9))
+* **session:** start the browser starter timer without a shell ([b75c1a4](https://github.com/davidsneighbour/dotfiles/commit/b75c1a45d8cec380acfa34eafd5c6291961472f5))
+* **session:** write the ChatGPT workspace icon as an escape ([d5a06e9](https://github.com/davidsneighbour/dotfiles/commit/d5a06e95507fbffe33819c475a25fbed1ae6a3bd))
+* set browser starter to disappear faster ([d8c35a5](https://github.com/davidsneighbour/dotfiles/commit/d8c35a5b66abb1dc97d89962ba04fa5f7ff8197d))
+
+### Docs
+
+* **agents:** offer the per-project VS Code icon in workspace-window-icon ([6db8d1b](https://github.com/davidsneighbour/dotfiles/commit/6db8d1bd71281ae2ed5a0d5f0fc231051dd4f87d))
+* **ai:** update skills and agent instructions ([0d227bb](https://github.com/davidsneighbour/dotfiles/commit/0d227bb477d531ac333723eb82d8d793461650f4))
+
+### Build
+
+* **deps:** update binwiederhier/ntfy:latest docker digest to 874299b ([#626](https://github.com/davidsneighbour/dotfiles/issues/626)) ([47d668b](https://github.com/davidsneighbour/dotfiles/commit/47d668b11a9093864ad19b44cf27e8ae6823c4db))
+* **deps:** update dependencies ([6ed060b](https://github.com/davidsneighbour/dotfiles/commit/6ed060b98d7d45230d0316e1637d1a6f5f19125c))
+* **deps:** update docker.io/library/redis:8 docker digest to 56a1737 ([#627](https://github.com/davidsneighbour/dotfiles/issues/627)) ([5732a45](https://github.com/davidsneighbour/dotfiles/commit/5732a4517ff2d8d6ad68c877d01e03878c383faa))
+* **fonts:** add changa one font ([ba2dc79](https://github.com/davidsneighbour/dotfiles/commit/ba2dc795f0d4350afb13f76bc2daf402e4196b2f))
+
+### Chore
+
+* **dotbot:** drop the ignore rule for the old skillz profile path ([e768eb0](https://github.com/davidsneighbour/dotfiles/commit/e768eb07ffdcf446c51a8b4482baefd4d1cc3b2b))
+* **fonts:** update Lucide icon font ([d256277](https://github.com/davidsneighbour/dotfiles/commit/d256277cc131d29d73eacb2c949ebad08e184a86))
+* **session:** write the dotfiles workspace icon as an escape ([081eed3](https://github.com/davidsneighbour/dotfiles/commit/081eed3dc0a1c0994171b8e3046761d12a0b31f5))
+
 ## [2.39.0](https://github.com/davidsneighbour/dotfiles/compare/v2.38.0...v2.39.0) (2026-11-24)
 
 ### Feat
