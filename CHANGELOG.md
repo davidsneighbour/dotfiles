@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.40.1](https://github.com/davidsneighbour/dotfiles/compare/v2.40.0...v2.40.1) (2026-11-30)
+
+### Docs
+
+* **theme:** replace header image with forest fire photo ([b9cc1e6](https://github.com/davidsneighbour/dotfiles/commit/b9cc1e6ff8709b703fe538e587ab90bf23a95c2b))
+
 ## [2.40.0](https://github.com/davidsneighbour/dotfiles/compare/v2.39.0...v2.40.0) (2026-11-30)
 
 ### Feat

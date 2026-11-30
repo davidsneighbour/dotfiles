@@ -26,6 +26,6 @@ keywords:
   - typescript
   - configuration
 license: MIT
-commit: b75c1a45d8cec380acfa34eafd5c6291961472f5
-version: v2.40.0
-date-released: 2026-11-30
+commit: b9cc1e6ff8709b703fe538e587ab90bf23a95c2b
+version: v2.40.1
+date-released: 2026-12-01
