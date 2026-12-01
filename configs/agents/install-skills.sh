@@ -71,6 +71,9 @@ ASSUME_YES='false'
 STRICT='false'
 FORCE='false'
 QUIET='false'
+# --add and --adopt commit the lockfile (see prepare_commit).
+COMMIT='true'
+COMMIT_LOCKFILE='false'
 ERRORS=0
 WARNINGS=0
 NPX_BIN=''
@@ -110,10 +113,12 @@ Operations (choose one):
                link them. Without --skill, all skills of the source are added.
                A skill that is also installed globally with the skills CLI
                (npx skills add -g) is removed from the global scope first.
+               Then commits skills-lock.json (see --no-commit).
                Needs confirmation or --yes.
   --adopt      Move skills that were installed globally with the skills CLI
                into the lockfile: remove each global install, add it here, and
                link it. Without --skill, all global installs are adopted.
+               Then commits skills-lock.json (see --no-commit).
                Needs confirmation or --yes.
   --install    Restore missing skills from the lockfile (never updates them),
                verify their content hashes, and create or repair the managed
@@ -138,6 +143,10 @@ Options:
                would change, without changing anything. --update --dry-run
                reports available updates.
   --yes        Do not ask for confirmation (--add, --adopt, --update, --prune).
+  --no-commit  --add, --adopt: do not commit skills-lock.json. Without this
+               option, the manager commits only skills-lock.json after it adds
+               skills, and it refuses to start when that file already has
+               uncommitted changes. The Git hooks run as usual.
   --strict     Exit with status 1 on warnings too, for example orphaned
                links, untracked skill directories, or an uncommitted lockfile.
   --force      --install: also reinstall skills whose content differs from
@@ -997,6 +1006,93 @@ preflight_name() {
   done
 }
 
+# Decide, before anything changes, whether --add and --adopt commit the
+# lockfile afterwards. They commit only in a Git work tree, and they refuse to
+# start when the lockfile has uncommitted changes: the commit must contain
+# only the skills that this run adds.
+prepare_commit() {
+  local relative="${LOCKFILE#"${DOTFILES_DIR}/"}"
+
+  COMMIT_LOCKFILE='false'
+  [[ "${COMMIT}" == 'true' && "${DRY_RUN}" != 'true' ]] || return 0
+  if ! command -v git >/dev/null 2>&1 || ! git -C "${DOTFILES_DIR}" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    verbose "${DOTFILES_DIR} is not a Git work tree; ${relative} is not committed."
+    return 0
+  fi
+  if git -C "${DOTFILES_DIR}" ls-files --error-unmatch -- "${relative}" >/dev/null 2>&1 &&
+    ! git -C "${DOTFILES_DIR}" diff --quiet HEAD -- "${relative}"; then
+    dnb_ui_error "${relative} has uncommitted changes, and the commit after --${ACTION} would include them. Commit or discard them first (git -C ${DOTFILES_DIR} diff -- ${relative}), or run again with --no-commit. Nothing was changed."
+    exit "${EXIT_FAILURE}"
+  fi
+  COMMIT_LOCKFILE='true'
+}
+
+# Commit only the lockfile. Each argument is "NAME<TAB>SOURCE" of an added
+# skill. Other staged changes stay staged and are not part of the commit. The
+# Git hooks run as usual. The commit-msg hook spell-checks the message with
+# cspell; third-party skill and source names are not prose, so the message
+# tells cspell to ignore their words.
+commit_lockfile() {
+  local relative="${LOCKFILE#"${DOTFILES_DIR}/"}"
+  local entry='' name='' source='' subject='' list='' ignore='' word='' message='' output='' line='' status=0
+  local -a parts=()
+  local -A sources=() words=()
+
+  for entry in "$@"; do
+    name="${entry%%$'\t'*}"
+    source="${entry#*$'\t'}"
+    sources["${source}"]=1
+    list+="- ${name} (${source})"$'\n'
+    read -r -a parts <<<"${name//[^[:alnum:]]/ } ${source//[^[:alnum:]]/ }"
+    for word in "${parts[@]}"; do
+      words["${word}"]=1
+    done
+  done
+
+  if (($# == 1)); then
+    subject="track the ${name} skill"
+  elif ((${#sources[@]} == 1)); then
+    subject="track $# skills from ${source}"
+  else
+    subject="track $# skills"
+  fi
+  # The subject of a commit in this repository is at most 72 characters long.
+  ((${#subject} <= 72)) || subject="track $# third-party skill(s)"
+
+  # One cspell:ignore line per about 100 characters.
+  while IFS= read -r word; do
+    if ((${#ignore} + ${#word} > 100)); then
+      message+="${ignore}"$'\n'
+      ignore=''
+    fi
+    [[ -n "${ignore}" ]] || ignore='cspell:ignore'
+    ignore+=" ${word}"
+  done < <(printf '%s\n' "${!words[@]}" | sort)
+  message="chore(agents): ${subject}"$'\n\n'"Added with ${COMMAND_NAME} --${ACTION}:"$'\n\n'"${list}"$'\n'"${message}${ignore}"
+
+  output="$(mktemp)"
+  printf '\n$ git -C %s commit -- %s\n' "${DOTFILES_DIR}" "${relative}" >>"${DNB_SETUP_LOG_FILE}"
+  {
+    git -C "${DOTFILES_DIR}" add -- "${relative}" &&
+      git -C "${DOTFILES_DIR}" commit --quiet --file=- -- "${relative}" <<<"${message}"
+  } 2>&1 </dev/null | sed -u 's/\x1b\[[0-9;?]*[A-Za-z]//g' >"${output}" || status=$?
+  cat -- "${output}" >>"${DNB_SETUP_LOG_FILE}"
+  if ((status != 0)); then
+    # Show the end of the Git and hook output, so the cause is visible.
+    while IFS= read -r line; do
+      [[ -z "${line}" ]] || dnb_ui_error "git: ${line}"
+    done < <(tail -n 10 -- "${output}")
+    rm -f -- "${output}"
+    report_error "Could not commit ${relative} (exit ${status}). The skills are installed and linked. Fix the problem above, then commit the file: git -C ${DOTFILES_DIR} commit -- ${relative}"
+    return 0
+  fi
+  if [[ "${DNB_VERBOSE:-}" == '1' ]]; then
+    cat -- "${output}" >&2
+  fi
+  rm -f -- "${output}"
+  dnb_ui_success "Committed ${relative}: $(git -C "${DOTFILES_DIR}" log -1 --format='%h %s')"
+}
+
 # Carry out the plan in ADD_SOURCES, ADD_SKILLS, and REQUESTED_NAMES (see
 # action_add and action_adopt):
 #   1. Run `skills add` for every source in a staged copy of the project.
@@ -1008,7 +1104,7 @@ preflight_name() {
 apply_add() {
   local stage='' source='' name='' kind='' status=0 output='' verb='Add' remove_verb='Remove' remove_command=''
   local relative="${LOCKFILE#"${DOTFILES_DIR}/"}"
-  local -a skills=() added=() remove_global=()
+  local -a skills=() added=() remove_global=() entries=()
   local -A added_source=() planned=() requested=()
 
   WORK_DIR="$(mktemp -d)"
@@ -1150,7 +1246,15 @@ apply_add() {
     dnb_ui_success "Removed ${#remove_global[@]} global skills CLI install(s)."
   fi
   if ((${#added[@]} > 0)); then
-    dnb_ui_success "Added ${#added[@]} skill(s). Read them before use: skills run with full agent permissions. Then commit ${relative}: git -C ${DOTFILES_DIR} diff -- ${relative}"
+    if [[ "${COMMIT_LOCKFILE}" == 'true' ]]; then
+      dnb_ui_success "Added ${#added[@]} skill(s). Read them before use: skills run with full agent permissions."
+      for name in "${added[@]}"; do
+        entries+=("${name}"$'\t'"${added_source[${name}]}")
+      done
+      commit_lockfile "${entries[@]}"
+    else
+      dnb_ui_success "Added ${#added[@]} skill(s). Read them before use: skills run with full agent permissions. Then commit ${relative}: git -C ${DOTFILES_DIR} diff -- ${relative}"
+    fi
   fi
 }
 
@@ -1161,6 +1265,7 @@ action_add() {
   [[ "${DRY_RUN}" == 'true' ]] || acquire_lock
   read_state
   read_global_state strict
+  prepare_commit
 
   ADD_SOURCES=("${SOURCE_ARG}")
   ADD_SKILLS["${SOURCE_ARG}"]="${SKILL_ARGS[*]}"
@@ -1187,6 +1292,7 @@ action_adopt() {
   [[ "${DRY_RUN}" == 'true' ]] || acquire_lock
   read_state
   read_global_state strict
+  prepare_commit
 
   if ((${#GLOBAL_NAMES[@]} == 0)); then
     dnb_ui_success "No skills are installed globally with the skills CLI (${GLOBAL_LOCKFILE}). Nothing to adopt."
@@ -1314,6 +1420,7 @@ main() {
       --prune) set_action prune ;;
       --dry-run) DRY_RUN='true' ;;
       --yes) ASSUME_YES='true' ;;
+      --no-commit) COMMIT='false' ;;
       --strict) STRICT='true' ;;
       --force) FORCE='true' ;;
       --verbose) export DNB_VERBOSE='1' ;;
@@ -1332,6 +1439,9 @@ main() {
   fi
   if ((${#SKILL_ARGS[@]} > 0)) && [[ "${ACTION}" != 'add' && "${ACTION}" != 'adopt' ]]; then
     usage_error '--skill is only valid with --add and --adopt.'
+  fi
+  if [[ "${COMMIT}" != 'true' && "${ACTION}" != 'add' && "${ACTION}" != 'adopt' ]]; then
+    usage_error '--no-commit is only valid with --add and --adopt.'
   fi
   if [[ "${FORCE}" == 'true' && "${ACTION}" != 'install' ]]; then
     usage_error '--force is only valid with --install.'

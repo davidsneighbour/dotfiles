@@ -294,6 +294,7 @@ expect_status 2 --add
 expect_output '--add needs --source'
 expect_status 2 --check --source test/gamma
 expect_status 2 --install --skill gamma
+expect_status 2 --check --no-commit
 expect_status 2 --add --source test/gamma --skill ../escape
 
 # An accidental global install is reported by --check and --list.
@@ -313,10 +314,41 @@ expect_status 3 --add --source test/gamma --skill gamma
 [[ "$(cat -- "${PROJECT}/skills-lock.json")" == "${lock_before}" ]] || fail 'add without confirmation changed the lockfile'
 [[ -d "${GLOBAL_DIR}/gamma" && -L "${CLAUDE}/gamma" ]] || fail 'add without confirmation removed the global install'
 
-# --add removes the global install first, then tracks and links the skill.
+# From here on, the temporary tree is a Git repository: --add and --adopt
+# commit the lockfile. Local settings keep global hooks and signing out.
+LOCK_PATH='configs/agents/skills-lock.json'
+mkdir -p "${TMP_ROOT}/no-hooks"
+git -C "${ROOT}" init --quiet
+git -C "${ROOT}" config user.name 'Test'
+git -C "${ROOT}" config user.email 'test@example.invalid'
+git -C "${ROOT}" config commit.gpgsign false
+git -C "${ROOT}" config core.hooksPath "${TMP_ROOT}/no-hooks"
+git -C "${ROOT}" add -- "${LOCK_PATH}"
+git -C "${ROOT}" commit --quiet -m 'test: initial lockfile'
+
+# --add refuses to start when the lockfile has uncommitted changes.
+printf '\n' >>"${PROJECT}/skills-lock.json"
+expect_status 1 --add --source test/gamma --skill gamma --yes
+expect_output "${LOCK_PATH} has uncommitted changes"
+[[ -d "${GLOBAL_DIR}/gamma" ]] || fail 'a refused add removed the global install'
+git -C "${ROOT}" checkout --quiet -- "${LOCK_PATH}"
+
+# --add removes the global install first, then tracks, links, and commits the
+# skill. Other staged changes stay staged and are not committed.
+printf 'other\n' >"${ROOT}/other.txt"
+git -C "${ROOT}" add -- other.txt
 expect_status 0 --add --source test/gamma --skill gamma --yes
 expect_output 'Removed 1 global skills CLI install(s)'
 expect_output 'Added 1 skill(s)'
+expect_output 'Committed configs/agents/skills-lock.json'
+[[ "$(git -C "${ROOT}" log -1 --format=%s)" == 'chore(agents): track the gamma skill' ]] || fail 'add did not commit with the expected subject'
+git -C "${ROOT}" log -1 --format=%B | grep -q -x -- '- gamma (test/gamma)' || fail 'the add commit does not list the skill'
+git -C "${ROOT}" log -1 --format=%B | grep -q -x -- 'cspell:ignore gamma test' || fail 'the add commit has no cspell:ignore line'
+[[ "$(git -C "${ROOT}" show --name-only --format= HEAD)" == "${LOCK_PATH}" ]] || fail 'the add commit contains other files'
+git -C "${ROOT}" diff --quiet HEAD -- "${LOCK_PATH}" || fail 'add left the lockfile uncommitted'
+[[ "$(git -C "${ROOT}" diff --cached --name-only)" == 'other.txt' ]] || fail 'add changed other staged files'
+git -C "${ROOT}" reset --quiet -- other.txt
+rm -- "${ROOT}/other.txt"
 [[ ! -e "${GLOBAL_DIR}/gamma" ]] || fail 'add left the global skill directory'
 ! global_has gamma || fail 'add left the global lockfile entry'
 [[ "$(readlink -- "${CLAUDE}/gamma")" == "${CANONICAL}/gamma" ]] || fail 'add did not link gamma for Claude'
@@ -377,8 +409,10 @@ rm -- "${CODEX}/delta"
 global_install test/epsilon epsilon
 expect_status 1 --adopt --skill nope --yes
 expect_output "'nope' is not installed globally"
-expect_status 0 --adopt --skill delta --yes
+expect_status 0 --adopt --skill delta --yes --no-commit
 [[ "$(readlink -- "${CLAUDE}/delta")" == "${CANONICAL}/delta" ]] || fail 'adopt did not link delta'
+! git -C "${ROOT}" diff --quiet HEAD -- "${LOCK_PATH}" || fail 'adopt --no-commit committed the lockfile'
+git -C "${ROOT}" commit --quiet -m 'test: track delta' -- "${LOCK_PATH}"
 ! global_has delta || fail 'adopt left the global lockfile entry of delta'
 global_has epsilon || fail 'adopt --skill delta also adopted epsilon'
 
@@ -386,6 +420,7 @@ global_has epsilon || fail 'adopt --skill delta also adopted epsilon'
 expect_status 0 --adopt --yes
 [[ "$(readlink -- "${CODEX}/epsilon")" == "${CANONICAL}/epsilon" ]] || fail 'adopt did not link epsilon'
 [[ ! -e "${GLOBAL_DIR}/epsilon" ]] || fail 'adopt left the global copy of epsilon'
+[[ "$(git -C "${ROOT}" log -1 --format=%s)" == 'chore(agents): track the epsilon skill' ]] || fail 'adopt did not commit the lockfile'
 expect_status 0 --adopt --yes
 expect_output 'Nothing to adopt'
 expect_status 0 --check --strict
