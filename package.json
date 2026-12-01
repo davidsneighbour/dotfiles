@@ -41,7 +41,7 @@
     "simple-git-hooks": "2.14.0",
     "smol-toml": "1.9.1",
     "stylelint": "17.16.0",
-    "stylelint-config-standard": "40.0.0",
+    "stylelint-config-standard": "41.1.0",
     "stylelint-config-tailwindcss": "1.0.1",
     "toml": "5.0.1",
     "tsc-files": "1.1.4",
