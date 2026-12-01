@@ -11,3 +11,5 @@ Pango
 Lucide
 dunst
 [Aa]utostart
+stdout
+stderr
