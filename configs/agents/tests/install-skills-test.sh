@@ -4,8 +4,9 @@
 #
 # The tests copy the manager into a temporary dotfiles tree and use a
 # temporary HOME. All tracked skills already exist there, so the skills CLI
-# and the network are never needed. --add and --adopt run against a fake npx
-# that copies skills from local fixture sources and emulates `remove -g`.
+# and the network are never needed. --add, --adopt, and --remove run against
+# a fake npx that copies skills from local fixture sources and emulates
+# `remove` in the project and in the global scope.
 # Restoring, hash mismatches during a restore, and --update need the network;
 # README.md describes how to test them by hand.
 
@@ -183,7 +184,8 @@ expect_output 'unmanaged-dir'
 
 # --add and --adopt -----------------------------------------------------------
 
-# Fake npx for `skills add` (project scope) and `skills remove --global`.
+# Fake npx for `skills add` and `skills remove` (project scope), and for
+# `skills remove --global`.
 # A source "owner/repo" is the directory FAKE_SOURCES/owner_repo.
 FAKE_BIN="${TMP_ROOT}/bin"
 FAKE_SOURCES="${TMP_ROOT}/sources"
@@ -232,6 +234,21 @@ case "${command}" in
     done
     ;;
   remove)
+    if [[ " $* " != *' --global '* ]]; then
+      # Project scope: the skill directory and the project lockfile entry.
+      for name in "$@"; do
+        [[ "${name}" == --* ]] && continue
+        rm -rf -- ".agents/skills/${name}"
+        node -e '
+          const fs = require("node:fs");
+          const name = process.argv[1];
+          const lock = JSON.parse(fs.readFileSync("skills-lock.json", "utf8"));
+          delete lock.skills[name];
+          fs.writeFileSync("skills-lock.json", JSON.stringify(lock, null, 2) + "\n");
+        ' "${name}"
+      done
+      exit 0
+    fi
     for name in "$@"; do
       [[ "${name}" == --* ]] && continue
       rm -rf -- "${HOME}/.agents/skills/${name}" "${HOME}/.claude/skills/${name}"
@@ -423,6 +440,53 @@ expect_status 0 --adopt --yes
 [[ "$(git -C "${ROOT}" log -1 --format=%s)" == 'chore(agents): track the epsilon skill' ]] || fail 'adopt did not commit the lockfile'
 expect_status 0 --adopt --yes
 expect_output 'Nothing to adopt'
+expect_status 0 --check --strict
+
+# --remove ----------------------------------------------------------------------
+
+# Usage errors: explicit names are required.
+expect_status 2 --remove
+expect_output '--remove needs --skill'
+expect_status 2 --remove --skill '*'
+expect_output 'needs explicit skill names'
+expect_status 2 --remove --source test/gamma --skill gamma
+
+# An untracked name fails without changes.
+lock_before="$(cat -- "${PROJECT}/skills-lock.json")"
+expect_status 1 --remove --skill gamma --skill nope --yes
+expect_output "'nope' is not tracked"
+[[ "$(cat -- "${PROJECT}/skills-lock.json")" == "${lock_before}" ]] || fail 'a refused remove changed the lockfile'
+[[ -L "${CLAUDE}/gamma" && -d "${CANONICAL}/gamma" ]] || fail 'a refused remove removed gamma'
+
+# --remove --dry-run and --remove without confirmation change nothing.
+expect_status 0 --remove --skill gamma --dry-run
+expect_output "Would remove 'gamma' (test/gamma)"
+expect_status 3 --remove --skill gamma
+[[ "$(cat -- "${PROJECT}/skills-lock.json")" == "${lock_before}" ]] || fail 'remove without confirmation changed the lockfile'
+
+# An unmanaged entry with the same name is reported and kept.
+rm -- "${CODEX}/gamma"
+mkdir -p "${CODEX}/gamma"
+
+# --remove untracks the skill, removes its directory and managed links, and
+# commits the lockfile.
+expect_status 0 --remove --skill gamma --yes
+expect_output 'Removed 1 skill(s) and 1 managed link(s)'
+expect_output "Not changed: ${CODEX}/gamma is an unmanaged directory"
+! grep -q '"gamma"' -- "${PROJECT}/skills-lock.json" || fail 'remove left gamma in the lockfile'
+grep -q '"alpha"' -- "${PROJECT}/skills-lock.json" || fail 'remove changed other lockfile entries'
+[[ ! -e "${CANONICAL}/gamma" ]] || fail 'remove left the skill directory'
+[[ ! -e "${CLAUDE}/gamma" && ! -L "${CLAUDE}/gamma" ]] || fail 'remove left the Claude link'
+[[ -d "${CODEX}/gamma" && ! -L "${CODEX}/gamma" ]] || fail 'remove changed an unmanaged directory'
+[[ "$(git -C "${ROOT}" log -1 --format=%s)" == 'chore(agents): remove the gamma skill' ]] || fail 'remove did not commit with the expected subject'
+git -C "${ROOT}" log -1 --format=%B | grep -q -x -- '- gamma (test/gamma)' || fail 'the remove commit does not list the skill'
+git -C "${ROOT}" diff --quiet HEAD -- "${LOCK_PATH}" || fail 'remove left the lockfile uncommitted'
+rmdir -- "${CODEX}/gamma"
+
+# --remove --no-commit leaves the lockfile change uncommitted.
+expect_status 0 --remove --skill delta --yes --no-commit
+! git -C "${ROOT}" diff --quiet HEAD -- "${LOCK_PATH}" || fail 'remove --no-commit committed the lockfile'
+git -C "${ROOT}" commit --quiet -m 'test: remove delta' -- "${LOCK_PATH}"
 expect_status 0 --check --strict
 
 printf 'PASS: install-skills manager\n'

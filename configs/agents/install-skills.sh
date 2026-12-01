@@ -120,6 +120,11 @@ Operations (choose one):
                link it. Without --skill, all global installs are adopted.
                Then commits skills-lock.json (see --no-commit).
                Needs confirmation or --yes.
+  --remove     Stop tracking the skills given with --skill: remove them from
+               the lockfile, and remove their restored directories and managed
+               links. Unmanaged entries and global skills CLI installs are not
+               changed. Then commits skills-lock.json (see --no-commit).
+               Needs confirmation or --yes.
   --install    Restore missing skills from the lockfile (never updates them),
                verify their content hashes, and create or repair the managed
                links. Network access is needed only for missing skills.
@@ -137,15 +142,18 @@ Options:
   --source SOURCE
                --add: the skill source, as for npx skills add, for example
                owner/repository or https://github.com/owner/repository.
-  --skill NAME --add, --adopt: the skill to add or adopt. Repeat it for more
-               skills. '*' means all skills.
-  --dry-run    Show what --add, --adopt, --install, --update, or --prune
-               would change, without changing anything. --update --dry-run
-               reports available updates.
-  --yes        Do not ask for confirmation (--add, --adopt, --update, --prune).
-  --no-commit  --add, --adopt: do not commit skills-lock.json. Without this
-               option, the manager commits only skills-lock.json after it adds
-               skills, and it refuses to start when that file already has
+  --skill NAME --add, --adopt, --remove: the skill to add, adopt, or remove.
+               Repeat it for more skills. With --add and --adopt, '*' means
+               all skills. --remove needs explicit names.
+  --dry-run    Show what --add, --adopt, --remove, --install, --update, or
+               --prune would change, without changing anything.
+               --update --dry-run reports available updates.
+  --yes        Do not ask for confirmation (--add, --adopt, --remove,
+               --update, --prune).
+  --no-commit  --add, --adopt, --remove: do not commit skills-lock.json.
+               Without this option, the manager commits only skills-lock.json
+               after it adds or removes skills, and it refuses to start when
+               that file already has
                uncommitted changes. The Git hooks run as usual.
   --strict     Exit with status 1 on warnings too, for example orphaned
                links, untracked skill directories, or an uncommitted lockfile.
@@ -179,6 +187,7 @@ Examples:
   ${COMMAND_NAME} --add --source blader/humanizer --skill humanizer
   ${COMMAND_NAME} --adopt --dry-run
   ${COMMAND_NAME} --adopt --skill gsap-core --skill gsap-react
+  ${COMMAND_NAME} --remove --skill humanizer --dry-run
   ${COMMAND_NAME} --install --yes
   ${COMMAND_NAME} --install --dry-run
   ${COMMAND_NAME} --check --strict
@@ -1027,17 +1036,23 @@ prepare_commit() {
   COMMIT_LOCKFILE='true'
 }
 
-# Commit only the lockfile. Each argument is "NAME<TAB>SOURCE" of an added
-# skill. Other staged changes stay staged and are not part of the commit. The
+# Commit only the lockfile. CHANGE is 'add' or 'remove'; every other
+# argument is "NAME<TAB>SOURCE" of an added or removed skill. Other staged changes stay staged and are not part of the commit. The
 # Git hooks run as usual. The commit-msg hook spell-checks the message with
 # cspell; third-party skill and source names are not prose, so the message
 # tells cspell to ignore their words.
 commit_lockfile() {
   local relative="${LOCKFILE#"${DOTFILES_DIR}/"}"
-  local entry='' name='' source='' subject='' list='' ignore='' word='' message='' output='' line='' status=0
+  local change="${1}"
+  local entry='' name='' source='' verb='track' done_word='Added' subject='' list='' ignore='' word='' message='' output='' line='' status=0
   local -a parts=()
   local -A sources=() words=()
+  shift
 
+  if [[ "${change}" == 'remove' ]]; then
+    verb='remove'
+    done_word='Removed'
+  fi
   for entry in "$@"; do
     name="${entry%%$'\t'*}"
     source="${entry#*$'\t'}"
@@ -1050,14 +1065,14 @@ commit_lockfile() {
   done
 
   if (($# == 1)); then
-    subject="track the ${name} skill"
+    subject="${verb} the ${name} skill"
   elif ((${#sources[@]} == 1)); then
-    subject="track $# skills from ${source}"
+    subject="${verb} $# skills from ${source}"
   else
-    subject="track $# skills"
+    subject="${verb} $# skills"
   fi
   # The subject of a commit in this repository is at most 72 characters long.
-  ((${#subject} <= 72)) || subject="track $# third-party skill(s)"
+  ((${#subject} <= 72)) || subject="${verb} $# third-party skill(s)"
 
   # One cspell:ignore line per about 100 characters.
   while IFS= read -r word; do
@@ -1068,7 +1083,7 @@ commit_lockfile() {
     [[ -n "${ignore}" ]] || ignore='cspell:ignore'
     ignore+=" ${word}"
   done < <(printf '%s\n' "${!words[@]}" | sort)
-  message="chore(agents): ${subject}"$'\n\n'"Added with ${COMMAND_NAME} --${ACTION}:"$'\n\n'"${list}"$'\n'"${message}${ignore}"
+  message="chore(agents): ${subject}"$'\n\n'"${done_word} with ${COMMAND_NAME} --${ACTION}:"$'\n\n'"${list}"$'\n'"${message}${ignore}"
 
   output="$(mktemp)"
   printf '\n$ git -C %s commit -- %s\n' "${DOTFILES_DIR}" "${relative}" >>"${DNB_SETUP_LOG_FILE}"
@@ -1251,7 +1266,7 @@ apply_add() {
       for name in "${added[@]}"; do
         entries+=("${name}"$'\t'"${added_source[${name}]}")
       done
-      commit_lockfile "${entries[@]}"
+      commit_lockfile add "${entries[@]}"
     else
       dnb_ui_success "Added ${#added[@]} skill(s). Read them before use: skills run with full agent permissions. Then commit ${relative}: git -C ${DOTFILES_DIR} diff -- ${relative}"
     fi
@@ -1341,6 +1356,103 @@ action_adopt() {
   apply_add
 }
 
+# Stop tracking the skills in SKILL_ARGS:
+#   1. Run `skills remove` in a staged copy of the project.
+#   2. Verify that the staged lockfile lost exactly these skills.
+#   3. After confirmation: replace the lockfile, remove the managed links and
+#      the restored skill directories, and commit the lockfile.
+# Unmanaged entries with the same name and global skills CLI installs are
+# never changed.
+action_remove() {
+  local stage='' name='' kind='' output='' root='' link='' status=0 verb='Remove'
+  local relative="${LOCKFILE#"${DOTFILES_DIR}/"}"
+  local -a names=() entries=() links=()
+  local -A requested=() dropped=()
+
+  require_runtime
+  [[ "${DRY_RUN}" == 'true' ]] || acquire_lock
+  read_state
+  prepare_commit
+
+  for name in "${SKILL_ARGS[@]}"; do
+    [[ -z "${requested[${name}]+set}" ]] || continue
+    requested["${name}"]=1
+    if ! is_locked "${name}"; then
+      report_error "'${name}' is not tracked in ${relative}. List the tracked skills: ${COMMAND_NAME} --list. Nothing was changed."
+      continue
+    fi
+    names+=("${name}")
+  done
+  ((ERRORS == 0)) || return 0
+
+  WORK_DIR="$(mktemp -d)"
+  stage="${WORK_DIR}/project"
+  make_stage "${stage}"
+  status=0
+  run_skills_cli "${stage}" remove "${names[@]}" --yes || status=$?
+  if ((status != 0)); then
+    report_error "The skills CLI could not remove ${names[*]} (exit ${status}). Nothing was changed. See ${DNB_SETUP_LOG_FILE}"
+    return 0
+  fi
+
+  if ! output="$("${NODE_BIN}" "${STATE_HELPER}" --lockfile "${stage}/skills-lock.json" --compare "${LOCKFILE}")"; then
+    report_error 'Cannot compare the staged lockfile with the current one. See the message above. Nothing was changed.'
+    return 0
+  fi
+  while IFS=$'\t' read -r kind name; do
+    case "${kind}" in
+      '') ;;
+      removed)
+        if [[ -n "${requested[${name}]+set}" ]]; then
+          dropped["${name}"]=1
+        else
+          report_error "The skills CLI also removed '${name}', which was not requested. Nothing was changed."
+        fi
+        ;;
+      added | changed) report_error "The skills CLI changed the lockfile entry of '${name}' (${kind}). Nothing was changed." ;;
+      *) report_error "Unexpected helper output: ${kind}" ;;
+    esac
+  done <<<"${output}"
+  for name in "${names[@]}"; do
+    [[ -n "${dropped[${name}]+set}" ]] || report_error "The skills CLI did not remove '${name}' from the staged lockfile. Nothing was changed."
+  done
+  ((ERRORS == 0)) || return 0
+
+  [[ "${DRY_RUN}" != 'true' ]] || verb='Would remove'
+  for name in "${names[@]}"; do
+    dnb_ui_info "${verb} '${name}' (${LOCKED_SOURCE[${name}]}) from ${relative}, ${CANONICAL_DIR}/${name}, and its managed links"
+    entries+=("${name}"$'\t'"${LOCKED_SOURCE[${name}]}")
+    for root in "${AGENT_TARGETS[@]}"; do
+      if is_managed_link "${root}" "${name}"; then
+        links+=("${root}/${name}")
+      elif [[ -e "${root}/${name}" || -L "${root}/${name}" ]]; then
+        dnb_ui_info "Not changed: $(conflict_message "${root}/${name}" "$(link_state "${root}" "${name}")")."
+      fi
+    done
+  done
+  [[ "${DRY_RUN}" != 'true' ]] || return 0
+
+  confirm_or_exit "Remove ${#names[@]} skill(s) from ${relative}?"
+
+  cp -- "${stage}/skills-lock.json" "${LOCKFILE}.remove.$$"
+  mv -f -- "${LOCKFILE}.remove.$$" "${LOCKFILE}"
+  for link in "${links[@]}"; do
+    rm -f -- "${link}"
+    verbose "Removed ${link}"
+  done
+  for name in "${names[@]}"; do
+    rm -rf -- "${CANONICAL_DIR:?}/${name}"
+    verbose "Removed ${CANONICAL_DIR}/${name}"
+  done
+
+  if [[ "${COMMIT_LOCKFILE}" == 'true' ]]; then
+    dnb_ui_success "Removed ${#names[@]} skill(s) and ${#links[@]} managed link(s)."
+    commit_lockfile remove "${entries[@]}"
+  else
+    dnb_ui_success "Removed ${#names[@]} skill(s) and ${#links[@]} managed link(s). Then commit ${relative}: git -C ${DOTFILES_DIR} diff -- ${relative}"
+  fi
+}
+
 action_prune() {
   local root='' name='' entry=''
   local -a links=() dirs=()
@@ -1401,6 +1513,7 @@ main() {
         ;;
       --add) set_action add ;;
       --adopt) set_action adopt ;;
+      --remove) set_action remove ;;
       --source)
         (($# > 1)) || usage_error '--source needs a value.'
         [[ "${2}" != -* ]] || usage_error "--source needs a value, not the option ${2}."
@@ -1430,18 +1543,22 @@ main() {
     shift
   done
 
-  [[ -n "${ACTION}" ]] || usage_error 'choose an operation: --add, --adopt, --install, --check, --update, --list, or --prune.'
+  [[ -n "${ACTION}" ]] || usage_error 'choose an operation: --add, --adopt, --remove, --install, --check, --update, --list, or --prune.'
   if [[ "${ACTION}" == 'add' && -z "${SOURCE_ARG}" ]]; then
     usage_error '--add needs --source <source>, for example --source owner/repository.'
   fi
   if [[ -n "${SOURCE_ARG}" && "${ACTION}" != 'add' ]]; then
     usage_error '--source is only valid with --add.'
   fi
-  if ((${#SKILL_ARGS[@]} > 0)) && [[ "${ACTION}" != 'add' && "${ACTION}" != 'adopt' ]]; then
-    usage_error '--skill is only valid with --add and --adopt.'
+  if ((${#SKILL_ARGS[@]} > 0)) && [[ "${ACTION}" != 'add' && "${ACTION}" != 'adopt' && "${ACTION}" != 'remove' ]]; then
+    usage_error '--skill is only valid with --add, --adopt, and --remove.'
   fi
-  if [[ "${COMMIT}" != 'true' && "${ACTION}" != 'add' && "${ACTION}" != 'adopt' ]]; then
-    usage_error '--no-commit is only valid with --add and --adopt.'
+  if [[ "${ACTION}" == 'remove' ]]; then
+    ((${#SKILL_ARGS[@]} > 0)) || usage_error '--remove needs --skill <name>, for example --skill humanizer.'
+    [[ " ${SKILL_ARGS[*]} " != *' * '* ]] || usage_error "--remove needs explicit skill names, not '*'."
+  fi
+  if [[ "${COMMIT}" != 'true' && "${ACTION}" != 'add' && "${ACTION}" != 'adopt' && "${ACTION}" != 'remove' ]]; then
+    usage_error '--no-commit is only valid with --add, --adopt, and --remove.'
   fi
   if [[ "${FORCE}" == 'true' && "${ACTION}" != 'install' ]]; then
     usage_error '--force is only valid with --install.'

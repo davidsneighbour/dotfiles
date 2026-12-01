@@ -97,6 +97,7 @@ agent-skills --add --source greensock/gsap-skills --dry-run   # show what would 
 agent-skills --add --source blader/humanizer --skill humanizer
 agent-skills --adopt --dry-run      # show global skills CLI installs to move here
 agent-skills --adopt                # move them after confirmation
+agent-skills --remove --skill <name> --dry-run
 agent-skills --install --yes        # restore and link (used by Dotbot)
 agent-skills --install --dry-run
 agent-skills --check                # read-only and offline
@@ -109,15 +110,16 @@ agent-skills --prune --dry-run
 
 | Operation | Behaviour |
 | --- | --- |
-| `--add` | Adds skills from `--source` to the lockfile, installs them, and links them. `--skill <name>` selects skills (repeat it for more). Without `--skill`, all skills of the source are added. The skills CLI runs in a temporary copy of this folder. The manager verifies the result, checks for conflicts, shows the plan, and asks for confirmation (or uses `--yes`). It removes the global skills CLI install of every skill that it adds. It refuses to change a skill that is already tracked (use `--update`). Then it commits `skills-lock.json` (see [Commit after adding](#commit-after-adding)). |
+| `--add` | Adds skills from `--source` to the lockfile, installs them, and links them. `--skill <name>` selects skills (repeat it for more). Without `--skill`, all skills of the source are added. The skills CLI runs in a temporary copy of this folder. The manager verifies the result, checks for conflicts, shows the plan, and asks for confirmation (or uses `--yes`). It removes the global skills CLI install of every skill that it adds. It refuses to change a skill that is already tracked (use `--update`). Then it commits `skills-lock.json` (see [Commit the lockfile](#commit-the-lockfile)). |
 | `--adopt` | Moves skills that were installed globally with `npx skills add -g` into the lockfile. It reads the sources from the global lockfile, so you do not need to type them again. `--skill <name>` selects skills; without it, all global installs are adopted. For a skill that is already tracked, it only removes the global install. It commits `skills-lock.json` like `--add`. |
+| `--remove` | Stops tracking the skills given with `--skill <name>` (explicit names only). The skills CLI runs in a temporary copy of this folder, and the manager checks that the lockfile loses exactly these skills. After confirmation (or `--yes`), it replaces the lockfile, removes the restored skill folders and their managed links, and commits `skills-lock.json`. It does not change unmanaged entries with the same name or global skills CLI installs. |
 | `--install` | Restores missing skills (network access is needed only then), verifies the hashes, and creates or repairs the managed links. It never updates a skill. A skill with local changes is an error. `--install --force` reinstalls it and keeps the local copy if the reinstall fails. |
 | `--check` | Verifies the lockfile, the hashes, and every link. It also reports orphans, untracked folders in `.agents/skills/`, unexpected folders in this folder, tracked skills that are also installed in `~/.agents/skills`, global skills CLI installs that are not tracked, and an uncommitted or untracked lockfile. |
 | `--update` | Copies the project to a temporary folder and runs `npx skills update --project` there. Then it shows the lockfile diff, verifies the new content, and asks for confirmation (or uses `--yes`). It refuses to run when `skills-lock.json` has uncommitted changes. |
 | `--list` | Prints `NAME`, `STATUS` (`managed`, `missing`, `modified`, `untracked`, `orphaned`, `global`, `unmanaged`), `SOURCE`, and the link state for each agent. `global` is a skill in the global skills CLI lockfile. |
 | `--prune` | Removes orphaned managed links and untracked folders in `.agents/skills/`. It never removes unmanaged entries. |
 
-Options: `--source` (only with `--add`), `--skill` and `--no-commit` (only with `--add` and `--adopt`), `--dry-run`, `--yes`, `--strict`, `--force` (only with `--install`), `--verbose`, `--quiet`, and `--help`.
+Options: `--source` (only with `--add`), `--skill` and `--no-commit` (only with `--add`, `--adopt`, and `--remove`), `--dry-run`, `--yes`, `--strict`, `--force` (only with `--install`), `--verbose`, `--quiet`, and `--help`.
 
 Exit status: `0` success, `1` a problem was found or an operation failed, `2` usage error, `3` Node.js or npx missing, or confirmation was needed without a terminal. Every run writes a log to `~/.logs/agent-skills/YYYYMMDD-HHMMSS.log`. The log also contains the skills CLI output.
 
@@ -136,15 +138,15 @@ The manager runs the pinned CLI with `--agent codex` in a temporary copy of this
 
 Read a new skill before you use it. Skills run with full agent permissions.
 
-### Commit after adding
+### Commit the lockfile
 
-After `--add` or `--adopt` adds skills, the manager commits `skills-lock.json`, so that other workstations can restore the new skills:
+After `--add`, `--adopt`, or `--remove` changes the tracked skills, the manager commits `skills-lock.json`, so that the other workstations get the same skills:
 
 * The commit contains only `skills-lock.json`. Other staged changes stay staged.
-* The subject is `chore(agents): track the <name> skill`, or `chore(agents): track <n> skills from <source>`. The body lists every added skill with its source.
+* The subject is `chore(agents): track the <name> skill`, or `chore(agents): track <n> skills from <source>`. `--remove` uses `remove` in place of `track`. The body lists every skill with its source.
 * The Git hooks run as usual. The `commit-msg` hook spell-checks the message with `cspell`. Skill and source names are not prose, so the last line of the body is `cspell:ignore` with the words of these names.
 * The manager refuses to start when `skills-lock.json` already has uncommitted changes, because the commit would include them. Commit or discard them first.
-* If the commit fails, for example because of a hook, the skills stay installed and linked. The manager shows the end of the Git output and exits with status `1`. Fix the problem, then commit the file yourself.
+* If the commit fails, for example because of a hook, the change to the skills and links stays. The manager shows the end of the Git output and exits with status `1`. Fix the problem, then commit the file yourself.
 * Outside a Git work tree, and with `--dry-run`, nothing is committed.
 
 Use `--no-commit` to keep the lockfile change uncommitted, for example to commit it together with other changes.
@@ -170,14 +172,11 @@ The content of an adopted skill is downloaded again. It can be newer than the gl
 ### Remove a skill
 
 ```bash
-cd configs/agents
-npx skills@1.7.6 remove <name> --yes
-cd ../..
-agent-skills --prune --dry-run
-agent-skills --prune
+agent-skills --remove --skill <name> --dry-run
+agent-skills --remove --skill <name>
 ```
 
-`skills remove` deletes the lockfile entry and the folder in `.agents/skills/`. The global links of the skill are then orphans, and `--prune` removes them. Commit the changed lockfile. On the other workstations, `--install` and `--check` report the orphans until you run `--prune` there.
+The manager removes the lockfile entry, the folder in `.agents/skills/`, and the managed links of the skill, and then commits the lockfile. Repeat `--skill` to remove more skills. On the other workstations, the links of the skill are orphans after you pull the change: `--install` and `--check` report them until you run `--prune` there.
 
 ### Update skills
 
