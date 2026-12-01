@@ -11,7 +11,7 @@
     "@biomejs/biome": "2.6.9",
     "@clack/prompts": "1.9.0",
     "@commitlint/cli": "21.2.2",
-    "@commitlint/config-conventional": "21.2.2",
+    "@commitlint/config-conventional": "21.2.4",
     "@davidsneighbour/nanny": "0.5.0",
     "@dnbhq/biome-config": "0.2.3",
     "@dnbhq/markdownlint-config": "2.0.0",
