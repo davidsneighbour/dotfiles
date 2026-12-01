@@ -4,6 +4,8 @@
 # `[Dd]otbot`. Lines that start with `#` are comments.
 # Add rejected words to reject.txt in this folder.
 
+[Dd]otfiles
+Enpass
 Rofi
 Pango
 Lucide
