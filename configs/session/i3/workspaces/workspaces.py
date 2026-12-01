@@ -866,7 +866,9 @@ def command_launch_command(args: argparse.Namespace) -> int:
 
     config = load_config(args.config)
     icon_config = load_window_icon_config(config)
-    known_icon = dynamic_icon_for_command(load_dynamic_applications(config), argv)
+    known_icon = args.icon.strip() or dynamic_icon_for_command(
+        load_dynamic_applications(config), argv
+    )
     number = next_dynamic_workspace_number()
     workspace_name = f"{number}:{known_icon or icon_config.fallback_icon}"
 
@@ -878,8 +880,8 @@ def command_launch_command(args: argparse.Namespace) -> int:
         )
         return 1
 
-    # Without a dynamic.* match the window class decides the icon, and that
-    # is only known once the window exists. Start the watcher before the
+    # Without --icon or a dynamic.* match the window class decides the icon,
+    # and that is only known once the window exists. Start the watcher before the
     # program so that it cannot miss a fast window.
     if not known_icon:
         subprocess.Popen(
@@ -978,6 +980,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="Start any command on a new dynamic workspace (used by the Rofi launcher).",
     )
     launch_command.add_argument("--verbose", action="store_true")
+    launch_command.add_argument(
+        "--icon",
+        default="",
+        help="Workspace icon (one glyph). Default: the icon of a dynamic.* entry "
+        "that runs the same executable, else the window_icons rule of the first window.",
+    )
     launch_command.add_argument("argv", nargs=argparse.REMAINDER)
     launch_command.set_defaults(func=command_launch_command)
 

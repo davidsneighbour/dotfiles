@@ -3,18 +3,17 @@ import { test } from "node:test";
 import {
   ConfigError,
   DEFAULT_CONFIG_FILE,
-  layoutBars,
+  launchArguments,
   loadConfig,
-  type Monitor,
+  NUMBER_KEYS,
+  pangoEscape,
   parseArguments,
   parseIniSection,
-  parseMonitors,
   parseStarterConfig,
-  renderPolybarConfig,
+  ROFI_CONFIG,
+  renderMenuRows,
   resolvePalette,
-  scaleFont,
-  shellQuote,
-  type Theme,
+  rofiArguments,
 } from "../browser-starter.ts";
 
 const palette = new Map([
@@ -24,27 +23,13 @@ const palette = new Map([
   ["red", "#FF7D6C"],
 ]);
 
-const monitor: Monitor = { name: "DP-1", width: 1920, height: 1080 };
-
-const theme: Theme = {
-  background: "#17191B",
-  foreground: "#D2D0CB",
-  border: "#2E3236",
-  fonts: {
-    text: "Text:pixelsize=14;0",
-    lucide: "lucide:pixelsize=48;8",
-    nerd: "Nerd:pixelsize=48;8",
-    brands: "Brands:pixelsize=48;8",
-  },
-};
-
 function profile(
   overrides: Record<string, unknown> = {},
 ): Record<string, unknown> {
   return {
     label: "Main",
     directory: "Default",
-    icon: "\uE19F",
+    icon: "",
     colour: "cyan",
     ...overrides,
   };
@@ -56,22 +41,30 @@ test("the committed configuration is valid", () => {
 });
 
 test("a minimal configuration gets defaults and resolved colours", () => {
-  const config = parseStarterConfig({ profiles: [profile()] }, palette);
-  assert.equal(config.bar.timeoutSeconds, 30);
-  assert.equal(config.bar.iconPixels, 48);
+  const config = parseStarterConfig(
+    {
+      profiles: [
+        profile(),
+        profile({ directory: "Profile 1", colour: undefined }),
+      ],
+    },
+    palette,
+  );
   assert.equal(config.profiles[0]?.colour, "#8FA9B4");
   assert.equal(config.profiles[0]?.font, "lucide");
-  assert.equal(config.close.colour, "#FF7D6C");
-  assert.equal(config.close.icon, "\uE1B2");
+  assert.equal(config.profiles[1]?.colour, "#D2D0CB");
 });
 
 test("invalid configurations are rejected with a clear error", () => {
   const cases: [unknown, RegExp][] = [
     [{ profiles: [] }, /at least one/],
     [{ profiles: [profile({ lable: "x" })] }, /unknown key "lable"/],
-    [{ bar: { timeout: 5 }, profiles: [profile()] }, /unknown key "timeout"/],
-    [{ profiles: [profile({ label: "Toolong" })] }, /1 to 6 characters/],
-    [{ profiles: [profile({ label: "50%" })] }, /must not contain/],
+    [
+      { bar: { timeout_seconds: 5 }, profiles: [profile()] },
+      /unknown key "bar"/,
+    ],
+    [{ profiles: [profile({ label: "x".repeat(25) })] }, /1 to 24 characters/],
+    [{ profiles: [profile({ label: "a\nb" })] }, /line breaks/],
     [
       { profiles: [profile({ directory: "../x" })] },
       /Chrome profile folder name/,
@@ -80,11 +73,7 @@ test("invalid configurations are rejected with a clear error", () => {
     [{ profiles: [profile({ colour: "teal" })] }, /palette name/],
     [{ profiles: [profile({ font: "emoji" })] }, /font must be one of/],
     [{ profiles: [profile({ icon: "abc" })] }, /one icon character/],
-    [
-      { bar: { icon_pixels: 100 }, profiles: [profile()] },
-      /must not be larger/,
-    ],
-    [{ bar: { show_labels: "yes" }, profiles: [profile()] }, /true or false/],
+    [{ profiles: [profile({ icon: " " })] }, /one icon character/],
   ];
   for (const [document, message] of cases) {
     assert.throws(
@@ -108,116 +97,101 @@ test("Polybar ini sections and palette references are read", () => {
   assert.equal(resolved.has("name"), false);
 });
 
-test("font patterns get a pixel size and offset", () => {
-  assert.equal(
-    scaleFont("lucide:style=Regular:size=10;2", 48, 8),
-    "lucide:style=Regular:pixelsize=48;8",
-  );
-});
-
-test("the primary monitor is preferred", () => {
-  const output = "HDMI-1: 1280x1024+1920+0\nDP-1: 1920x1080+0+0 (primary)\n";
-  assert.deepEqual(parseMonitors(output), {
-    name: "DP-1",
-    width: 1920,
-    height: 1080,
-  });
-  assert.equal(parseMonitors("HDMI-1: 1280x1024+0+0\n")?.name, "HDMI-1");
-  assert.equal(parseMonitors("no monitors"), null);
-});
-
-test("each profile is an icon bar and a label bar, the close bar is at the bottom", () => {
+test("menu rows show the icon, the number key, the label, and the Chrome name", () => {
   const config = parseStarterConfig(
-    { profiles: [profile(), profile({ directory: "Profile 1" })] },
+    {
+      profiles: [
+        profile(),
+        profile({ label: "A&B", directory: "Profile 1", font: "nerd" }),
+      ],
+    },
     palette,
   );
-  const bars = layoutBars(config, monitor);
-  assert.deepEqual(
-    bars.map((bar) => [bar.kind, bar.offsetY, bar.height]),
-    [
-      ["icon", 30, 76],
-      ["label", 106, 20],
-      ["icon", 126, 76],
-      ["label", 202, 20],
-      ["filler", 222, 782],
-      ["close", 1004, 76],
-    ],
+  const rows = renderMenuRows(
+    config,
+    new Map([
+      ["Default", "Patrick"],
+      ["Profile 1", "A&B"],
+    ]),
+  );
+  assert.equal(
+    rows[0],
+    "<span font_family='lucide' size='large' foreground='#8FA9B4'></span>  <span alpha='60%'>1</span>  <b>Main</b>  <span alpha='60%'>Patrick</span>",
+  );
+  // Markup is escaped, and a Chrome name equal to the label is not repeated.
+  assert.equal(
+    rows[1],
+    "<span font_family='Symbols Nerd Font Mono' size='large' foreground='#8FA9B4'></span>  <span alpha='60%'>2</span>  <b>A&amp;B</b>",
   );
 });
 
-test("too many profiles for the monitor height are rejected", () => {
-  const profiles = Array.from({ length: 20 }, (_, index) =>
+test("rows after the tenth have no number key", () => {
+  const profiles = Array.from({ length: 11 }, (_, index) =>
     profile({ directory: `Profile ${String(index)}` }),
   );
-  const config = parseStarterConfig({ profiles }, palette);
-  assert.throws(() => layoutBars(config, monitor), /do not fit/);
+  const rows = renderMenuRows(parseStarterConfig({ profiles }, palette), null);
+  assert.match(rows[9] ?? "", /<span alpha='60%'>0<\/span>/);
+  assert.match(rows[10] ?? "", /<span alpha='60%'> <\/span>/);
 });
 
-test("the generated Polybar config has an icon and a label bar with click commands", () => {
-  const config = parseStarterConfig(
-    { profiles: [profile({ directory: "Profile 1" })] },
-    palette,
-  );
-  const ini = renderPolybarConfig(
-    config,
-    monitor,
-    theme,
-    "'node' 'starter.ts'",
-  );
-  assert.match(ini, /^override-redirect = true$/m);
-  assert.doesNotMatch(ini, /^modules-left/m);
-  assert.match(ini, /^\[bar\/browser-starter-p0\]$/m);
-  assert.match(ini, /^\[bar\/browser-starter-p0-label\]$/m);
-  assert.match(ini, /^label = "%\{T2\}%\{F#8FA9B4\}\uE19F%\{F-\}%\{T-\}"$/m);
-  assert.match(ini, /^label = "%\{T1\}Main%\{T-\}"$/m);
+test("pango escaping covers markup characters", () => {
   assert.equal(
-    ini.match(/^click-left = 'node' 'starter.ts' --launch 'Profile 1'$/gm)
-      ?.length,
-    2,
+    pangoEscape(`<a href="x">'&'</a>`),
+    "&lt;a href=&quot;x&quot;&gt;&apos;&amp;&apos;&lt;/a&gt;",
   );
-  assert.match(ini, /^click-left = 'node' 'starter.ts' --close$/m);
 });
 
-test("without labels there are no label bars", () => {
+test("rofi uses the shared config, number keys, and the open key to cancel", () => {
+  const argv = rofiArguments(6);
+  const value = (flag: string): string | undefined =>
+    argv[argv.indexOf(flag) + 1];
+  assert.equal(value("-config"), ROFI_CONFIG);
+  assert.equal(value("-format"), "i");
+  assert.ok(argv.includes("-no-custom"));
+  assert.ok(argv.includes("-markup-rows"));
+  assert.equal(value("-kb-select-1"), "1");
+  assert.equal(value("-kb-select-10"), "0");
+  assert.equal(NUMBER_KEYS.length, 10);
+  // Ctrl+Shift+Alt+B, the open key: rofi reads Shift+b as "B".
+  assert.match(value("-kb-cancel") ?? "", /(?:^|,)Control\+Alt\+B(?:,|$)/);
+  assert.match(value("-mesg") ?? "", /Press 1 to 6/);
+  assert.match(value("-theme-str") ?? "", /^listview \{ lines: 6; \}/);
+  assert.match(
+    rofiArguments(1)[rofiArguments(1).indexOf("-mesg") + 1] ?? "",
+    /Press 1 or Enter/,
+  );
+});
+
+test("a profile starts through workspaces.py on a new workspace with its icon", () => {
   const config = parseStarterConfig(
-    { bar: { show_labels: false }, profiles: [profile()] },
+    { profiles: [profile({ directory: "Profile 3" })] },
     palette,
   );
-  assert.deepEqual(
-    layoutBars(config, monitor).map((bar) => bar.kind),
-    ["icon", "filler", "close"],
-  );
-});
-
-test("shell quoting survives single quotes", () => {
-  assert.equal(shellQuote("it's"), `'it'\\''s'`);
-});
-
-test("the timer arguments --close --session --delay are accepted", () => {
-  const options = parseArguments([
-    "--close",
-    "--session",
-    "abc",
-    "--delay",
-    "30",
+  const first = config.profiles[0];
+  assert.ok(first !== undefined);
+  assert.deepEqual(launchArguments(first, "/usr/bin/google-chrome-stable"), [
+    "launch-command",
+    "--icon",
+    "",
+    "--",
+    "/usr/bin/google-chrome-stable",
+    "--profile-directory=Profile 3",
   ]);
-  assert.notEqual(options, "help");
-  if (options !== "help") {
-    assert.equal(options.command, "close");
-    assert.equal(options.session, "abc");
-    assert.equal(options.delaySeconds, 30);
-  }
 });
 
-test("--delay needs whole seconds from 1 to 3600 and works only with --close", () => {
-  for (const value of ["0", "3601", "1.5", "-1", "abc", "30; true"]) {
-    assert.throws(
-      () => parseArguments(["--close", "--delay", value]),
-      /--delay/,
-    );
+test("command line arguments are parsed", () => {
+  assert.equal(parseArguments([]), "help");
+  assert.equal(parseArguments(["--help"]), "help");
+  const launch = parseArguments(["--launch", "Profile 3"]);
+  assert.notEqual(launch, "help");
+  if (launch !== "help") {
+    assert.equal(launch.command, "launch");
+    assert.equal(launch.directory, "Profile 3");
   }
   assert.throws(
-    () => parseArguments(["--open", "--delay", "30"]),
-    /only with --close/,
+    () => parseArguments(["--menu", "--check"]),
+    /only one command/,
   );
+  assert.throws(() => parseArguments(["--launch"]), /needs a value/);
+  assert.throws(() => parseArguments(["--toggle"]), /unknown argument/);
 });

@@ -1,31 +1,25 @@
 #!/usr/bin/env node
 /**
- * Browser starter: a temporary Polybar side bar on the left edge of the
- * screen. Each button starts Google Chrome with one configured Chrome
- * profile. The bar closes itself after a timeout, after a click on a
- * profile, or after a click on the close button.
+ * Browser starter: a Rofi menu with one row for each configured Chrome
+ * profile. The selected profile starts in a new Chrome window on its own,
+ * new dynamic i3 workspace (workspaces.py launch-command), with the profile
+ * icon as the workspace icon.
  *
- * Polybar draws only horizontal bars, so the side bar is a stack of small
- * override-redirect bars: one bar per profile, one filler bar, and one close
- * bar. They use the colours and fonts of the top bar
- * (configs/session/polybar/configs/01-colours.ini and 01-fonts.ini).
+ * The menu uses the shared Rofi configuration and theme
+ * (configs/session/rofi/config.rasi), like the other Rofi menus. Keys 1 to
+ * 9 and 0 start row 1 to 10 at once.
  *
  * See README.md in this folder and "Browser starter" in SESSION.md.
  */
 
-import { spawn, spawnSync } from "node:child_process";
-import { randomUUID } from "node:crypto";
+import { spawnSync } from "node:child_process";
 import {
   accessSync,
   appendFileSync,
-  closeSync,
   constants as fsConstants,
   mkdirSync,
-  openSync,
   readFileSync,
   realpathSync,
-  rmSync,
-  writeFileSync,
 } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -36,19 +30,32 @@ import { parse as parseToml } from "smol-toml";
 const SCRIPT_PATH = fileURLToPath(import.meta.url);
 const SCRIPT_DIR = path.dirname(SCRIPT_PATH);
 const REPO_ROOT = path.resolve(SCRIPT_DIR, "..", "..", "..");
-const POLYBAR_CONFIG_DIR = path.join(
-  REPO_ROOT,
-  "configs",
-  "session",
+const SESSION_DIR = path.join(REPO_ROOT, "configs", "session");
+const COLOURS_FILE = path.join(
+  SESSION_DIR,
   "polybar",
   "configs",
+  "01-colours.ini",
+);
+export const ROFI_CONFIG = path.join(SESSION_DIR, "rofi", "config.rasi");
+const WORKSPACES_SCRIPT = path.join(
+  SESSION_DIR,
+  "i3",
+  "workspaces",
+  "workspaces.py",
 );
 const COMMAND_NAME = "browser-starter";
-const BAR_PREFIX = "browser-starter";
-const MAX_LABEL_LENGTH = 6;
+const MAX_LABEL_LENGTH = 24;
+/** Rofi has kb-select-1 to kb-select-10: keys 1 to 9, then 0. */
+export const NUMBER_KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
 const HEX_COLOUR = /^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
 const PROFILE_DIRECTORY = /^[A-Za-z0-9][A-Za-z0-9 _.-]*$/;
-const STARTUP_CHECK_MS = 500;
+/**
+ * Rofi's default cancel keys, plus Ctrl+Shift+Alt+B, the key binding that
+ * opens the menu. Rofi reads Shift+b as the key "B", so the binding is
+ * "Control+Alt+B"; "Control+Shift+Alt+b" never matches.
+ */
+const CANCEL_KEYS = "Escape,Control+g,Control+bracketleft,Control+Alt+B";
 
 export const DEFAULT_CONFIG_FILE = path.join(
   SCRIPT_DIR,
@@ -57,77 +64,26 @@ export const DEFAULT_CONFIG_FILE = path.join(
 
 export type FontName = "lucide" | "nerd" | "brands";
 
-const FONT_NAMES: readonly FontName[] = ["lucide", "nerd", "brands"];
-
-/** Keys in the [fonts] section of the top bar's 01-fonts.ini. */
-const FONT_KEYS: Record<FontName | "text", string> = {
-  text: "text",
-  lucide: "icons-lucide",
-  nerd: "icons-nerd",
-  brands: "icons-brands",
+/** Pango font families, the same fonts as the top bar (01-fonts.ini). */
+const FONT_FAMILIES: Record<FontName, string> = {
+  lucide: "lucide",
+  nerd: "Symbols Nerd Font Mono",
+  brands: "Font Awesome 7 Brands",
 };
 
-/** Polybar %{Tn} index (1-based) of each font in the generated config. */
-const FONT_TAGS: Record<FontName | "text", number> = {
-  text: 1,
-  lucide: 2,
-  nerd: 3,
-  brands: 4,
-};
+const FONT_NAMES = Object.keys(FONT_FAMILIES) as FontName[];
 
-export interface BarSettings {
-  timeoutSeconds: number;
-  iconPixels: number;
-  iconOffsetPixels: number;
-  labelPixels: number;
-  iconRowPixels: number;
-  labelRowPixels: number;
-  itemSpacingPixels: number;
-  widthPixels: number;
-  topOffsetPixels: number;
-  showLabels: boolean;
-}
-
-export interface IconSpec {
+export interface ProfileSpec {
+  label: string;
+  directory: string;
   icon: string;
   font: FontName;
   /** Resolved hex colour. */
   colour: string;
 }
 
-export interface ProfileSpec extends IconSpec {
-  label: string;
-  directory: string;
-}
-
 export interface StarterConfig {
-  bar: BarSettings;
-  close: IconSpec;
   profiles: ProfileSpec[];
-}
-
-export interface Monitor {
-  name: string;
-  width: number;
-  height: number;
-}
-
-export interface Theme {
-  background: string;
-  foreground: string;
-  border: string;
-  /** Polybar font patterns, already scaled to the configured sizes. */
-  fonts: Record<FontName | "text", string>;
-}
-
-interface SessionState {
-  token: string;
-  configFile: string;
-  polybarConfig: string;
-  polybarPids: number[];
-  timerPid: number | null;
-  logFile: string;
-  openedAt: string;
 }
 
 export class ConfigError extends Error {}
@@ -145,8 +101,17 @@ function timestamp(date: Date = new Date()): string {
   return `${String(date.getFullYear())}${pad(date.getMonth() + 1)}${pad(date.getDate())}-${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`;
 }
 
-function logDirectory(): string {
-  return path.join(os.homedir(), ".logs", "browser-starter");
+/** Start ~/.logs/browser-starter/YYYYMMDD-HHMMSS.log for this run. */
+function startLog(): void {
+  const directory = path.join(os.homedir(), ".logs", "browser-starter");
+  try {
+    mkdirSync(directory, { recursive: true });
+    sessionLogFile = path.join(directory, `${timestamp()}.log`);
+  } catch (error) {
+    process.stderr.write(
+      `${COMMAND_NAME}: warning: cannot create ${directory}: ${(error as Error).message}\n`,
+    );
+  }
 }
 
 function writeLog(level: string, message: string): void {
@@ -158,8 +123,12 @@ function writeLog(level: string, message: string): void {
       sessionLogFile,
       `${new Date().toISOString()} ${level} ${message}\n`,
     );
-  } catch {
-    // A broken log file must not stop the starter.
+  } catch (error) {
+    // A broken log file must not stop the starter; say so once on stderr.
+    process.stderr.write(
+      `${COMMAND_NAME}: warning: cannot write ${sessionLogFile}: ${(error as Error).message}\n`,
+    );
+    sessionLogFile = null;
   }
 }
 
@@ -175,7 +144,7 @@ function warn(message: string): void {
   process.stderr.write(`${COMMAND_NAME}: warning: ${message}\n`);
 }
 
-/** Report an error on stderr, in the session log, and as a notification. */
+/** Report an error on stderr, in the log, and as a notification. */
 function reportError(message: string): void {
   writeLog("error", message);
   process.stderr.write(`${COMMAND_NAME}: error: ${message}\n`);
@@ -207,55 +176,20 @@ function findExecutable(name: string): string | null {
       accessSync(candidate, fsConstants.X_OK);
       return candidate;
     } catch {
-      // Not in this PATH entry.
+      // Not in this PATH entry; try the next one.
+      continue;
     }
   }
   return null;
 }
 
-/** Quote a value for /bin/sh, which runs Polybar click commands. */
-export function shellQuote(value: string): string {
-  return `'${value.replaceAll("'", `'\\''`)}'`;
-}
-
-function isAlive(pid: number): boolean {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-function commandLine(pid: number): string[] {
-  try {
-    return readFileSync(`/proc/${String(pid)}/cmdline`, "utf8")
-      .split("\0")
-      .filter((part) => part !== "");
-  } catch {
-    return [];
-  }
-}
-
-function sleep(milliseconds: number): Promise<void> {
-  return new Promise((resolve) => {
-    setTimeout(resolve, milliseconds);
-  });
-}
-
-function stateDirectory(): string {
-  const runtime = process.env["XDG_RUNTIME_DIR"];
-  if (runtime !== undefined && runtime !== "") {
-    return path.join(runtime, "dnb-browser-starter");
-  }
-  return path.join(
-    os.tmpdir(),
-    `dnb-browser-starter-${String(os.userInfo().uid)}`,
-  );
-}
-
-function stateFile(): string {
-  return path.join(stateDirectory(), "state.json");
+export function pangoEscape(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&apos;");
 }
 
 function chromeUserDataDirectory(): string {
@@ -292,46 +226,6 @@ function rejectUnknownKeys(
   }
 }
 
-function readInteger(
-  table: Record<string, unknown>,
-  key: string,
-  where: string,
-  fallback: number,
-  minimum: number,
-  maximum: number,
-): number {
-  const value = table[key];
-  if (value === undefined) {
-    return fallback;
-  }
-  const number = typeof value === "bigint" ? Number(value) : value;
-  if (typeof number !== "number" || !Number.isInteger(number)) {
-    throw new ConfigError(`${where}.${key} must be an integer`);
-  }
-  if (number < minimum || number > maximum) {
-    throw new ConfigError(
-      `${where}.${key} must be between ${String(minimum)} and ${String(maximum)}`,
-    );
-  }
-  return number;
-}
-
-function readBoolean(
-  table: Record<string, unknown>,
-  key: string,
-  where: string,
-  fallback: boolean,
-): boolean {
-  const value = table[key];
-  if (value === undefined) {
-    return fallback;
-  }
-  if (typeof value !== "boolean") {
-    throw new ConfigError(`${where}.${key} must be true or false`);
-  }
-  return value;
-}
-
 function readString(
   table: Record<string, unknown>,
   key: string,
@@ -353,47 +247,75 @@ function readString(
 
 function readColour(
   table: Record<string, unknown>,
-  key: string,
   where: string,
-  fallback: string,
   palette: Map<string, string>,
 ): string {
-  const value = readString(table, key, where, fallback);
+  const fallback = palette.get("foreground") ?? "#D2D0CB";
+  const value = readString(table, "colour", where, fallback);
   if (HEX_COLOUR.test(value)) {
     return value;
   }
   const resolved = palette.get(value);
   if (resolved === undefined) {
     throw new ConfigError(
-      `${where}.${key} "${value}" is neither a hex colour (#RRGGBB) nor a palette name (${[...palette.keys()].join(", ")})`,
+      `${where}.colour "${value}" is neither a hex colour (#RRGGBB) nor a palette name (${[...palette.keys()].join(", ")})`,
     );
   }
   return resolved;
 }
 
-function readIcon(
-  table: Record<string, unknown>,
-  where: string,
+function readProfile(
+  entry: unknown,
+  index: number,
   palette: Map<string, string>,
-  defaultColour: string,
-): IconSpec {
+): ProfileSpec {
+  const where = `profiles[${String(index)}]`;
+  const table = expectTable(entry, where);
+  rejectUnknownKeys(
+    table,
+    ["label", "directory", "icon", "font", "colour"],
+    where,
+  );
+
+  const label = readString(table, "label", where);
+  const labelLength = [...label].length;
+  if (labelLength < 1 || labelLength > MAX_LABEL_LENGTH) {
+    throw new ConfigError(
+      `${where}.label "${label}" must have 1 to ${String(MAX_LABEL_LENGTH)} characters`,
+    );
+  }
+  if (/[\n\r]/.test(label)) {
+    throw new ConfigError(`${where}.label must not contain line breaks`);
+  }
+
+  const directory = readString(table, "directory", where);
+  if (!PROFILE_DIRECTORY.test(directory)) {
+    throw new ConfigError(
+      `${where}.directory "${directory}" must be a Chrome profile folder name such as "Default" or "Profile 1"`,
+    );
+  }
+
   const icon = readString(table, "icon", where);
-  const length = [...icon].length;
-  if (length < 1 || length > 2) {
+  const iconLength = [...icon].length;
+  if (iconLength < 1 || iconLength > 2 || /\s/.test(icon)) {
     throw new ConfigError(
       `${where}.icon must be one icon character, for example "\\uE19F"`,
     );
   }
+
   const font = readString(table, "font", where, "lucide");
   if (!FONT_NAMES.includes(font as FontName)) {
     throw new ConfigError(
       `${where}.font must be one of: ${FONT_NAMES.join(", ")}`,
     );
   }
+
   return {
+    label,
+    directory,
     icon,
     font: font as FontName,
-    colour: readColour(table, "colour", where, defaultColour, palette),
+    colour: readColour(table, where, palette),
   };
 }
 
@@ -406,135 +328,24 @@ export function parseStarterConfig(
   palette: Map<string, string>,
 ): StarterConfig {
   const root = expectTable(document, "configuration");
-  rejectUnknownKeys(root, ["bar", "close", "profiles"], "configuration");
-
-  const barTable = expectTable(root["bar"] ?? {}, "[bar]");
-  rejectUnknownKeys(
-    barTable,
-    [
-      "timeout_seconds",
-      "icon_pixels",
-      "icon_offset_pixels",
-      "label_pixels",
-      "icon_row_pixels",
-      "label_row_pixels",
-      "item_spacing_pixels",
-      "width_pixels",
-      "top_offset_pixels",
-      "show_labels",
-    ],
-    "[bar]",
-  );
-  const bar: BarSettings = {
-    timeoutSeconds: readInteger(
-      barTable,
-      "timeout_seconds",
-      "bar",
-      30,
-      1,
-      3600,
-    ),
-    iconPixels: readInteger(barTable, "icon_pixels", "bar", 48, 8, 256),
-    iconOffsetPixels: readInteger(
-      barTable,
-      "icon_offset_pixels",
-      "bar",
-      8,
-      -64,
-      64,
-    ),
-    labelPixels: readInteger(barTable, "label_pixels", "bar", 14, 6, 64),
-    iconRowPixels: readInteger(barTable, "icon_row_pixels", "bar", 60, 8, 512),
-    labelRowPixels: readInteger(
-      barTable,
-      "label_row_pixels",
-      "bar",
-      20,
-      6,
-      128,
-    ),
-    itemSpacingPixels: readInteger(
-      barTable,
-      "item_spacing_pixels",
-      "bar",
-      16,
-      0,
-      256,
-    ),
-    widthPixels: readInteger(barTable, "width_pixels", "bar", 88, 16, 1024),
-    topOffsetPixels: readInteger(
-      barTable,
-      "top_offset_pixels",
-      "bar",
-      30,
-      0,
-      1024,
-    ),
-    showLabels: readBoolean(barTable, "show_labels", "bar", true),
-  };
-  if (bar.iconPixels > bar.iconRowPixels) {
-    throw new ConfigError(
-      "bar.icon_pixels must not be larger than bar.icon_row_pixels",
-    );
-  }
-
-  const closeTable = expectTable(root["close"] ?? {}, "[close]");
-  rejectUnknownKeys(closeTable, ["icon", "font", "colour"], "[close]");
-  const close = readIcon(
-    { icon: "\uE1B2", ...closeTable },
-    "close",
-    palette,
-    palette.get("red") ?? "#FF7D6C",
-  );
+  rejectUnknownKeys(root, ["profiles"], "configuration");
 
   const profileList = root["profiles"];
   if (!Array.isArray(profileList) || profileList.length === 0) {
     throw new ConfigError("add at least one [[profiles]] entry");
   }
   const seen = new Set<string>();
-  const profiles = profileList.map((entry: unknown, index): ProfileSpec => {
-    const where = `profiles[${String(index)}]`;
-    const table = expectTable(entry, where);
-    rejectUnknownKeys(
-      table,
-      ["label", "directory", "icon", "font", "colour"],
-      where,
-    );
-    const label = readString(table, "label", where);
-    const labelLength = [...label].length;
-    if (labelLength < 1 || labelLength > MAX_LABEL_LENGTH) {
+  const profiles = profileList.map((entry: unknown, index) => {
+    const profile = readProfile(entry, index, palette);
+    if (seen.has(profile.directory)) {
       throw new ConfigError(
-        `${where}.label "${label}" must have 1 to ${String(MAX_LABEL_LENGTH)} characters`,
+        `profiles[${String(index)}].directory "${profile.directory}" is used twice`,
       );
     }
-    if (/["%\n\r]/.test(label)) {
-      throw new ConfigError(
-        `${where}.label must not contain ", %, or line breaks`,
-      );
-    }
-    const directory = readString(table, "directory", where);
-    if (!PROFILE_DIRECTORY.test(directory)) {
-      throw new ConfigError(
-        `${where}.directory "${directory}" must be a Chrome profile folder name such as "Default" or "Profile 1"`,
-      );
-    }
-    if (seen.has(directory)) {
-      throw new ConfigError(`${where}.directory "${directory}" is used twice`);
-    }
-    seen.add(directory);
-    return {
-      label,
-      directory,
-      ...readIcon(
-        table,
-        where,
-        palette,
-        palette.get("foreground") ?? "#D2D0CB",
-      ),
-    };
+    seen.add(profile.directory);
+    return profile;
   });
-
-  return { bar, close, profiles };
+  return { profiles };
 }
 
 /** Read one section of a Polybar .ini file as key/value pairs. */
@@ -589,57 +400,10 @@ export function resolvePalette(raw: Map<string, string>): Map<string, string> {
   return palette;
 }
 
-/**
- * Replace the size and the vertical offset of a Polybar font pattern
- * ("family:style=...:size=10;2") with a pixel size and a pixel offset.
- */
-export function scaleFont(
-  pattern: string,
-  pixels: number,
-  offset: number,
-): string {
-  const face = pattern.split(";")[0] ?? "";
-  const parts = face
-    .split(":")
-    .filter((part) => !/^(?:size|pixelsize)=/.test(part));
-  return `${parts.join(":")}:pixelsize=${String(pixels)};${String(offset)}`;
-}
-
 function loadPalette(): Map<string, string> {
-  const file = path.join(POLYBAR_CONFIG_DIR, "01-colours.ini");
-  return resolvePalette(parseIniSection(readFileSync(file, "utf8"), "colours"));
-}
-
-function loadTheme(config: StarterConfig, palette: Map<string, string>): Theme {
-  const file = path.join(POLYBAR_CONFIG_DIR, "01-fonts.ini");
-  const fonts = parseIniSection(readFileSync(file, "utf8"), "fonts");
-  const pick = (name: FontName | "text"): string => {
-    const value = fonts.get(FONT_KEYS[name]);
-    if (value === undefined) {
-      throw new ConfigError(`${file} has no "${FONT_KEYS[name]}" font`);
-    }
-    return name === "text"
-      ? scaleFont(value, config.bar.labelPixels, 0)
-      : scaleFont(
-          value,
-          config.bar.iconPixels,
-          // Icon bars carry the item spacing at their top (see layoutBars):
-          // move the icons down by half of it to centre them below it.
-          config.bar.iconOffsetPixels +
-            Math.round(config.bar.itemSpacingPixels / 2),
-        );
-  };
-  return {
-    background: palette.get("background") ?? "#17191B",
-    foreground: palette.get("foreground") ?? "#D2D0CB",
-    border: palette.get("selection") ?? "#2E3236",
-    fonts: {
-      text: pick("text"),
-      lucide: pick("lucide"),
-      nerd: pick("nerd"),
-      brands: pick("brands"),
-    },
-  };
+  return resolvePalette(
+    parseIniSection(readFileSync(COLOURS_FILE, "utf8"), "colours"),
+  );
 }
 
 export function loadConfig(configFile: string): StarterConfig {
@@ -670,218 +434,21 @@ export function loadConfig(configFile: string): StarterConfig {
 }
 
 // ---------------------------------------------------------------------------
-// Layout and Polybar configuration
-// ---------------------------------------------------------------------------
-
-/** Parse `polybar --list-monitors`; prefer the primary monitor. */
-export function parseMonitors(output: string): Monitor | null {
-  let first: Monitor | null = null;
-  for (const line of output.split(/\r?\n/)) {
-    const match = /^(\S+?): (\d+)x(\d+)\+-?\d+\+-?\d+(.*)$/.exec(line.trim());
-    if (match === null) {
-      continue;
-    }
-    const monitor: Monitor = {
-      name: match[1] ?? "",
-      width: Number(match[2]),
-      height: Number(match[3]),
-    };
-    if ((match[4] ?? "").includes("primary")) {
-      return monitor;
-    }
-    first ??= monitor;
-  }
-  return first;
-}
-
-function detectMonitor(): Monitor {
-  const result = spawnSync("polybar", ["--list-monitors"], {
-    encoding: "utf8",
-  });
-  if (result.error !== undefined) {
-    throw new ConfigError(`cannot run polybar: ${result.error.message}`);
-  }
-  const monitor = parseMonitors(result.stdout);
-  if (monitor === null) {
-    throw new ConfigError(
-      `polybar --list-monitors found no monitor: ${result.stderr.trim() || result.stdout.trim()}`,
-    );
-  }
-  return monitor;
-}
-
-export interface BarLayout {
-  name: string;
-  offsetY: number;
-  height: number;
-  kind: "icon" | "label" | "filler" | "close";
-  profile?: ProfileSpec;
-}
-
-/**
- * Profiles from the top, the close button at the bottom, a filler between.
- * Polybar draws one line of text for each bar, so a profile is an icon bar
- * with a label bar below it. Each icon bar and the close bar begin with
- * bar.item_spacing_pixels of empty space; that is the gap between items.
- */
-export function layoutBars(
-  config: StarterConfig,
-  monitor: Monitor,
-): BarLayout[] {
-  const {
-    iconRowPixels,
-    labelRowPixels,
-    itemSpacingPixels,
-    showLabels,
-    topOffsetPixels: top,
-  } = config.bar;
-  const iconHeight = itemSpacingPixels + iconRowPixels;
-  const labelHeight = showLabels ? labelRowPixels : 0;
-  const stride = iconHeight + labelHeight;
-  const closeY = monitor.height - iconHeight;
-  const fillerY = top + config.profiles.length * stride;
-  if (fillerY > closeY) {
-    throw new ConfigError(
-      `${String(config.profiles.length)} profiles do not fit on ${monitor.name} (${String(monitor.height)} pixels high); reduce the row sizes, bar.item_spacing_pixels, or the number of profiles`,
-    );
-  }
-  const bars: BarLayout[] = [];
-  config.profiles.forEach((profile, index) => {
-    const offsetY = top + index * stride;
-    bars.push({
-      name: `${BAR_PREFIX}-p${String(index)}`,
-      offsetY,
-      height: iconHeight,
-      kind: "icon",
-      profile,
-    });
-    if (showLabels) {
-      bars.push({
-        name: `${BAR_PREFIX}-p${String(index)}-label`,
-        offsetY: offsetY + iconHeight,
-        height: labelHeight,
-        kind: "label",
-        profile,
-      });
-    }
-  });
-  if (closeY > fillerY) {
-    bars.push({
-      name: `${BAR_PREFIX}-filler`,
-      offsetY: fillerY,
-      height: closeY - fillerY,
-      kind: "filler",
-    });
-  }
-  bars.push({
-    name: `${BAR_PREFIX}-close`,
-    offsetY: closeY,
-    height: iconHeight,
-    kind: "close",
-  });
-  return bars;
-}
-
-function iconMarkup(spec: IconSpec): string {
-  return `%{T${String(FONT_TAGS[spec.font])}}%{F${spec.colour}}${spec.icon}%{F-}%{T-}`;
-}
-
-/**
- * Render the Polybar configuration for all bars. `command` is the shell
- * prefix that runs this script; click handlers append their action to it.
- */
-export function renderPolybarConfig(
-  config: StarterConfig,
-  monitor: Monitor,
-  theme: Theme,
-  command: string,
-): string {
-  const lines: string[] = [
-    "; Generated by configs/session/browser-starter/browser-starter.ts.",
-    "; Do not edit: change browser-starter.toml instead.",
-    "",
-    `[bar/${BAR_PREFIX}-base]`,
-    `monitor = ${monitor.name}`,
-    `width = ${String(config.bar.widthPixels)}`,
-    "offset-x = 0",
-    "override-redirect = true",
-    "enable-ipc = false",
-    `wm-name = ${BAR_PREFIX}`,
-    `background = ${theme.background}`,
-    `foreground = ${theme.foreground}`,
-    "border-right-size = 1",
-    `border-right-color = ${theme.border}`,
-    "padding = 0",
-    "module-margin = 0",
-    "cursor-click = pointer",
-    `font-0 = "${theme.fonts.text}"`,
-    `font-1 = "${theme.fonts.lucide}"`,
-    `font-2 = "${theme.fonts.nerd}"`,
-    `font-3 = "${theme.fonts.brands}"`,
-  ];
-
-  for (const bar of layoutBars(config, monitor)) {
-    lines.push(
-      "",
-      `[bar/${bar.name}]`,
-      `inherit = bar/${BAR_PREFIX}-base`,
-      `height = ${String(bar.height)}`,
-      `offset-y = ${String(bar.offsetY)}`,
-      `modules-center = ${bar.name}`,
-    );
-    if (bar.kind === "close") {
-      lines.push("border-top-size = 1", `border-top-color = ${theme.border}`);
-    }
-
-    lines.push(
-      "",
-      `[module/${bar.name}]`,
-      "type = custom/text",
-      "format = <label>",
-    );
-    if (
-      (bar.kind === "icon" || bar.kind === "label") &&
-      bar.profile !== undefined
-    ) {
-      const profile = bar.profile;
-      const label =
-        bar.kind === "icon"
-          ? iconMarkup(profile)
-          : `%{T${String(FONT_TAGS.text)}}${profile.label}%{T-}`;
-      lines.push(
-        `label = "${label}"`,
-        `click-left = ${command} --launch ${shellQuote(profile.directory)}`,
-      );
-    } else if (bar.kind === "close") {
-      lines.push(
-        `label = "${iconMarkup(config.close)}"`,
-        `click-left = ${command} --close`,
-      );
-    } else {
-      // Polybar needs a module with content; a space keeps the filler empty.
-      lines.push('label = " "', `click-left = ${command} --close`);
-    }
-  }
-  return `${lines.join("\n")}\n`;
-}
-
-function scriptCommand(configFile: string): string[] {
-  const command = [process.execPath, SCRIPT_PATH];
-  if (path.resolve(configFile) !== DEFAULT_CONFIG_FILE) {
-    command.push("--config", path.resolve(configFile));
-  }
-  return command;
-}
-
-// ---------------------------------------------------------------------------
 // Chrome profiles
 // ---------------------------------------------------------------------------
 
 /** Chrome profiles from `Local State`: folder name to display name. */
 function readChromeProfiles(): Map<string, string> | null {
   const file = path.join(chromeUserDataDirectory(), "Local State");
+  let text: string;
   try {
-    const document = JSON.parse(readFileSync(file, "utf8")) as {
+    text = readFileSync(file, "utf8");
+  } catch (error) {
+    debug(`cannot read ${file}: ${(error as Error).message}`);
+    return null;
+  }
+  try {
+    const document = JSON.parse(text) as {
       profile?: { info_cache?: Record<string, { name?: string }> };
     };
     const profiles = new Map<string, string>();
@@ -891,13 +458,16 @@ function readChromeProfiles(): Map<string, string> | null {
       profiles.set(directory, info.name ?? "");
     }
     return profiles;
-  } catch {
+  } catch (error) {
+    warn(`${file} is not valid JSON: ${(error as Error).message}`);
     return null;
   }
 }
 
-function warnMissingProfiles(config: StarterConfig): void {
-  const known = readChromeProfiles();
+function warnMissingProfiles(
+  config: StarterConfig,
+  known: Map<string, string> | null,
+): void {
   if (known === null) {
     debug(
       `no Chrome Local State in ${chromeUserDataDirectory()}; cannot check profiles`,
@@ -926,208 +496,155 @@ function findChrome(): string {
 }
 
 // ---------------------------------------------------------------------------
-// Session state
+// Rofi menu
 // ---------------------------------------------------------------------------
 
-function readState(): SessionState | null {
-  try {
-    return JSON.parse(readFileSync(stateFile(), "utf8")) as SessionState;
-  } catch {
-    return null;
-  }
-}
-
-function writeState(state: SessionState): void {
-  mkdirSync(stateDirectory(), { recursive: true, mode: 0o700 });
-  writeFileSync(stateFile(), `${JSON.stringify(state, null, 2)}\n`, {
-    mode: 0o600,
+/**
+ * One Pango-markup row for each profile: icon, number key, label, and the
+ * name that Chrome shows for the profile (when known).
+ */
+export function renderMenuRows(
+  config: StarterConfig,
+  chromeNames: Map<string, string> | null,
+): string[] {
+  return config.profiles.map((profile, index) => {
+    const key = NUMBER_KEYS[index] ?? " ";
+    const chromeName = chromeNames?.get(profile.directory) ?? "";
+    const parts = [
+      `<span font_family='${FONT_FAMILIES[profile.font]}' size='large' foreground='${profile.colour}'>${pangoEscape(profile.icon)}</span>`,
+      `<span alpha='60%'>${key}</span>`,
+      `<b>${pangoEscape(profile.label)}</b>`,
+    ];
+    if (chromeName !== "" && chromeName !== profile.label) {
+      parts.push(`<span alpha='60%'>${pangoEscape(chromeName)}</span>`);
+    }
+    return parts.join("  ");
   });
 }
 
-/** Polybar processes of a session that are still running. */
-function livePolybars(state: SessionState): number[] {
-  return state.polybarPids.filter(
-    (pid) => isAlive(pid) && commandLine(pid).includes(state.polybarConfig),
-  );
+/** Rofi arguments for the menu; the rows go to its standard input. */
+export function rofiArguments(rowCount: number): string[] {
+  const selectKeys = NUMBER_KEYS.flatMap((key, index) => [
+    `-kb-select-${String(index + 1)}`,
+    key,
+  ]);
+  const shown = Math.min(rowCount, NUMBER_KEYS.length);
+  const message =
+    rowCount === 1
+      ? "Press 1 or Enter. The browser opens on a new workspace."
+      : `Press 1 to ${NUMBER_KEYS[shown - 1] ?? "0"}, or select and press Enter. The browser opens on a new workspace.`;
+  return [
+    "-x11",
+    "-dmenu",
+    "-i",
+    "-no-custom",
+    "-markup-rows",
+    "-format",
+    "i",
+    "-config",
+    ROFI_CONFIG,
+    "-p",
+    "Chrome profile",
+    "-mesg",
+    message,
+    "-kb-cancel",
+    CANCEL_KEYS,
+    ...selectKeys,
+    "-theme-str",
+    // Same row settings as the Alt+Tab window switcher, so the larger icon
+    // does not clip the text.
+    `listview { lines: ${String(rowCount)}; } element { padding: 6px; } element-text { vertical-align: 0.5; }`,
+  ];
 }
 
-function isOpen(state: SessionState | null): state is SessionState {
-  return state !== null && livePolybars(state).length > 0;
+/** Show the menu; return the selected profile, or null on cancel. */
+function chooseProfile(config: StarterConfig): ProfileSpec | null {
+  const chromeNames = readChromeProfiles();
+  warnMissingProfiles(config, chromeNames);
+  const rows = renderMenuRows(config, chromeNames);
+  const result = spawnSync("rofi", rofiArguments(rows.length), {
+    input: `${rows.join("\n")}\n`,
+    encoding: "utf8",
+  });
+  if (result.error !== undefined) {
+    throw new ConfigError(`cannot run rofi: ${result.error.message}`);
+  }
+  const stderr = result.stderr.trim();
+  if (stderr !== "") {
+    debug(`rofi: ${stderr}`);
+  }
+  // Rofi exits with 1 on cancel (Escape, the open key, or the timeout).
+  if (result.status === 1) {
+    debug("menu cancelled");
+    return null;
+  }
+  if (result.status !== 0) {
+    const reason =
+      result.status === null
+        ? `stopped by ${String(result.signal)}`
+        : `exit code ${String(result.status)}`;
+    throw new ConfigError(
+      `rofi failed (${reason})${stderr === "" ? "" : `: ${stderr}`}`,
+    );
+  }
+  const index = Number(result.stdout.trim());
+  const profile = config.profiles[index];
+  if (!Number.isInteger(index) || profile === undefined) {
+    throw new ConfigError(
+      `rofi returned an unknown row: "${result.stdout.trim()}"`,
+    );
+  }
+  return profile;
 }
 
 // ---------------------------------------------------------------------------
 // Actions
 // ---------------------------------------------------------------------------
 
-function closeSession(sessionToken: string | null): void {
-  const state = readState();
-  if (state === null) {
-    debug("no open browser starter");
-    return;
-  }
-  if (sessionToken !== null && state.token !== sessionToken) {
-    debug("the timer belongs to an older session; nothing to close");
-    return;
-  }
-  sessionLogFile = state.logFile;
-
-  for (const pid of livePolybars(state)) {
-    debug(`stopping polybar ${String(pid)}`);
-    try {
-      process.kill(pid, "SIGTERM");
-    } catch {
-      // Already gone.
-    }
-  }
-
-  const timer = state.timerPid;
-  if (
-    timer !== null &&
-    timer !== process.pid &&
-    commandLine(timer).includes(state.token)
-  ) {
-    debug(`stopping timer ${String(timer)}`);
-    try {
-      // The timer is a process group leader (spawned with detached: true).
-      process.kill(-timer, "SIGTERM");
-    } catch {
-      // Already gone.
-    }
-  }
-
-  rmSync(state.polybarConfig, { force: true });
-  rmSync(stateFile(), { force: true });
-  debug("closed");
-}
-
-async function openSession(configFile: string): Promise<void> {
-  const logDir = logDirectory();
-  mkdirSync(logDir, { recursive: true });
-  sessionLogFile = path.join(logDir, `${timestamp()}.log`);
-
-  const config = loadConfig(configFile);
-  warnMissingProfiles(config);
-  const monitor = detectMonitor();
-  const theme = loadTheme(config, loadPalette());
-  const command = scriptCommand(configFile).map(shellQuote).join(" ");
-  const bars = layoutBars(config, monitor);
-
-  const token = randomUUID();
-  mkdirSync(stateDirectory(), { recursive: true, mode: 0o700 });
-  const polybarConfig = path.join(stateDirectory(), `bars-${token}.ini`);
-  writeFileSync(
-    polybarConfig,
-    renderPolybarConfig(config, monitor, theme, command),
-    {
-      mode: 0o600,
-    },
-  );
-  debug(
-    `wrote ${polybarConfig} for ${monitor.name} (${String(monitor.width)}x${String(monitor.height)})`,
-  );
-
-  const logFd = openSync(sessionLogFile, "a");
-  const polybarPids: number[] = [];
-  try {
-    for (const bar of bars) {
-      const child = spawn(
-        "polybar",
-        ["-l", "warning", "-c", polybarConfig, bar.name],
-        {
-          detached: true,
-          stdio: ["ignore", logFd, logFd],
-        },
-      );
-      child.on("error", (error) => {
-        reportError(`cannot start polybar: ${error.message}`);
-      });
-      child.unref();
-      if (child.pid !== undefined) {
-        polybarPids.push(child.pid);
-        debug(`started bar ${bar.name} as ${String(child.pid)}`);
-      }
-    }
-  } finally {
-    closeSync(logFd);
-  }
-
-  // The timer is `browser-starter --close --session TOKEN --delay SECONDS`,
-  // started directly without a shell. It waits, then closes the session. An
-  // old timer never closes a newer session, because the token no longer
-  // matches.
-  const [timerExecutable, ...timerArguments] = [
-    ...scriptCommand(configFile),
-    "--close",
-    "--session",
-    token,
-    "--delay",
-    String(config.bar.timeoutSeconds),
+/** Arguments for workspaces.py: a new workspace, then Chrome on it. */
+export function launchArguments(
+  profile: ProfileSpec,
+  chrome: string,
+): string[] {
+  return [
+    "launch-command",
+    "--icon",
+    profile.icon,
+    "--",
+    chrome,
+    `--profile-directory=${profile.directory}`,
   ];
-  const timer = spawn(timerExecutable, timerArguments, {
-    detached: true,
-    stdio: "ignore",
-  });
-  timer.unref();
-
-  const state: SessionState = {
-    token,
-    configFile: path.resolve(configFile),
-    polybarConfig,
-    polybarPids,
-    timerPid: timer.pid ?? null,
-    logFile: sessionLogFile,
-    openedAt: new Date().toISOString(),
-  };
-  writeState(state);
-
-  // Polybar exits at once on a configuration error. Report it, so a key
-  // press never fails without a message.
-  await sleep(STARTUP_CHECK_MS);
-  if (readState()?.token !== token) {
-    debug("closed during the startup check (click or toggle)");
-    return;
-  }
-  const running = livePolybars(state).length;
-  if (running < polybarPids.length) {
-    reportError(
-      `${String(polybarPids.length - running)} of ${String(polybarPids.length)} bars did not start; see ${sessionLogFile}`,
-    );
-    if (running === 0) {
-      closeSession(token);
-      process.exitCode = 1;
-    }
-    return;
-  }
-  debug(`open for ${String(config.bar.timeoutSeconds)} seconds`);
 }
 
-function launchProfile(configFile: string, directory: string): void {
-  const state = readState();
-  if (state !== null) {
-    sessionLogFile = state.logFile;
+function launchProfile(profile: ProfileSpec): void {
+  const chrome = findChrome();
+  const argv = launchArguments(profile, chrome);
+  debug(`running ${WORKSPACES_SCRIPT} ${argv.join(" ")} (${profile.label})`);
+  const result = spawnSync(WORKSPACES_SCRIPT, argv, {
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  if (result.error !== undefined) {
+    throw new ConfigError(
+      `cannot run ${WORKSPACES_SCRIPT}: ${result.error.message}`,
+    );
   }
-  const config = loadConfig(configFile);
+  if (result.status !== 0) {
+    throw new ConfigError(
+      `cannot start ${profile.label} on a new workspace: ${result.stderr.trim() || `exit code ${String(result.status)}`}`,
+    );
+  }
+  debug(`started ${profile.label} on a new workspace`);
+}
+
+function findProfile(config: StarterConfig, directory: string): ProfileSpec {
   const profile = config.profiles.find(
     (entry) => entry.directory === directory,
   );
   if (profile === undefined) {
-    throw new ConfigError(
-      `profile folder "${directory}" is not configured in ${configFile}`,
-    );
+    throw new ConfigError(`profile folder "${directory}" is not configured`);
   }
-  const chrome = findChrome();
-  debug(
-    `starting ${chrome} --profile-directory=${directory} (${profile.label})`,
-  );
-  const child = spawn(chrome, [`--profile-directory=${directory}`], {
-    detached: true,
-    stdio: "ignore",
-  });
-  child.on("error", (error) => {
-    reportError(`cannot start Chrome: ${error.message}`);
-  });
-  child.unref();
-  closeSession(null);
+  return profile;
 }
 
 function listProfiles(configFile: string): void {
@@ -1157,11 +674,16 @@ function listProfiles(configFile: string): void {
 
 function checkConfig(configFile: string): void {
   const config = loadConfig(configFile);
-  warnMissingProfiles(config);
-  const monitor = detectMonitor();
-  const theme = loadTheme(config, loadPalette());
-  const command = scriptCommand(configFile).map(shellQuote).join(" ");
-  process.stdout.write(renderPolybarConfig(config, monitor, theme, command));
+  const chromeNames = readChromeProfiles();
+  warnMissingProfiles(config, chromeNames);
+  if (config.profiles.length > NUMBER_KEYS.length) {
+    warn(
+      `only the first ${String(NUMBER_KEYS.length)} profiles have a number key`,
+    );
+  }
+  for (const row of renderMenuRows(config, chromeNames)) {
+    process.stdout.write(`${row}\n`);
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -1171,59 +693,47 @@ function checkConfig(configFile: string): void {
 function helpText(): string {
   return `Usage: ${COMMAND_NAME} <command> [options]
 
-Show a temporary side bar on the left edge of the screen. Each button starts
-Google Chrome with one Chrome profile. The bar closes after a click, or after
-bar.timeout_seconds (default: 30).
+Show a Rofi menu with one row for each configured Chrome profile. The
+selected profile starts in a new Chrome window on its own, new i3 workspace.
+In the menu, keys 1 to 9 and 0 start row 1 to 10 at once.
 
 Commands:
-  --toggle              Open the bar, or close it when it is open (Ctrl+Shift+Alt+B).
-  --open                Open the bar. An open bar is closed and opened again.
-  --close               Close the bar.
-  --launch DIRECTORY    Start Chrome with the profile folder DIRECTORY, then close the bar.
+  --menu                Show the menu (Ctrl+Shift+Alt+B). The same key, Escape,
+                        or 15 seconds without input closes it.
+  --launch DIRECTORY    Start the configured profile folder DIRECTORY on a new workspace.
   --list-profiles       Print the Chrome profiles (folder, name, configured).
-  --check               Validate the configuration and print the generated Polybar config.
+  --check               Validate the configuration and print the menu rows.
 
 Options:
   --config FILE         Configuration file (default: ${path.relative(REPO_ROOT, DEFAULT_CONFIG_FILE)}).
-  --session TOKEN       With --close: close only this session (used by the timer).
-  --delay SECONDS       With --close: wait 1 to 3600 seconds first (used by the timer).
   --verbose             Print each step on stderr.
   --help                Show this help.
 
 Files:
   Configuration   ${path.relative(REPO_ROOT, DEFAULT_CONFIG_FILE)}
-  Logs            ~/.logs/browser-starter/YYYYMMDD-HHMMSS.log (one file for each opened bar)
-  State           \${XDG_RUNTIME_DIR}/dnb-browser-starter/
+  Rofi            ${path.relative(REPO_ROOT, ROFI_CONFIG)}
+  Logs            ~/.logs/browser-starter/YYYYMMDD-HHMMSS.log (one file for each --menu or --launch)
 
 Examples:
   ${COMMAND_NAME} --list-profiles
   ${COMMAND_NAME} --check
-  ${COMMAND_NAME} --toggle
+  ${COMMAND_NAME} --menu
+  ${COMMAND_NAME} --launch "Profile 3"
 `;
 }
 
-type Command =
-  | "toggle"
-  | "open"
-  | "close"
-  | "launch"
-  | "list-profiles"
-  | "check";
+type Command = "menu" | "launch" | "list-profiles" | "check";
 
 export interface Options {
   command: Command;
   configFile: string;
   directory: string | null;
-  session: string | null;
-  delaySeconds: number | null;
 }
 
 export function parseArguments(argv: string[]): Options | "help" {
   let command: Command | null = null;
   let configFile = DEFAULT_CONFIG_FILE;
   let directory: string | null = null;
-  let session: string | null = null;
-  let delaySeconds: number | null = null;
 
   const setCommand = (value: Command): void => {
     if (command !== null) {
@@ -1247,9 +757,7 @@ export function parseArguments(argv: string[]): Options | "help" {
       case "--help":
       case "-h":
         return "help";
-      case "--toggle":
-      case "--open":
-      case "--close":
+      case "--menu":
       case "--list-profiles":
       case "--check":
         setCommand(argument.slice(2) as Command);
@@ -1263,26 +771,6 @@ export function parseArguments(argv: string[]): Options | "help" {
         configFile = path.resolve(takeValue(argument, index));
         index += 1;
         break;
-      case "--session":
-        session = takeValue(argument, index);
-        index += 1;
-        break;
-      case "--delay": {
-        const value = takeValue(argument, index);
-        // Same range as bar.timeout_seconds.
-        if (
-          !/^[0-9]+$/.test(value) ||
-          Number(value) < 1 ||
-          Number(value) > 3600
-        ) {
-          throw new UsageError(
-            `--delay needs whole seconds from 1 to 3600 (got: ${value})`,
-          );
-        }
-        delaySeconds = Number(value);
-        index += 1;
-        break;
-      }
       case "--verbose":
         verbose = true;
         break;
@@ -1294,16 +782,10 @@ export function parseArguments(argv: string[]): Options | "help" {
   if (command === null) {
     return "help";
   }
-  if (session !== null && command !== "close") {
-    throw new UsageError("--session works only with --close");
-  }
-  if (delaySeconds !== null && command !== "close") {
-    throw new UsageError("--delay works only with --close");
-  }
-  return { command, configFile, directory, session, delaySeconds };
+  return { command, configFile, directory };
 }
 
-async function main(argv: string[]): Promise<number> {
+function main(argv: string[]): number {
   let options: Options | "help";
   try {
     options = parseArguments(argv);
@@ -1320,26 +802,19 @@ async function main(argv: string[]): Promise<number> {
 
   try {
     switch (options.command) {
-      case "toggle":
-        if (isOpen(readState())) {
-          closeSession(null);
-        } else {
-          closeSession(null);
-          await openSession(options.configFile);
+      case "menu": {
+        startLog();
+        const profile = chooseProfile(loadConfig(options.configFile));
+        if (profile !== null) {
+          launchProfile(profile);
         }
         break;
-      case "open":
-        closeSession(null);
-        await openSession(options.configFile);
-        break;
-      case "close":
-        if (options.delaySeconds !== null) {
-          await sleep(options.delaySeconds * 1000);
-        }
-        closeSession(options.session);
-        break;
+      }
       case "launch":
-        launchProfile(options.configFile, options.directory ?? "");
+        startLog();
+        launchProfile(
+          findProfile(loadConfig(options.configFile), options.directory ?? ""),
+        );
         break;
       case "list-profiles":
         listProfiles(options.configFile);
@@ -1352,7 +827,7 @@ async function main(argv: string[]): Promise<number> {
     reportError((error as Error).message);
     return 1;
   }
-  return typeof process.exitCode === "number" ? process.exitCode : 0;
+  return 0;
 }
 
 function isMainModule(): boolean {
@@ -1368,5 +843,5 @@ function isMainModule(): boolean {
 }
 
 if (isMainModule()) {
-  process.exitCode = await main(process.argv.slice(2));
+  process.exitCode = main(process.argv.slice(2));
 }

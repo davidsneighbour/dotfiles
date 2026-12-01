@@ -34,7 +34,9 @@ program, add a `window_icons.rules` entry instead of a `dynamic.*` entry.
 Add a `dynamic.*` entry only for a fixed launcher (`.desktop` file or
 `bindsym`) that calls `workspaces.py launch --application <name>`. A
 `dynamic.*` entry also gives `launch-command` its icon at once when the
-Rofi command runs the same executable.
+Rofi command runs the same executable. A caller that already knows the
+icon passes `launch-command --icon <glyph> -- <command>`; this wins over
+both, as in the browser starter (one Chrome profile icon per workspace).
 
 ## Step 1 — resolve the icon to an actual glyph character
 

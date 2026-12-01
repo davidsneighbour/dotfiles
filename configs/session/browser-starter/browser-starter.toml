@@ -1,4 +1,5 @@
-# Browser starter (Ctrl+Shift+Alt+B): profile buttons on a temporary side bar.
+# Browser starter (Ctrl+Shift+Alt+B): a Rofi menu with one row per Chrome
+# profile. Each profile starts on its own, new i3 workspace.
 # See README.md in this folder. Check changes with:
 #   configs/session/browser-starter/browser-starter.ts --check
 #
@@ -11,29 +12,13 @@
 #   font = "nerd"    https://www.nerdfonts.com/cheat-sheet
 #   font = "brands"  https://fontawesome.com/search?ip=brands
 
-[bar]
-timeout_seconds = 15     # close the bar automatically after this time
-icon_pixels = 48         # icon size
-icon_offset_pixels = 8   # move icons down; Lucide glyphs sit high
-label_pixels = 14        # label text size
-icon_row_pixels = 60     # height of the icon row of a button
-label_row_pixels = 20    # height of the label row below the icon
-item_spacing_pixels = 16 # empty space above each button
-width_pixels = 88        # bar width
-top_offset_pixels = 30   # keep the top bar (height 30) visible
-show_labels = true       # show the label below the icon
-
-[close]
-icon = "\uE1B2"          # Lucide "x"
-font = "lucide"
-colour = "red"
-
-# One [[profiles]] entry per button, from the top down.
+# One [[profiles]] entry per menu row, from the top down. Keys 1 to 9 and 0
+# start row 1 to 10. The icon is also the icon of the new workspace.
 # directory: the Chrome profile folder in ~/.config/google-chrome. Run
 #   browser-starter.ts --list-profiles
 # to see the folders and their names in Chrome. If a folder does not exist,
 # Chrome creates a new, empty profile with that folder name.
-# label: 1 to 6 characters.
+# label: 1 to 24 characters.
 
 [[profiles]]
 label = "Main"
