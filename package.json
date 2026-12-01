@@ -31,7 +31,7 @@
     "lint-staged": "17.6.2",
     "lockfile-lint": "5.1.1",
     "ncp": "2.0.0",
-    "npm-check-updates": "23.1.0",
+    "npm-check-updates": "23.1.1",
     "npm-package-json-lint": "11.3.0",
     "npm-watch": "0.13.0",
     "release-it": "21.1.3",
