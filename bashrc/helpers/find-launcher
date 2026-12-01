@@ -1,0 +1,164 @@
+#!/bin/bash
+# List desktop launcher (*.desktop) files that contain a search text.
+set -euo pipefail
+
+# Print safe help without loading libraries or reading launcher folders.
+print_help() {
+  cat <<'EOF'
+Usage: find-launcher [options] [<text>]
+
+Description:
+  List the desktop launcher files (*.desktop) that contain a text.
+  Searches the XDG application folders: ${XDG_DATA_HOME:-~/.local/share}/applications
+  and <dir>/applications for each <dir> in ${XDG_DATA_DIRS:-/usr/local/share:/usr/share}.
+  ~/.local/share/applications and /usr/share/applications are always searched.
+  Subfolders and symlinked launchers (for example Flatpak exports) are included.
+  The text is a fixed string, not a pattern. Case is ignored by default.
+
+Options:
+      --term <text>       Text to search for (same as the first argument)
+      --case-sensitive    Match the exact case of the text
+      --matches           Print each matching line as path:line:text
+      --verbose           Show the searched folders on stderr
+  -h, --help              Show help without side effects
+
+Exit status:
+  0 at least one launcher matches, 1 no launcher matches, 2 usage or read error.
+
+Examples:
+  find-launcher claude
+  find-launcher --term "Exec=code" --case-sensitive
+  find-launcher --matches firefox
+EOF
+}
+
+for argument in "$@"; do
+  [[ "${argument}" == -- ]] && break
+  if [[ "${argument}" == --help || "${argument}" == -h ]]; then
+    print_help
+    exit 0
+  fi
+done
+
+if [[ "$#" -eq 0 ]]; then
+  print_help
+  exit 0
+fi
+
+SCRIPT_DIR="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
+for library in dnb-core-colors dnb-core-log dnb-core-ui-theme dnb-core-ui; do
+  # shellcheck disable=SC1090
+  source "${SCRIPT_DIR}/../lib/00-core/${library}.bash"
+done
+DNB_SETUP_LOG_FILE="${HOME}/.logs/launchers/$(date +%Y%m%d-%H%M%S).log"
+export DNB_SETUP_LOG_FILE
+unset __LOGFILE
+
+# Report a usage error with help and stop.
+usage_error() {
+  print_help >&2
+  dnb_ui_error "$*"
+  exit 2
+}
+
+term='' case_sensitive=false show_matches=false verbose=false
+while [[ "$#" -gt 0 ]]; do
+  case "${1}" in
+  --term)
+    if [[ "$#" -lt 2 || -z "${2}" ]]; then
+      usage_error '--term requires a value.'
+    fi
+    [[ -z "${term}" ]] || usage_error 'Give the search text only once.'
+    term="${2}"
+    shift 2
+    ;;
+  --case-sensitive)
+    case_sensitive=true
+    shift
+    ;;
+  --matches)
+    show_matches=true
+    shift
+    ;;
+  --verbose)
+    verbose=true
+    shift
+    ;;
+  --)
+    shift
+    break
+    ;;
+  -*)
+    usage_error "Unknown option: ${1}. Use -- before a text that starts with a dash."
+    ;;
+  *)
+    [[ -z "${term}" ]] || usage_error "Give the search text only once (extra argument: ${1}). Quote text that contains spaces."
+    term="${1}"
+    shift
+    ;;
+  esac
+done
+if [[ "$#" -gt 0 ]]; then
+  [[ -z "${term}" && "$#" -eq 1 && -n "${1}" ]] || usage_error 'Give exactly one search text after --.'
+  term="${1}"
+fi
+[[ -n "${term}" ]] || usage_error 'Missing search text. Use --term <text> or give it as the first argument.'
+
+# Collect the existing XDG application folders, in XDG order, without duplicates.
+candidates=("${XDG_DATA_HOME:-${HOME}/.local/share}/applications" "${HOME}/.local/share/applications")
+IFS=':' read -r -a data_dirs <<<"${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+for data_dir in "${data_dirs[@]}"; do
+  [[ -n "${data_dir}" ]] && candidates+=("${data_dir%/}/applications")
+done
+candidates+=('/usr/share/applications')
+
+declare -A seen=()
+search_dirs=()
+for candidate in "${candidates[@]}"; do
+  [[ -d "${candidate}" ]] || continue
+  resolved="$(readlink -f -- "${candidate}")"
+  [[ -z "${seen[${resolved}]+set}" ]] || continue
+  seen["${resolved}"]=1
+  search_dirs+=("${candidate}")
+done
+
+if [[ "${#search_dirs[@]}" -eq 0 ]]; then
+  dnb_ui_error 'No launcher folders exist. Check XDG_DATA_HOME and XDG_DATA_DIRS.'
+  exit 2
+fi
+if [[ "${verbose}" == true ]]; then
+  dnb_ui_info "Searching for '${term}' in: ${search_dirs[*]}"
+fi
+
+grep_args=(--recursive --dereference-recursive --fixed-strings --include='*.desktop')
+[[ "${case_sensitive}" == true ]] || grep_args+=(--ignore-case)
+if [[ "${show_matches}" == true ]]; then
+  grep_args+=(--line-number)
+else
+  grep_args+=(--files-with-matches)
+fi
+
+# grep prints its own read errors on stderr; status 2 is reported after the results.
+grep_status=0
+results="$(grep "${grep_args[@]}" -e "${term}" -- "${search_dirs[@]}")" || grep_status="$?"
+
+if [[ -n "${results}" ]]; then
+  if [[ "${show_matches}" == true ]]; then
+    sort -s -t ':' -k1,1 -k2,2n <<<"${results}"
+  else
+    sort -u <<<"${results}"
+  fi
+fi
+
+if [[ "${grep_status}" -ge 2 ]]; then
+  dnb_ui_warning 'Some launcher files could not be read; the list can be incomplete.'
+  exit 2
+fi
+if [[ -z "${results}" ]]; then
+  dnb_ui_info "No launcher file contains '${term}'."
+  exit 1
+fi
+if [[ "${verbose}" == true ]]; then
+  count="$(cut -d ':' -f 1 <<<"${results}" | sort -u | wc -l)"
+  dnb_ui_success "${count} launcher file(s) contain '${term}'."
+fi

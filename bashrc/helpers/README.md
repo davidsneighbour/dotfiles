@@ -19,3 +19,15 @@ Both remote branches and the local working branch must exist. The helper require
 A rebase conflict stops before checks or publication. Resolve it with `git rebase --continue`, or cancel with `git rebase --abort`. A check failure leaves the rebased branch local. After completing a rebase manually or fixing failed checks, rerun the relevant checks, review the local and remote histories, and publish manually with `git push --force-with-lease origin <branch>` using your selected remote and branch. A retry can refuse the rewritten history because the remote commits are no longer ancestors. The helper does not stash, reset, or automatically resolve conflicts.
 
 Source functions in `git-rebase-push`: `print_help` prints safe help, `die` reports an error and exits, and `run` executes an argument array and stops on failure.
+
+## Find desktop launchers
+
+`find-launcher` lists the desktop launcher files (`*.desktop`) that contain a text. It searches `${XDG_DATA_HOME:-~/.local/share}/applications` and the `applications` folder below each entry of `XDG_DATA_DIRS`. `~/.local/share/applications` and `/usr/share/applications` are always included. The search follows subfolders and symlinked launchers, for example Flatpak exports. It ignores case and treats the text as a fixed string.
+
+```bash
+find-launcher claude
+find-launcher --term "Exec=code" --case-sensitive
+find-launcher --matches firefox
+```
+
+The file paths go to standard output, one per line. `--matches` prints each matching line as `path:line:text` instead. `--verbose` shows the searched folders and the number of matches on standard error. Without arguments, the helper prints its help. The exit status is 0 when a launcher matches, 1 when no launcher matches, and 2 for usage or read errors.
