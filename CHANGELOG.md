@@ -1,5 +1,54 @@
 # Changelog
 
+## [2.42.0](https://github.com/davidsneighbour/dotfiles/compare/v2.41.0...v2.42.0) (2026-12-01)
+
+### Feat
+
+* **bashrc:** add find-launcher helper to search desktop launcher files ([344ffcf](https://github.com/davidsneighbour/dotfiles/commit/344ffcf5fd858b51962c5d0c87f73ff71bb2f8ec))
+* **lint:** lint changed Markdown lines with Vale before commit ([f6c3741](https://github.com/davidsneighbour/dotfiles/commit/f6c37419f3131cc711c286aa75fd5589e32f0a5b))
+* **session:** accept more words and drop the polysyllables rule in Vale ([999133e](https://github.com/davidsneighbour/dotfiles/commit/999133e00d0042a79085d52285c5265aad6389d4))
+* **session:** add a local Vale vocabulary ([8d60340](https://github.com/davidsneighbour/dotfiles/commit/8d60340550a38bfa6d63d4d6268fa1f67a7be3ff))
+* **session:** replace browser starter side bar with a Rofi menu ([1cd3661](https://github.com/davidsneighbour/dotfiles/commit/1cd36616efd1735c7c60aeae1879ef6237b7a62c))
+
+### Fix
+
+* **bashrc:** stop pointing Vale at a missing styles folder ([0bada39](https://github.com/davidsneighbour/dotfiles/commit/0bada3974697b63f02964d943bb476323b4e8cf9))
+* **launcher:** keep the Claude desktop app from overwriting its launcher ([521bc1a](https://github.com/davidsneighbour/dotfiles/commit/521bc1afc8bd6c523fbe4472c84ad207c26713f6))
+* **launcher:** update local Claude launcher ([3c0b8e0](https://github.com/davidsneighbour/dotfiles/commit/3c0b8e0d390c15a77872a35b81ad3bbbf4ad29ef))
+* **session:** stop Vale and cspell from checking each other's word lists ([8895e58](https://github.com/davidsneighbour/dotfiles/commit/8895e58d50090aa972b6432656dc1db03c7cd944))
+* update claude mimeinfo.cache changes ([22f4c1e](https://github.com/davidsneighbour/dotfiles/commit/22f4c1e671a3ad8c013f776d2cd3f4bcb399d354))
+
+### Docs
+
+* update documentation ([b023f54](https://github.com/davidsneighbour/dotfiles/commit/b023f546a9102d1fefcde132f01bf0825975d2f2))
+
+### Build
+
+* **config:** update vale vocabulary ([7b7fb9e](https://github.com/davidsneighbour/dotfiles/commit/7b7fb9e26eba57ab79501e4961519d874dff683f))
+* **deps-dev:** bump @commitlint/cli from 21.2.2 to 21.2.4 ([#640](https://github.com/davidsneighbour/dotfiles/issues/640)) ([1cfde5a](https://github.com/davidsneighbour/dotfiles/commit/1cfde5a94bef4f7e920e2bf5024947c59244dd7d))
+* **deps-dev:** bump @commitlint/config-conventional ([#632](https://github.com/davidsneighbour/dotfiles/issues/632)) ([e7c7380](https://github.com/davidsneighbour/dotfiles/commit/e7c73803c0b4f1ece77d4820975a649a2a0091b7))
+* **deps-dev:** bump @davidsneighbour/nanny from 0.5.0 to 0.6.0 ([#642](https://github.com/davidsneighbour/dotfiles/issues/642)) ([7cecae0](https://github.com/davidsneighbour/dotfiles/commit/7cecae04940feaebe13d22d586a90b6a7ca241c9))
+* **deps-dev:** bump @dnbhq/release-config from 1.1.3 to 2.0.1 ([#634](https://github.com/davidsneighbour/dotfiles/issues/634)) ([78b3c11](https://github.com/davidsneighbour/dotfiles/commit/78b3c11a4865b5e39645869f147450023d22e9b8))
+* **deps-dev:** bump @release-it/conventional-changelog ([#633](https://github.com/davidsneighbour/dotfiles/issues/633)) ([2c04db2](https://github.com/davidsneighbour/dotfiles/commit/2c04db2bf05a18995e34483bb0b413d02ec7257d))
+* **deps-dev:** bump @tailwindcss/vite from 4.3.3 to 4.3.5 ([#638](https://github.com/davidsneighbour/dotfiles/issues/638)) ([7d80be1](https://github.com/davidsneighbour/dotfiles/commit/7d80be19d1eed61eef50a6db42db2d480e634393))
+* **deps-dev:** bump @vitejs/plugin-react from 6.1.2 to 6.3.0 ([#643](https://github.com/davidsneighbour/dotfiles/issues/643)) ([e152b98](https://github.com/davidsneighbour/dotfiles/commit/e152b98223d49d5d0d8295a2d7fa34142145020f))
+* **deps-dev:** bump cross-spawn ([#649](https://github.com/davidsneighbour/dotfiles/issues/649)) ([cf1f001](https://github.com/davidsneighbour/dotfiles/commit/cf1f001fbe801158b7bdfca6820694d766434809))
+* **deps-dev:** bump cspell from 10.1.1 to 10.5.2 ([#635](https://github.com/davidsneighbour/dotfiles/issues/635)) ([0ca545c](https://github.com/davidsneighbour/dotfiles/commit/0ca545cd36b00702ac56d491cd64f6a7cc12b591))
+* **deps-dev:** bump glob ([#648](https://github.com/davidsneighbour/dotfiles/issues/648)) ([5832bc8](https://github.com/davidsneighbour/dotfiles/commit/5832bc852d25df08b5a053af0470d2fbdf0b0dc0))
+* **deps-dev:** bump lint-staged from 17.3.0 to 17.6.2 ([#629](https://github.com/davidsneighbour/dotfiles/issues/629)) ([f952c70](https://github.com/davidsneighbour/dotfiles/commit/f952c7009f83b8fc9a56aab92041a86396f00236))
+* **deps-dev:** bump npm-check-updates from 23.1.0 to 23.1.1 ([#646](https://github.com/davidsneighbour/dotfiles/issues/646)) ([c6139ca](https://github.com/davidsneighbour/dotfiles/commit/c6139ca194da0d145c31468127288b9c056c3755))
+* **deps-dev:** bump release-it from 21.1.2 to 21.1.3 ([#636](https://github.com/davidsneighbour/dotfiles/issues/636)) ([d6f8dfb](https://github.com/davidsneighbour/dotfiles/commit/d6f8dfb2a8bcc3eeda70ed14876ee6dc96bf9f54))
+* **deps-dev:** bump stylelint from 17.16.0 to 18.1.0 ([#631](https://github.com/davidsneighbour/dotfiles/issues/631)) ([31c1801](https://github.com/davidsneighbour/dotfiles/commit/31c1801573ca9f807dd2b2c3976808bf7ea917dc))
+* **deps-dev:** bump stylelint-config-standard from 40.0.0 to 41.1.0 ([#639](https://github.com/davidsneighbour/dotfiles/issues/639)) ([06eb50c](https://github.com/davidsneighbour/dotfiles/commit/06eb50cdfbbff1c99f16e7b48edffe731ae04f1b))
+* **deps-dev:** bump tailwindcss from 4.3.3 to 4.3.5 ([#637](https://github.com/davidsneighbour/dotfiles/issues/637)) ([07f86d6](https://github.com/davidsneighbour/dotfiles/commit/07f86d6ff992d6639987d18cb9f00116e92e9c3a))
+* **deps-dev:** bump vite from 8.3.5 to 8.3.8 ([#630](https://github.com/davidsneighbour/dotfiles/issues/630)) ([5e95ef0](https://github.com/davidsneighbour/dotfiles/commit/5e95ef0c9ccd78d31073dc63be794bd250d44b26))
+* **deps:** bump @dnbhq/biome-config from 0.2.3 to 1.1.3 ([2be1f25](https://github.com/davidsneighbour/dotfiles/commit/2be1f259be72a0016dedb267db873200239592cb)), references [#628](https://github.com/davidsneighbour/dotfiles/issues/628)
+* **deps:** bump lucide-react from 1.62.0 to 1.79.0 ([#647](https://github.com/davidsneighbour/dotfiles/issues/647)) ([924a04d](https://github.com/davidsneighbour/dotfiles/commit/924a04d7a46eb8adebb790a5c93226737ac03054))
+* **deps:** bump playwright from 1.64.1 to 1.65.1 ([#645](https://github.com/davidsneighbour/dotfiles/issues/645)) ([14f8947](https://github.com/davidsneighbour/dotfiles/commit/14f894788261dfbb316850a89db8a332a797e043))
+* **deps:** bump tailwind-merge from 3.7.0 to 3.7.1 ([#644](https://github.com/davidsneighbour/dotfiles/issues/644)) ([dab64f9](https://github.com/davidsneighbour/dotfiles/commit/dab64f9746b78abbd8bcac57f007e1ddfc0bf030))
+* **deps:** pin playwright to an exact version in google-alerts-manager ([6099082](https://github.com/davidsneighbour/dotfiles/commit/60990821e49611ba6a837850669e3e66d1ee7ab7)), references [#645](https://github.com/davidsneighbour/dotfiles/issues/645)
+* **deps:** raise the nodemon minimatch override to 11.0.10 ([fc350e1](https://github.com/davidsneighbour/dotfiles/commit/fc350e1e355471d67e1b1806906de93308768805))
+
 ## [2.41.0](https://github.com/davidsneighbour/dotfiles/compare/v2.40.1...v2.41.0) (2026-11-30)
 
 ### Feat
