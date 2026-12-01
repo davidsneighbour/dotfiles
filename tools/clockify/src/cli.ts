@@ -1747,7 +1747,9 @@ async function choose(
     return output.trim() || defaultValue;
   }
   console.error(`${prompt}:`);
-  choices.forEach((choice, index) => console.error(`${index + 1}. ${choice}`));
+  for (const [index, choice] of choices.entries()) {
+    console.error(`${index + 1}. ${choice}`);
+  }
   const answer = await promptText("Number", "1");
   const index = Number.parseInt(answer, 10) - 1;
   return choices[index] ?? defaultValue;

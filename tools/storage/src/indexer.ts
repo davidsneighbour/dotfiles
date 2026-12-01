@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { BigIntStats } from "node:fs";
 import { constants } from "node:fs";
+import type { FileHandle } from "node:fs/promises";
 import { lstat, open, opendir, stat } from "node:fs/promises";
 import { basename, extname, join, relative } from "node:path";
 import type { Config } from "./core.ts";
@@ -124,7 +125,7 @@ export async function indexDrive(
         options.signal?.throwIfAborted();
         lastId = Number(row.id);
         const path = String(row.path);
-        let file;
+        let file: FileHandle | undefined;
         try {
           const rootStat = await stat(config.root);
           if (`${rootStat.dev}:${rootStat.ino}` !== identity)

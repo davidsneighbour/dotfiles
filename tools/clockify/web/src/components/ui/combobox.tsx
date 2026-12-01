@@ -98,6 +98,7 @@ export function Combobox<T>({
             </li>
           ) : (
             items.map((item, index) => (
+              // biome-ignore lint/a11y/useKeyWithClickEvents: the input handles the keyboard (arrow keys, Enter, Escape); the click is the mouse path.
               <li
                 key={getKey(item)}
                 className={cn(

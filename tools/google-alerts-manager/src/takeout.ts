@@ -2,6 +2,7 @@ import { readFile, stat } from "node:fs/promises";
 import { crc32 } from "node:zlib";
 import type { Entry } from "yauzl";
 import yauzl from "yauzl";
+import type { z } from "zod";
 import {
   bytesHash,
   duplicateGroups,
@@ -111,7 +112,7 @@ export async function inspectTakeout(path: string) {
       : await readFile(path);
   if (payload.length > MAX_JSON)
     throw new Error("Subscriptions JSON exceeds size limit");
-  let document;
+  let document: z.infer<typeof takeoutSchema>;
   try {
     document = takeoutSchema.parse(
       JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(payload)),

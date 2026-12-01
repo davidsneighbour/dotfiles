@@ -5,6 +5,7 @@ import { parseArgs } from "node:util";
 import { stringify } from "yaml";
 import { probeBrowser, refuseLiveApply } from "./browser.ts";
 import { candidateConfig, readConfig, resolveConfig } from "./config.ts";
+import type { Observation } from "./reconcile.ts";
 import {
   adopt,
   adoptionPlan,
@@ -140,7 +141,7 @@ async function main() {
         emit({ valid: true, queries: desired.length });
         break;
       }
-      let observed;
+      let observed: Observation | undefined;
       if (values.observed) {
         try {
           observed = observationSchema.parse(

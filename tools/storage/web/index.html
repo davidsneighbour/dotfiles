@@ -5,6 +5,7 @@
 <header><h1>Storage search</h1><span id="drive">Checking drive…</span></header>
 <main>
 <form id="search">
+  <!-- biome-ignore lint/a11y/noAutofocus: the page only searches, so the search field gets focus at once. -->
   <div class="searchbar"><label for="q">Find a file or folder</label><div class="query"><input id="q" name="q" type="search" placeholder="Name, part of a name, or a pattern" maxlength="200" autofocus><button type="submit">Search</button></div></div>
   <div class="filters">
     <label>Match<select name="mode"><option value="fuzzy">Fuzzy</option><option value="contains">Contains</option><option value="exact">Exact name</option><option value="regex">Regular expression</option></select></label>

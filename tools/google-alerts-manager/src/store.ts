@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import type { FileHandle } from "node:fs/promises";
 import {
   chmod,
   lstat,
@@ -83,7 +84,7 @@ export async function withLock<T>(
 ): Promise<T> {
   await privateDirectory(root);
   const path = join(root, "write.lock");
-  let lock;
+  let lock: FileHandle;
   try {
     lock = await open(path, "wx", 0o600);
   } catch {
