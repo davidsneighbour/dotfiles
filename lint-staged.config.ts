@@ -28,8 +28,10 @@ export default {
         ]
       : [];
   },
+  // Vale fails only for errors on the changed lines of the staged files.
   '!(CHANGELOG)**/*.{md,markdown}': [
     'markdownlint-cli2 --config node_modules/@dnbhq/markdownlint-config/.markdownlint-cli2.jsonc --no-globs',
+    'node --experimental-strip-types scripts/lint-vale.ts',
   ],
   '{.commitlintrc.ts,.release-it.ts,lint-staged.config.ts}': (
     files: string[],

@@ -74,6 +74,7 @@
     "lint:postinstall": "npx simple-git-hooks",
     "lint:shell": "bash scripts/shell-quality.sh lint",
     "lint:shell:all": "bash scripts/shell-quality.sh lint-all",
+    "lint:vale": "node --experimental-strip-types scripts/lint-vale.ts",
     "postinstall": "wireit",
     "release": "release-it --config .release-it.ts --ci",
     "release:dry": "release-it --config .release-it.ts --dry-run --ci",

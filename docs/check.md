@@ -30,4 +30,10 @@ actionable output.
   `commit-msg` git hook, so it runs automatically on every `git commit`; run
   it manually with `npm run lint:hook:commit-msg -- <path-to-message-file>`,
   e.g. `git log -1 --format=%B > /tmp/msg.txt && npm run lint:hook:commit-msg -- /tmp/msg.txt`.
+* `lint:vale` runs Vale on the staged Markdown files and fails only for
+  error-level alerts on lines that the staged changes add or change. Older
+  errors on unchanged lines do not block a commit; `--verbose` lists them.
+  Part of the pre-commit hook through `lint-staged.config.ts`. It skips when
+  Vale is not installed. Add accepted words to
+  `configs/session/vale/vocabularies/Local/accept.txt`.
 * `release*` — publishing/version-bump commands; never part of a health check.
