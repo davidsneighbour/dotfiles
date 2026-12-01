@@ -117,7 +117,8 @@
     "version": "0.2",
     "language": "en-GB",
     "ignorePaths": [
-      ".vscode/dictionary.txt"
+      ".vscode/dictionary.txt",
+      "configs/session/vale/vocabularies/**/*.txt"
     ],
     "dictionaryDefinitions": [
       {
