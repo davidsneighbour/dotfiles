@@ -61,7 +61,6 @@ Exports interactive environment defaults:
 * Homebrew behaviour: `HOMEBREW_NO_ENV_HINTS=1` and `HOMEBREW_NO_ANALYTICS=1`.
 * Dotfiles setup state: `DOTFILES_SETUPDIR=${DOTFILES_PATH}/setup` and `DOTFILES_GUM=true|false` depending on whether `gum` is installed.
 * Actor identity: `HUMAN=true` and `LLM=false` by default, unless `LLM=true` or `HUMAN=false` is already exported before startup.
-* Vale styles path: `VALE_STYLES_PATH=${HOME}/.config/vale/styles`; requires Vale only when Vale is used.
 
 ### `completions`
 
