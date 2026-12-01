@@ -1,0 +1,5 @@
+# Local Vale vocabulary: accepted words, one per line.
+#
+# Each line is a case-sensitive regular expression, for example
+# `[Dd]otbot`. Lines that start with `#` are comments.
+# Add rejected words to reject.txt in this folder.

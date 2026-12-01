@@ -94,6 +94,7 @@
     ~/.remarkrc.js: configs/content/.remarkrc.js
     ~/.remarkignore: configs/content/.remarkignore
     ~/.config/vale/.vale.ini: configs/session/vale.ini
+    ~/.local/share/vale/styles/config/vocabularies/Local: configs/session/vale/vocabularies/Local
 
     # fonts
     ~/.fonts: configs/fonts

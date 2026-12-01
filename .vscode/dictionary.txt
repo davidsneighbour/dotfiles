@@ -172,6 +172,7 @@ typechecks
 undici
 updatestartuptty
 valkey
+Vocab
 vendored
 vite
 vulns
