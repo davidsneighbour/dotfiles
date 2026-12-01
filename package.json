@@ -19,7 +19,7 @@
     "@dnbhq/sharp-lint-staged": "1.0.2",
     "@dnbhq/tsconfig": "0.1.6",
     "@release-it/conventional-changelog": "12.0.0",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.6",
     "ajv": "8.20.0",
     "cross-env": "10.1.0",
     "cspell": "10.1.1",
