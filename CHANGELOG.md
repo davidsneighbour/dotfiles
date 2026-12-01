@@ -1,5 +1,22 @@
 # Changelog
 
+## [2.43.0](https://github.com/davidsneighbour/dotfiles/compare/v2.42.0...v2.43.0) (2026-12-01)
+
+### Feat
+
+* **agents:** add agent-skills --remove ([0086579](https://github.com/davidsneighbour/dotfiles/commit/008657996166ec26422e67d4261e66237a7c46b4))
+* **agents:** commit the skills lockfile after agent-skills --add ([2f0553d](https://github.com/davidsneighbour/dotfiles/commit/2f0553d8709ce182e98ffe8bb00668aed5964c9f))
+
+### Build
+
+* **config:** accept lockfile in the vale vocabulary ([b85cbd7](https://github.com/davidsneighbour/dotfiles/commit/b85cbd7ac5fbb30900c20e51c810c060d9414a89))
+
+### Chore
+
+* **agents:** remove the unslop skill ([c050ade](https://github.com/davidsneighbour/dotfiles/commit/c050ade29cf5639fd3fe59107f7cb97993771375))
+* **agents:** track the unslop skill ([0525667](https://github.com/davidsneighbour/dotfiles/commit/052566763cdb86526b1ea1701c98834c79b86a14))
+* **agents:** track the unslop skill ([1bbf2a3](https://github.com/davidsneighbour/dotfiles/commit/1bbf2a314d3f1f36def8ddbb6e907735dd2063f6))
+
 ## [2.42.0](https://github.com/davidsneighbour/dotfiles/compare/v2.41.0...v2.42.0) (2026-12-01)
 
 ### Feat
