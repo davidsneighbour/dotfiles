@@ -16,7 +16,8 @@ Categories=Utility;Development;
 MimeType=x-scheme-handler/claude;application/vnd.anthropic.mcpb;application/vnd.anthropic.skill;
 TryExec=claude-desktop
 Actions=NewChat;NewCode;ContinueLast;NeedsInput;
-X-Claude-Generated=true
+# No X-Claude-Generated=true marker: without it, the Claude desktop app treats
+# this file as user-owned and does not overwrite it at start.
 
 [Desktop Action NewChat]
 Name=New Chat
