@@ -29,14 +29,49 @@ Install pass if it is not available:
 sudo apt-get install pass gnupg
 ```
 
-Choose a GPG key with an encryption-capable key or subkey, and record its full fingerprint. This repository does not select a key or create one automatically. The selected approach is a dedicated developer encryption key. Create it interactively with `gpg --full-generate-key`, then make an independent encrypted or offline backup before storing real credentials. An SSH key such as `~/.ssh/id_ed25519.pub` can authenticate Git access but cannot act as a GPG recipient for pass. On this workstation, `~/.gnupg` is managed by the protected configuration; do not change or replace it as part of an automatic setup.
+Use an approved existing GPG key with an encryption-capable subkey, or follow the creation procedure below if no suitable key exists. An existing key was selected for this workstation; do not create another one automatically. Keep its fingerprint in the private store configuration, rather than this public guide. An SSH key such as `~/.ssh/id_ed25519.pub` can authenticate Git access but cannot act as a GPG recipient for pass.
 
-In a terminal, set the store path for these setup commands and initialise it. Replace `GPG_FINGERPRINT` with the selected fingerprint:
+### Check or create the GPG key
+
+Run these commands in your own terminal. GPG must ask for passphrases through its secure prompt; never pass a passphrase as an argument or send it to an agent. On this workstation, `~/.gnupg` links into `protected/.gnupg`. Do not replace the directory or change unrelated keys.
+
+List existing private-key identities, fingerprints, expiry dates, and encryption subkeys:
+
+```bash
+gpg --list-secret-keys --keyid-format long --with-subkey-fingerprint
+```
+
+Select a key that is neither expired nor revoked and has an encryption subkey marked `[E]`. Copy its full primary fingerprint, not its short key ID. Read it into a variable for the remaining commands:
+
+```bash
+read -r -p 'Full GPG fingerprint: ' DEVELOPER_GPG_FINGERPRINT
+gpg --list-secret-keys --with-subkey-fingerprint "${DEVELOPER_GPG_FINGERPRINT}"
+```
+
+If a new dedicated key is required, create a certification key with this label and a two-year expiry. Choose a strong passphrase in the interactive prompt. This command does not create the encryption subkey yet:
+
+```bash
+gpg --quick-generate-key 'Developer secrets' ed25519 cert 2y
+gpg --list-secret-keys --with-subkey-fingerprint 'Developer secrets'
+```
+
+Read the new primary fingerprint into the variable above, then add its encryption subkey:
+
+```bash
+gpg --quick-add-key "${DEVELOPER_GPG_FINGERPRINT}" cv25519 encr 2y
+gpg --list-secret-keys --with-subkey-fingerprint "${DEVELOPER_GPG_FINGERPRINT}"
+```
+
+Confirm that the listing contains the expected primary fingerprint and an `[E]` subkey. GPG also creates a revocation certificate at `~/.gnupg/openpgp-revocs.d/<FINGERPRINT>.rev`. Keep it with the private backup; importing an active revocation certificate would revoke the key, so do not import it during a normal restore. See the [GnuPG key management manual](https://www.gnupg.org/documentation/manuals/gnupg/OpenPGP-Key-Management.html) for these commands.
+
+Before adding real secrets, complete [the key backup check](#verify-the-key-backup) and the interactive restore test below. Repeat the backup after adding subkeys, changing the key passphrase, or extending expiry. Keep old decryption subkeys while any stored data still needs them.
+
+In the same terminal, set the store path and initialise it with the verified fingerprint:
 
 ```bash
 export PASSWORD_STORE_DIR="${HOME}/.dotfiles/protected/password-store"
 install --directory --mode=0700 "${PASSWORD_STORE_DIR}"
-pass init GPG_FINGERPRINT
+pass init "${DEVELOPER_GPG_FINGERPRINT}"
 ```
 
 Add the Clockify token through the hidden interactive prompt from pass. Do not put the token in command arguments, an agent message, or shell history:
@@ -73,14 +108,77 @@ git -C "${HOME}/.dotfiles/protected" add -- password-store/
 
 Inspect the staged diff and ensure that it contains only the intended encrypted entries and `.gpg-id` recipient files before committing. Commit and push through the protected repository only when authorised; do not include unrelated staged work. Neither Varlock nor pass automatically synchronises this subfolder. Pull the protected repository with `--ff-only` before changes on another workstation and push authorised commits after changes. Resolve Git conflicts deliberately. Entry paths and Git history can reveal service names even though the values are encrypted. Deleting or rotating an entry does not remove its previous ciphertext from Git history.
 
-The remote holds ciphertext, not a recovery key. Keep the GPG private key, its passphrase, and any key file or hardware-token recovery requirements available through a separate encrypted or offline backup. Do not keep the only key backup on the workstation or in the same Git repository. Enpass can retain recovery information without serving as the automated developer store.
+### Verify the key backup
+
+The chosen backup is the existing private protected repository, including its tracked `.gnupg` files. A separate backup destination is not required for this setup. Keep the GPG key passphrase and the means to recover Git access available outside this repository, for example in Enpass. Do not make access to this repository depend only on a secret inside the pass store it contains.
+
+A usable software-key backup needs the public keyring, the primary private key, its encryption private subkey, and the revocation certificate. A public fingerprint or `.gpg-id` file alone cannot decrypt anything. Find the keygrips that identify the private-key filenames:
+
+```bash
+gpg --with-keygrip --with-subkey-fingerprint --list-secret-keys "${DEVELOPER_GPG_FINGERPRINT}"
+```
+
+For newly created or changed keys, inspect the protected repository status and stage only the selected files. Replace `PRIMARY_KEYGRIP` and `ENCRYPTION_KEYGRIP` with the values shown above:
+
+```bash
+git -C "${HOME}/.dotfiles/protected" status --short
+git -C "${HOME}/.dotfiles/protected" add -- \
+  .gnupg/pubring.kbx \
+  ".gnupg/private-keys-v1.d/PRIMARY_KEYGRIP.key" \
+  ".gnupg/private-keys-v1.d/ENCRYPTION_KEYGRIP.key" \
+  ".gnupg/openpgp-revocs.d/${DEVELOPER_GPG_FINGERPRINT}.rev"
+git -C "${HOME}/.dotfiles/protected" diff --cached --name-only
+```
+
+Review filenames and status, not private-key contents in a terminal transcript. Ensure that no unrelated work is staged. Commit and push those changes only when authorised. Do not claim that the remote backup is current merely because the files are tracked locally. After an authorised push, fetch the remote branch and compare its key files with the local commit:
+
+```bash
+git -C "${HOME}/.dotfiles/protected" fetch origin main
+git -C "${HOME}/.dotfiles/protected" ls-tree -r --name-only origin/main -- .gnupg
+git -C "${HOME}/.dotfiles/protected" diff --quiet origin/main HEAD -- \
+  .gnupg/pubring.kbx \
+  ".gnupg/private-keys-v1.d/PRIMARY_KEYGRIP.key" \
+  ".gnupg/private-keys-v1.d/ENCRYPTION_KEYGRIP.key" \
+  ".gnupg/openpgp-revocs.d/${DEVELOPER_GPG_FINGERPRINT}.rev"
+```
+
+Confirm that the listing contains the public keyring, both selected private-key files, and the selected revocation certificate. The comparison must exit successfully without differences. A file comparison verifies the stored copy; the next test verifies that the copy can decrypt.
+
+### Test recovery without changing the live keyring
+
+Run this in your terminal after fetching `origin/main`, with `DEVELOPER_GPG_FINGERPRINT` set as above. It restores the committed keyring into a private temporary directory, encrypts a harmless test message, and decrypts it using only that restored keyring. Enter the key passphrase in the GPG prompt if requested. No real credential is used:
+
+```bash
+(
+  set -euo pipefail
+  umask 077
+  DEVELOPER_RESTORE_DIR="$(mktemp -d)"
+  git -C "${HOME}/.dotfiles/protected" archive origin/main .gnupg |
+    tar -x -C "${DEVELOPER_RESTORE_DIR}"
+  chmod 700 "${DEVELOPER_RESTORE_DIR}/.gnupg"
+  printf '%s\n' 'Developer key recovery test' > "${DEVELOPER_RESTORE_DIR}/probe.txt"
+  gpg --no-options --homedir "${DEVELOPER_RESTORE_DIR}/.gnupg" \
+    --trust-model always --recipient "${DEVELOPER_GPG_FINGERPRINT}" \
+    --output "${DEVELOPER_RESTORE_DIR}/probe.gpg" \
+    --encrypt "${DEVELOPER_RESTORE_DIR}/probe.txt"
+  gpg --no-options --homedir "${DEVELOPER_RESTORE_DIR}/.gnupg" \
+    --output "${DEVELOPER_RESTORE_DIR}/restored.txt" \
+    --decrypt "${DEVELOPER_RESTORE_DIR}/probe.gpg"
+  cmp "${DEVELOPER_RESTORE_DIR}/probe.txt" "${DEVELOPER_RESTORE_DIR}/restored.txt"
+  gpgconf --homedir "${DEVELOPER_RESTORE_DIR}/.gnupg" --kill gpg-agent
+  rm -r -- "${DEVELOPER_RESTORE_DIR}"
+  printf '%s\n' 'GPG backup restore test passed.'
+)
+```
+
+The explicit trust setting applies only to this isolated test with the selected fingerprint. If a command fails, stop and investigate; do not initialise the store with an unverified key. The temporary directory remains after a failure so it can be inspected locally; stop its GPG agent and remove it afterwards. Successful comparison proves recovery from the fetched Git copy on this system. It does not prove access to the Git account after losing this workstation.
 
 On a replacement workstation:
 
 1. Restore dotfiles, run `npm install`, and install pass and GnuPG.
-2. Restore the selected GPG private key through the approved private backup process. Check that the fingerprint matches `.gpg-id` in the pass store.
+2. Restore the tracked `.gnupg` directory from the protected repository through its existing Dotbot link. Preserve private directory permissions (`0700`) and private file permissions (`0600`). Check that the selected fingerprint matches `.gpg-id` in the pass store.
 3. Restore the existing protected repository and its Dotbot links; its `password-store/` subfolder is the store. Keep that folder private (`0700`).
 4. Run the redacted Clockify validation command and confirm that GPG can decrypt. Then run an authorised read-only command such as Clockify `status`.
 5. Test this procedure on a second system or isolated account before treating the remote as a verified recovery solution.
 
-Varlock's [local encryption](https://varlock.dev/guides/local-encryption/) is device-bound. It is useful for local protection, but its payloads are not a portable substitute for the pass store and its GPG key backup. This change configures the integration; it does not establish that a real remote backup or restore has succeeded.
+Varlock's [local encryption](https://varlock.dev/guides/local-encryption/) is device-bound. It is useful for local protection, but its payloads are not a portable substitute for the pass store and its GPG key backup. Backup verification must distinguish matching remote files from a completed decryption test; record which checks actually passed.
