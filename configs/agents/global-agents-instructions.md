@@ -61,6 +61,7 @@ Before you start a task, find the topics below that apply to it and read those f
 | File | Read it when |
 | --- | --- |
 | `~/.config/agents/instructions/coding/development.instructions.md` | the task writes or changes code or scripts, selects a package manager or dependencies, or suggests how to install software on Linux. |
+| `~/.config/agents/instructions/security/environment.instructions.md` | the task handles `.env` files, environment schemas, API keys, credentials, secret loading, or secret recovery. |
 | `~/.config/agents/instructions/documentation/markdown-prose.instructions.md` | the task writes or changes Markdown, documentation, instructions, or other prose that is saved or published, for example in files, issues, pull requests, or comments. |
 | `~/.config/agents/instructions/communication/decision-adjudication.instructions.md` | the user responds to a recommendation with a correction, alternative, preference, or proposed change. Read it before you reply. |
 

@@ -4,6 +4,17 @@
 
 The command reads `CLOCKIFY_TOKEN` from the environment. If the variable is not already set, it also reads `~/.env` and extracts `CLOCKIFY_TOKEN` from there. The token is never printed.
 
+## Optional Varlock entry point
+
+The secret-free [`.env.schema`](.env.schema) loads `dotfiles/clockify/CLOCKIFY_TOKEN` from the developer pass store at `~/.dotfiles/protected/password-store`. It also accepts local `.env` overrides and the process environment. From the dotfiles root, after `npm install` and [pass setup](../../docs/environment-variables.md#initialise-the-developer-store), validate or run explicitly:
+
+```bash
+npm run env:check -- -p tools/clockify
+npm run env:run -- -p tools/clockify -- node tools/clockify/src/cli.ts status
+```
+
+Validation fails if the token cannot be resolved. These commands do not change existing launchers, cron jobs, or the plain dotenv fallback. The Varlock entry point does not read `~/.env`; keep that file in its existing format while other consumers use it. See [environment variables and recovery](../../docs/environment-variables.md) before encrypting or migrating credentials.
+
 ## Install and run
 
 Install dependencies once:

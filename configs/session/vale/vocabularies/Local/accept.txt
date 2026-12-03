@@ -14,3 +14,10 @@ dunst
 stdout
 stderr
 [Ll]ockfiles?
+Varlock('s)?
+Cloudflare
+Clockify('s)?
+[Dd]otbot
+dotenv
+plugins?
+pinentry

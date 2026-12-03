@@ -12,3 +12,4 @@ netlify-cli
 npm-check-updates
 playwright
 typescript
+varlock@1.25.0

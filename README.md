@@ -39,6 +39,8 @@ git clone git@github.com:davidsneighbour/dotfiles-protected.git ./protected
 The `protected/` directory is ignored by this repository and is not managed as
 a submodule.
 
+See [environment variables and recovery](docs/environment-variables.md) for Varlock, agent access to `.env.schema` files, and restoring secrets on another workstation.
+
 ## Desktop session
 
 See [SESSION.md](SESSION.md) for the authoritative reference on how the

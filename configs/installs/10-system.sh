@@ -23,6 +23,7 @@ APT_PACKAGES=(
   nmap arp-scan net-tools
   openshot-qt python3-openshot
   papirus-icon-theme papirus-folders papirus-colors
+  pass gnupg
   pulseaudio-utils
   qbittorrent
   shfmt

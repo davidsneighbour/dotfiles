@@ -172,6 +172,7 @@ typechecks
 undici
 updatestartuptty
 valkey
+Varlock
 Vocab
 vendored
 vite

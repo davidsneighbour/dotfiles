@@ -19,6 +19,7 @@ The agents do not load these files automatically. The section "Topic-specific in
 | File | Topic |
 | --- | --- |
 | [instructions/coding/development.instructions.md](instructions/coding/development.instructions.md) | Package manager, scripting languages, ESM, strict TypeScript, and Linux installation suggestions. |
+| [instructions/security/environment.instructions.md](instructions/security/environment.instructions.md) | Environment schemas, Varlock, secret handling, and recovery. See the [workstation guide](../../docs/environment-variables.md). |
 | [instructions/documentation/markdown-prose.instructions.md](instructions/documentation/markdown-prose.instructions.md) | Line breaks in Markdown, documentation, and other prose. |
 | [instructions/communication/decision-adjudication.instructions.md](instructions/communication/decision-adjudication.instructions.md) | How to evaluate a correction or alternative that the user gives in response to a recommendation. |
 
