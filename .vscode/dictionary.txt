@@ -136,6 +136,7 @@ remarkrc
 rofi
 roleplay
 rustup
+Samui
 scratchpad
 scratchpads
 scrcpy

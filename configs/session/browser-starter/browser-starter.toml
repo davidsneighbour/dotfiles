@@ -55,3 +55,9 @@ label = "Ananke"
 directory = "Profile 8"  # Ananke
 icon = "\uE207"          # Lucide "layout-template"
 colour = "purple"
+
+[[profiles]]
+label = "Samui? Samui!"
+directory = "Profile 9"  # Samui? Samui! (new, Chrome creates it on first start)
+icon = ""          # Lucide "tree-palm"
+colour = "orange"
