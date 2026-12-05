@@ -17,3 +17,7 @@ Git filter commands are local Git configuration and are not part of the reposito
 git config --local filter.thunar-accels.clean \
   "sed '1s/^; thunar GtkAccelMap/; Thunar GtkAccelMap/'"
 ```
+
+## Send to accounting
+
+The **Send to accounting** custom action passes selected files through `-- %F` to `~/.local/bin/send-to-accounting`. The locutus profile installs that link without replacing existing files. See [usage, Nautilus integration, and tests](../../../tools/accounting/README.md). Existing actions and shortcuts are retained.

@@ -367,3 +367,7 @@ The WhatsApp launcher icon is supplied by the DNB theme and linked into the loca
 WhatsApp enables `APP_SINGLE_INSTANCE="true"` in its Chrome app definition. Repeated launches activate the first existing `dnb-whatsapp` window through `wmctrl -ia`, switching to its workspace. The Rofi workspace launcher may briefly create an empty workspace, which i3 removes when focus returns to WhatsApp. Existing duplicate windows are not closed automatically.
 
 The Polybar integration enables `status --remind` and polls every 60 seconds for full-hour Dunst reminders after an hour without tracking. Status and reminders use only the local tracking state and send no Clockify API requests. Clockify's Free plan allows 30 requests per hour. A running timer, a recent entry end time, or a local entry change suppresses reminders. Opening or activating the form checks Clockify for a running timer. See [Clockify session integration](configs/session/clockify/README.md) for timing, idle behaviour, and cache details.
+
+## Accounting file manager action
+
+On locutus, the host Dotbot profile links `tools/accounting/send-to-accounting` to `~/.local/bin/send-to-accounting` and `~/.local/share/nautilus/scripts/Send to accounting`, without replacing existing entries. Thunar’s managed `uca.xml` passes `%F` to the command. Copies use the local execution month; each file reports its full target path through dunst, with an asynchronous Open folder action when supported. See [the accounting guide](tools/accounting/README.md) for safe test roots and limitations.

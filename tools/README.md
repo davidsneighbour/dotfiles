@@ -11,3 +11,5 @@ but do not justify separate repositories.
 * `storage/` — Index external storage with SHA-256 hashes and search every file or folder occurrence locally.
 * `system-checkup/` — Run small health checks every 6 hours and show failures in Polybar.
 * `unsplash-collections/` — Download images from configured Unsplash collections.
+
+* [Accounting](accounting/README.md): Copy receipts to the current accounting month from Thunar, Nautilus, or the CLI.

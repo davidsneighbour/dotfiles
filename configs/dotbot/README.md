@@ -193,3 +193,7 @@ To add another package, copy one shell entry in `config.host-locutus.yaml`, chan
 Reapplying the profile reruns `npm link` for the selected npm prefix. npm can run package lifecycle scripts; this is an explicit setup operation, with npm's normal behaviour and failure reporting. It does not run on shell startup or on `nvm use`, and it does not replace the host's `default-packages` list. Do not add `sudo`, `--force`, or automatic runtime switching to these entries.
 
 Completion is registered separately in `bashrc/partials/_completions/commands.sh`; linking makes the executable available to that completion engine.
+
+## Accounting links on locutus
+
+The locutus profile links the [accounting utility](../../tools/accounting/README.md) into `~/.local/bin/` and Nautilus’s scripts folder. These two entries disable `force` and `relink` to preserve existing files and different links. Thunar uses the additional action in its existing managed `uca.xml`.

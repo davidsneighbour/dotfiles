@@ -20,6 +20,17 @@
     # `nvm install`. Only locutus gets the global toolset.
     ~/.nvm/default-packages: configs/session/npm/default-packages
 
+# Preserve existing files and links at these paths; conflicts require review.
+- link:
+    ~/.local/bin/send-to-accounting:
+      path: tools/accounting/send-to-accounting
+      force: false
+      relink: false
+    ~/.local/share/nautilus/scripts/Send to accounting:
+      path: tools/accounting/send-to-accounting
+      force: false
+      relink: false
+
 - crontab:
     - cron: "*/2 * * * *"
       comment: load emails every 2 minutes

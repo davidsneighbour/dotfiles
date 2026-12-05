@@ -1,0 +1,184 @@
+#!/bin/bash
+# Copy local receipts without overwriting existing expenses. See README.md.
+set -u -o pipefail
+
+help() {
+  cat <<'HELP'
+Usage: send-to-accounting [options] [-- files...]
+
+Copy regular local files into ACCOUNTING_ROOT/YYYY/MM-EnglishMonth.
+Existing names are refused. Originals are retained.
+
+Options:
+  --file <path>  Select a file (repeatable).
+  --root <path>  Override ACCOUNTING_ROOT (must be absolute).
+  --no-notify    Disable desktop notifications.
+  --verbose      Log progress and show diagnostics.
+  --quiet        Disable verbose diagnostics.
+  --help         Show this help without side effects.
+  --             Treat all remaining arguments as files (Thunar %F).
+
+With no file arguments, read NAUTILUS_SCRIPT_SELECTED_FILE_PATHS.
+Nautilus supplies newline-separated local paths; embedded newlines cannot
+be represented by that interface. Explicit arguments preserve all names.
+Default root: /home/patrick/GoogleDrive/pkollitsch/Drive/Accounting/Accountant Share
+Exit status: 0 success/help, 1 copy/notification failure, 2 invalid usage.
+
+Examples:
+  send-to-accounting --file '/tmp/receipt with spaces.pdf'
+  send-to-accounting --root /tmp/accounting --no-notify -- /tmp/receipt.pdf
+HELP
+}
+# Safe help must not load libraries or touch the filesystem.
+for arg in "$@"; do
+  [[ "${arg}" == -- ]] && break
+  if [[ "${arg}" == --help ]]; then
+    help
+    exit 0
+  fi
+done
+if (($# == 0)) && [[ -z "${NAUTILUS_SCRIPT_SELECTED_FILE_PATHS:-}" ]]; then
+  help
+  exit 0
+fi
+
+REPO_ROOT="$(dirname "$(dirname "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")")")"
+for lib in dnb-core-colors dnb-core-log dnb-core-ui-theme dnb-core-ui; do
+  # shellcheck source=/dev/null
+  source "${REPO_ROOT}/bashrc/lib/00-core/${lib}.bash"
+done
+DNB_SETUP_LOG_FILE="${HOME}/.logs/accounting/$(date +%Y%m%d-%H%M%S).log"
+export DNB_SETUP_LOG_FILE
+unset __LOGFILE
+root="${ACCOUNTING_ROOT:-/home/patrick/GoogleDrive/pkollitsch/Drive/Accounting/Accountant Share}"
+files=()
+notify=1
+quiet=0
+status=0
+usage_error() {
+  dnb_ui_error "${1}"
+  help >&2
+  exit 2
+}
+while (($#)); do
+  case "${1}" in
+    --file | --root)
+      (($# >= 2)) && [[ -n "${2}" ]] || usage_error "${1} requires a value."
+      if [[ "${1}" == --file ]]; then files+=("${2}"); else root="${2}"; fi
+      shift 2
+      ;;
+    --no-notify)
+      notify=0
+      shift
+      ;;
+    --verbose)
+      export DNB_VERBOSE=1
+      shift
+      ;;
+    --quiet)
+      quiet=1
+      shift
+      ;;
+    --)
+      shift
+      files+=("$@")
+      break
+      ;;
+    -*) usage_error "Unknown option: ${1}" ;;
+    *)
+      files+=("${1}")
+      shift
+      ;;
+  esac
+done
+if ((quiet)); then unset DNB_VERBOSE; fi
+# Set the log path before any diagnostic invokes the shared logger.
+if [[ "${DNB_VERBOSE:-}" == 1 ]]; then
+  mkdir -p -- "${HOME}/.logs/accounting" || exit 1
+  dnb_log_init >/dev/null
+fi
+[[ "${root}" == /* ]] || usage_error 'The accounting root must be an absolute path.'
+if ((${#files[@]} == 0)) && [[ -n "${NAUTILUS_SCRIPT_SELECTED_FILE_PATHS:-}" ]]; then
+  while IFS= read -r file; do
+    [[ -n "${file}" ]] && files+=("${file}")
+  done <<<"${NAUTILUS_SCRIPT_SELECTED_FILE_PATHS}"
+fi
+((${#files[@]})) || usage_error 'Select at least one local file.'
+
+# Escape Pango markup in filenames and paths before sending notification text.
+escape_markup() {
+  local text="${1}"
+  text="${text//&/\&amp;}"
+  text="${text//</\&lt;}"
+  text="${text//>/\&gt;}"
+  printf '%s' "${text}"
+}
+notice() {
+  local title="${1}" body="${2}" folder="${3:-}" action
+  ((notify)) || return 0
+  if ! command -v notify-send >/dev/null; then
+    dnb_ui_error 'notify-send is missing; install libnotify-bin or use --no-notify.'
+    status=1
+    return
+  fi
+  if [[ -n "${folder}" ]] && command -v xdg-open >/dev/null && command -v dunstify >/dev/null && dunstify --capabilities | grep -qx actions; then
+    # Waiting for an action must not delay the next file. Bound the listener.
+    (
+      if action="$(timeout 30s dunstify --appname=Accounting --timeout=12000 --action='open,Open folder' --block "${title}" "$(escape_markup "${body}")")"; then
+        if [[ "${action}" == open ]]; then
+          xdg-open "${folder}" >/dev/null || dnb_ui_error "Could not open ${folder}"
+        fi
+      else
+        dnb_ui_error 'Accounting notification failed or its action listener timed out.'
+      fi
+    ) &
+  elif ! notify-send --app-name=Accounting --expire-time=12000 "${title}" "$(escape_markup "${body}")"; then
+    dnb_ui_error 'Could not deliver the accounting notification.'
+    status=1
+  fi
+}
+fail() {
+  dnb_ui_error "${1}"
+  notice 'Accounting copy failed' "${1}"
+  status=1
+}
+period="$(LC_TIME=C date +%Y/%m-%B)" || exit 1
+target_dir="${root%/}/${period}"
+if ! mkdir -p -- "${target_dir}"; then
+  fail "Cannot create accounting folder: ${target_dir}"
+  exit 1
+fi
+target_dir="$(realpath -e -- "${target_dir}")" || exit 1
+
+copy_exclusive() (
+  # noclobber creates the destination exclusively, including on Drive mounts
+  # where hard links are unavailable. Remove only our own incomplete copy.
+  set -o noclobber
+  exec 3>"${2}" || exit 1
+  trap 'rm -f -- "${2}"' EXIT
+  trap 'exit 1' HUP INT TERM
+  cat -- "${1}" >&3 || exit 1
+  exec 3>&- || exit 1
+  trap - EXIT
+)
+for file in "${files[@]}"; do
+  if [[ ! -f "${file}" || -L "${file}" ]]; then
+    fail "Not a local regular file (or is a symlink): ${file}"
+    help >&2
+    continue
+  fi
+  name="${file##*/}"
+  target="${target_dir}/${name}"
+  if [[ -e "${target}" || -L "${target}" ]]; then
+    fail "Target already exists; rename the receipt or review the existing file: ${target}"
+    continue
+  fi
+  if ! copy_exclusive "${file}" "${target}"; then
+    fail "Could not copy ${file} to ${target}; an existing name is never overwritten."
+    continue
+  fi
+  printf '%s\n' "${target}"
+  [[ "${DNB_VERBOSE:-}" != 1 ]] || dnb_ui_info "Copied ${file} to ${target}"
+  notice 'Copied to accounting' "${name} is now at ${target}" "${target_dir}"
+done
+exit "${status}"

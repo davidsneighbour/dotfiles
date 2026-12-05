@@ -6,3 +6,5 @@ dnb_register_completion android-start
 dnb_register_completion android-stop
 dnb_register_completion git-rebase-push
 dnb_register_completion find-launcher
+
+dnb_register_completion send-to-accounting

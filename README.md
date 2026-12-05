@@ -61,3 +61,7 @@ See [the configuration foundation](schema/README.md) for the canonical file, sch
 ## Bash command completion
 
 See [help-driven completion](bashrc/partials/_completions/README.md) for the mandatory CLI help format, command registration, caching, and refresh instructions.
+
+## Accounting receipts
+
+[Send to accounting](tools/accounting/README.md) copies local files from Thunar, Nautilus, or the CLI into the current accounting month and reports the destination through dunst.

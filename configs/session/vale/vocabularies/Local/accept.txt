@@ -22,3 +22,5 @@ dotenv
 plugins?
 pinentry
 keygrips?
+Thunar('s)?
+locutus

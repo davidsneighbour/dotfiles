@@ -28,4 +28,19 @@
 	<text-files/>
 	<video-files/>
 </action>
+<action>
+	<icon>document-save</icon>
+	<name>Send to accounting</name>
+	<submenu></submenu>
+	<unique-id>dotfiles-send-to-accounting</unique-id>
+	<command>/home/patrick/.local/bin/send-to-accounting -- %F</command>
+	<description>Copy files to the current accounting month without overwriting</description>
+	<range>*</range>
+	<patterns>*</patterns>
+	<audio-files/>
+	<image-files/>
+	<other-files/>
+	<text-files/>
+	<video-files/>
+</action>
 </actions>
