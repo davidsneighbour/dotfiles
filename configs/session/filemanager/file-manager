@@ -29,8 +29,9 @@ POLL_INTERVAL="0.2"
 
 # shellcheck disable=SC2034 # consumed by sourced dnb logging helpers
 LOG_LEVEL="info"
+# Entries go to the shared daily logfile (~/.logs/YYYYMMDD.log).
 # shellcheck disable=SC2034 # consumed by sourced dnb logging helpers
-DNB_SETUP_LOG_FILE="${HOME}/.logs/filemanager/$(date +%Y%m%d-%H%M%S).log"
+DNB_LOG_SLUG='filemanager'
 
 BASHRC_PATH="${HOME}/.dotfiles/bashrc"
 for lib_file in "${BASHRC_PATH}"/lib/*/*.bash; do
@@ -81,7 +82,7 @@ Options:
   --status              Read-only report on the current managed environment.
                         Makes no changes.
   --verbose             Enable verbose logging (also written under
-                        ~/.logs/filemanager/).
+                        ~/.logs/YYYYMMDD.log).
   --help                Show this help message.
 
 Examples:

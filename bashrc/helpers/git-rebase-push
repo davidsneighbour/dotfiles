@@ -44,9 +44,8 @@ for library in dnb-core-colors dnb-core-log dnb-core-ui-theme dnb-core-ui; do
   # shellcheck disable=SC1090
   source "${SCRIPT_DIR}/../lib/00-core/${library}.bash"
 done
-DNB_SETUP_LOG_FILE="${HOME}/.logs/git/$(date +%Y%m%d-%H%M%S).log"
-export DNB_SETUP_LOG_FILE
-unset __LOGFILE
+# Entries go to the shared daily logfile (~/.logs/YYYYMMDD.log).
+export DNB_LOG_SLUG='git/rebase-push'
 
 # Report an actionable error and stop before the next workflow step.
 die() {

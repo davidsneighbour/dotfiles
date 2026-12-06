@@ -11,7 +11,7 @@ while [[ "$#" -gt 0 ]]; do
   case "${1}" in
     --help)
       printf '%s\n' 'Usage: run.sh --node /absolute/path/to/node --index|--serve [CLI flags]' \
-        'Runs the storage CLI and logs to ~/.logs/storage/YYYYMMDD-HHMMSS.log.' \
+        'Runs the storage CLI and logs to ~/.logs/YYYYMMDD.log (slug storage).' \
         'Supports --verbose, --quiet, and all src/cli.ts flags. No action prints help.'
       exit 0
       ;;
@@ -55,19 +55,20 @@ fi
 source "${repo_root}/bashrc/lib/00-core/dnb-core-colors.bash"
 # shellcheck source=bashrc/lib/00-core/dnb-core-log.bash
 source "${repo_root}/bashrc/lib/00-core/dnb-core-log.bash"
-mkdir -p "${HOME}/.logs/storage"
-DNB_SETUP_LOG_FILE="${HOME}/.logs/storage/$(date +%Y%m%d-%H%M%S).log"
-export DNB_SETUP_LOG_FILE
+# Entries go to the shared daily logfile (~/.logs/YYYYMMDD.log).
+export DNB_LOG_SLUG='storage'
 dnb_log_init >/dev/null
 if [[ "${DNB_VERBOSE:-}" == '1' ]]; then
   dnb_log info 'Starting storage catalogue command'
 fi
-if /usr/bin/ionice -c 3 /usr/bin/nice -n 10 "${node_binary}" "${storage_dir}/src/cli.ts" "${arguments[@]}" >>"${DNB_SETUP_LOG_FILE}" 2>&1; then
+# dnb-log writes the CLI output to the logfile as one entry and keeps its exit status.
+if "${repo_root}/bashrc/helpers/dnb-log" --run -- \
+  /usr/bin/ionice -c 3 /usr/bin/nice -n 10 "${node_binary}" "${storage_dir}/src/cli.ts" "${arguments[@]}"; then
   if [[ "${DNB_VERBOSE:-}" == '1' ]]; then
     dnb_log info 'Storage command finished'
   fi
 else
   storage_status="$?"
-  printf 'Storage command failed (%s). See %s\n' "${storage_status}" "${DNB_SETUP_LOG_FILE}" >&2
+  printf 'Storage command failed (%s). See %s\n' "${storage_status}" "$(dnb_log_file)" >&2
   exit "${storage_status}"
 fi

@@ -33,15 +33,9 @@ cdg_source_libs() {
   source "${bashrc_path}/lib/00-core/dnb-core-ui.bash"
 }
 
+# Entries go to the shared daily logfile (~/.logs/YYYYMMDD.log).
 cdg_init_logging() {
-  local log_dir="${HOME}/.logs/${CDG_CONTEXT}"
-
-  if [[ -z "${DNB_SETUP_LOG_FILE:-}" ]]; then
-    DNB_SETUP_LOG_FILE="${log_dir}/$(date +%Y%m%d-%H%M%S).log"
-    export DNB_SETUP_LOG_FILE
-  fi
-
-  mkdir -p "${log_dir}"
+  export DNB_LOG_SLUG="${DNB_LOG_SLUG:-${CDG_CONTEXT}}"
   dnb_log_init >/dev/null
 }
 

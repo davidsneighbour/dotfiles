@@ -87,11 +87,14 @@ source_libs() {
   source "${log_lib}"
 }
 
+# Messages go to the shared daily logfile (~/.logs/YYYYMMDD.log). The terminal
+# transcript of the sync stays in LOG_DIR/manual-*.log for now, because
+# indicator.sh reads its age (see issue #654).
 init_logging() {
+  export DNB_LOG_SLUG='msgvault/manual-sync'
+  dnb_log_init >/dev/null
   mkdir -p "${LOG_DIR}"
-  DNB_SETUP_LOG_FILE="${LOG_DIR}/manual-$(date +%Y%m%d-%H%M).log"
-  export DNB_SETUP_LOG_FILE
-  LOG_FILE="$(dnb_log_init)"
+  LOG_FILE="${LOG_DIR}/manual-$(date +%Y%m%d-%H%M).log"
 }
 
 log_verbose() {
@@ -143,7 +146,7 @@ main() {
   init_logging
 
   dnb_log info "Manual msgvault sync requested"
-  dnb_log info "Log file: ${LOG_FILE}"
+  dnb_log info "Sync transcript: ${LOG_FILE}"
 
   if [[ ! -x "${MSGVAULT_BIN}" ]]; then
     dnb_log error "msgvault binary not found or not executable: ${MSGVAULT_BIN}"

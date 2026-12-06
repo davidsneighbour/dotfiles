@@ -137,7 +137,7 @@ The model was checked on this machine (Ubuntu 26.04): with all four dependency t
 
 ## Verbose mode
 
-`--verbose` (or `DNB_VERBOSE=1`) prints what the command does to stderr and logs it to `~/.logs/packages/YYYYMMDD-HHMMSS.log`. `--quiet` turns it off. Without verbose mode, the command writes no logs.
+`--verbose` (or `DNB_VERBOSE=1`) prints what the command does to stderr and logs it to the shared daily logfile `~/.logs/YYYYMMDD.log` with the slug `packages`. `--quiet` turns it off. Without verbose mode, the command writes no logs.
 
 ## Tests
 

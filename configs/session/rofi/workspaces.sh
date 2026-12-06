@@ -12,9 +12,9 @@ done
 # Setup logging
 # shellcheck disable=SC2034 # consumed by sourced dnb logging helpers
 LOG_LEVEL="debug"
-DNB_SETUP_LOG_FILE="${HOME}/.logs/rofi/rofi-$(date +%Y%m%d-%H%M%S).log"
-mkdir -p "$(dirname "${DNB_SETUP_LOG_FILE}")"
-dnb_log_init
+# Entries go to the shared daily logfile (~/.logs/YYYYMMDD.log).
+DNB_LOG_SLUG='rofi/workspaces'
+dnb_log_init >/dev/null
 dnb_log info "Starting rofi project selector"
 dnb_log debug "PATH=${PATH}"
 

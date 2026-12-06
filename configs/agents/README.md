@@ -122,7 +122,7 @@ agent-skills --prune --dry-run
 
 Options: `--source` (only with `--add`), `--skill` and `--no-commit` (only with `--add`, `--adopt`, and `--remove`), `--dry-run`, `--yes`, `--strict`, `--force` (only with `--install`), `--verbose`, `--quiet`, and `--help`.
 
-Exit status: `0` success, `1` a problem was found or an operation failed, `2` usage error, `3` Node.js or npx missing, or confirmation was needed without a terminal. Every run writes a log to `~/.logs/agent-skills/YYYYMMDD-HHMMSS.log`. The log also contains the skills CLI output.
+Exit status: `0` success, `1` a problem was found or an operation failed, `2` usage error, `3` Node.js or `npx` missing, or confirmation was needed without a terminal. Every run logs to the shared daily logfile `~/.logs/YYYYMMDD.log` with the slug `agent-skills`. The log also contains the skills CLI output.
 
 The manager finds `node` and `npx` through `PATH` first. If they are not there, it uses the NVM runtime behind `~/.local/bin/node-cron` (see [Node runtime maintenance](../../docs/node-runtime.md)).
 

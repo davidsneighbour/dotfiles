@@ -23,7 +23,8 @@ CONFIGS_DIR="${REPO_ROOT}/configs/dotbot"
 DEFAULT_CONFIG_FILE="config.yaml"
 INCLUDES_FILE="${CONFIGS_DIR}/includes.yaml"
 
-__LOGFILE="${HOME}/.logs/dotbot/dotfiles-$(date +%Y%m%d-%H%M%S).log"
+# Entries go to the shared daily logfile (~/.logs/YYYYMMDD.log).
+DNB_LOG_SLUG='dotbot/dotfiles'
 
 source_core_libs() {
   local base_path="${BASHRC_PATH:-${REPO_ROOT}/bashrc}"

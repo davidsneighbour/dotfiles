@@ -27,8 +27,9 @@ POLL_INTERVAL="0.2"
 
 # shellcheck disable=SC2034 # consumed by sourced dnb logging helpers
 LOG_LEVEL="info"
+# Entries go to the shared daily logfile (~/.logs/YYYYMMDD.log).
 # shellcheck disable=SC2034 # consumed by sourced dnb logging helpers
-DNB_SETUP_LOG_FILE="${HOME}/.logs/terminal/$(date +%Y%m%d-%H%M%S).log"
+DNB_LOG_SLUG='terminal/scratch-terminal'
 
 BASHRC_PATH="${HOME}/.dotfiles/bashrc"
 for lib_file in "${BASHRC_PATH}"/lib/*/*.bash; do
@@ -83,7 +84,7 @@ Options:
               Does not terminate its shell. No-op if it does not exist.
   --restart   Kill and relaunch the managed terminal, then show it on the
               focused workspace. Never affects ordinary Terminator windows.
-  --verbose   Enable verbose logging (also written under ~/.logs/terminal/).
+  --verbose   Enable verbose logging (also written to ~/.logs/YYYYMMDD.log).
   --help      Show this help message.
 
 Examples:

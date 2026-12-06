@@ -54,7 +54,6 @@ PROJECT_SUBDIRS=(
   tests
 )
 
-LOG_DIR="${HOME}/.logs/agent-skills"
 LOCK_FILE="${XDG_STATE_HOME:-${HOME}/.local/state}/dotfiles/agent-skills.lock"
 
 # A safe skill directory name (the same rule as skills-state.ts).
@@ -180,7 +179,7 @@ Exit status:
      but no terminal was available (use --yes).
 
 Log:
-  ${LOG_DIR}/YYYYMMDD-HHMMSS.log
+  ~/.logs/YYYYMMDD.log (shared daily logfile, slug agent-skills)
 
 Examples:
   ${COMMAND_NAME} --add --source greensock/gsap-skills --dry-run
@@ -217,9 +216,17 @@ load_libraries() {
     source "${lib_dir}/${lib}.bash"
   done
 
-  mkdir -p "${LOG_DIR}"
-  DNB_SETUP_LOG_FILE="${LOG_DIR}/$(date +%Y%m%d-%H%M%S).log"
-  export DNB_SETUP_LOG_FILE
+  # Entries go to the shared daily logfile (~/.logs/YYYYMMDD.log).
+  export DNB_LOG_SLUG='agent-skills'
+  dnb_log_init >/dev/null
+}
+
+# Write the captured output of a command to the logfile as one entry.
+# STATUS sets the level (0: info, else error); TITLE is the command line.
+log_command_output() {
+  local level='info'
+  ((${1} == 0)) || level='error'
+  dnb_log_stdin "${level}" "${2} (exit ${1})" <"${3}" || :
 }
 
 verbose() {
@@ -298,10 +305,9 @@ run_skills_cli() {
 
   output="$(mktemp)"
   verbose "Running in ${directory}: npx ${SKILLS_CLI_PACKAGE} $*"
-  printf '\n$ (cd %s && npx --yes %s %s)\n' "${directory}" "${SKILLS_CLI_PACKAGE}" "$*" >>"${DNB_SETUP_LOG_FILE}"
   (cd "${directory}" && DISABLE_TELEMETRY=1 DO_NOT_TRACK=1 "${NPX_BIN}" --yes "${SKILLS_CLI_PACKAGE}" "$@" </dev/null 2>&1) |
     sed -u 's/\x1b\[[0-9;?]*[A-Za-z]//g' >"${output}" || status=$?
-  cat -- "${output}" >>"${DNB_SETUP_LOG_FILE}"
+  log_command_output "${status}" "$ (cd ${directory} && npx --yes ${SKILLS_CLI_PACKAGE} $*)" "${output}"
   if [[ "${DNB_VERBOSE:-}" == '1' ]]; then
     cat -- "${output}" >&2
   elif ((status != 0)); then
@@ -659,7 +665,7 @@ action_install() {
     fi
 
     if ((restore_status != 0)); then
-      report_error "The restore failed (exit ${restore_status}). Skills that were already installed and the lockfile were not changed. Check network access and the sources. A hash mismatch means that the source changed: run --update. Log: ${DNB_SETUP_LOG_FILE}"
+      report_error "The restore failed (exit ${restore_status}). Skills that were already installed and the lockfile were not changed. Check network access and the sources. A hash mismatch means that the source changed: run --update. Log: $(dnb_log_file)"
     fi
     read_state
   fi
@@ -902,7 +908,7 @@ action_update() {
   dnb_ui_info "Checking ${#LOCKED_NAMES[@]} tracked skill(s) for updates with ${SKILLS_CLI_PACKAGE}..."
   run_skills_cli "${stage}" update --project --yes || status=$?
   if ((status != 0)); then
-    report_error "The skills CLI update failed (exit ${status}). Nothing was changed. See ${DNB_SETUP_LOG_FILE}"
+    report_error "The skills CLI update failed (exit ${status}). Nothing was changed. See $(dnb_log_file)"
     return 0
   fi
 
@@ -1086,12 +1092,11 @@ commit_lockfile() {
   message="chore(agents): ${subject}"$'\n\n'"${done_word} with ${COMMAND_NAME} --${ACTION}:"$'\n\n'"${list}"$'\n'"${message}${ignore}"
 
   output="$(mktemp)"
-  printf '\n$ git -C %s commit -- %s\n' "${DOTFILES_DIR}" "${relative}" >>"${DNB_SETUP_LOG_FILE}"
   {
     git -C "${DOTFILES_DIR}" add -- "${relative}" &&
       git -C "${DOTFILES_DIR}" commit --quiet --file=- -- "${relative}" <<<"${message}"
   } 2>&1 </dev/null | sed -u 's/\x1b\[[0-9;?]*[A-Za-z]//g' >"${output}" || status=$?
-  cat -- "${output}" >>"${DNB_SETUP_LOG_FILE}"
+  log_command_output "${status}" "$ git -C ${DOTFILES_DIR} commit -- ${relative}" "${output}"
   if ((status != 0)); then
     # Show the end of the Git and hook output, so the cause is visible.
     while IFS= read -r line; do
@@ -1391,7 +1396,7 @@ action_remove() {
   status=0
   run_skills_cli "${stage}" remove "${names[@]}" --yes || status=$?
   if ((status != 0)); then
-    report_error "The skills CLI could not remove ${names[*]} (exit ${status}). Nothing was changed. See ${DNB_SETUP_LOG_FILE}"
+    report_error "The skills CLI could not remove ${names[*]} (exit ${status}). Nothing was changed. See $(dnb_log_file)"
     return 0
   fi
 
@@ -1571,16 +1576,16 @@ main() {
   load_libraries
   trap cleanup EXIT
   CANONICAL_REAL="$(realpath -m -- "${CANONICAL_DIR}")"
-  verbose "${SCRIPT_NAME} --${ACTION} (dry run: ${DRY_RUN}); log: ${DNB_SETUP_LOG_FILE}"
+  verbose "${SCRIPT_NAME} --${ACTION} (dry run: ${DRY_RUN}); log: $(dnb_log_file)"
 
   "action_${ACTION}"
 
   if ((ERRORS > 0)); then
-    dnb_ui_error "${ERRORS} error(s), ${WARNINGS} warning(s). Log: ${DNB_SETUP_LOG_FILE}"
+    dnb_ui_error "${ERRORS} error(s), ${WARNINGS} warning(s). Log: $(dnb_log_file)"
     exit "${EXIT_FAILURE}"
   fi
   if [[ "${STRICT}" == 'true' ]] && ((WARNINGS > 0)); then
-    dnb_ui_error "${WARNINGS} warning(s) with --strict. Log: ${DNB_SETUP_LOG_FILE}"
+    dnb_ui_error "${WARNINGS} warning(s) with --strict. Log: $(dnb_log_file)"
     exit "${EXIT_FAILURE}"
   fi
 }

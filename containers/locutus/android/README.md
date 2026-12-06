@@ -22,7 +22,7 @@ The free image stops at Android 14. Android 15 to 17 are only in the paid `docke
 | `android-stop --keep-data` | Close the window, shut Android down cleanly, and remove the container. The device data stays. |
 | `android-stop --wipe-data` | Same, and delete the device data (factory reset). Asks first; add `--yes` to skip the question. |
 
-Both commands show their help when you run them without options. Both support `--verbose`, `--quiet`, and `--help`. If the container already runs, `android-start` only opens the viewer. Logs go to `~/.logs/android-emulator/`.
+Both commands show their help when you run them without options. Both support `--verbose`, `--quiet`, and `--help`. If the container already runs, `android-start` only opens the viewer. Logs go to the shared daily logfile `~/.logs/YYYYMMDD.log` with the slug `android-emulator`.
 
 The commands are PATH wrappers in `bin/` for [`android-device.sh`](./android-device.sh). You can also use `docker compose up -d` and `docker compose down` in this folder, but then Android is not shut down cleanly, and files written shortly before the stop can be lost.
 

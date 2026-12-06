@@ -74,9 +74,7 @@ done
 }
 if [[ "${quiet}" == 'true' ]]; then unset DNB_VERBOSE; fi
 if [[ "${DNB_VERBOSE:-}" == '1' ]]; then
-  mkdir -p -- "${HOME}/.logs/colour-scheme"
-  DNB_SETUP_LOG_FILE="${HOME}/.logs/colour-scheme/$(date +%Y%m%d-%H%M%S).log"
-  __LOGFILE="${DNB_SETUP_LOG_FILE}"
+  DNB_LOG_SLUG='colour-scheme'
   dnb_log_init >/dev/null
   dnb_log info "Colour-scheme mode: ${mode}"
 fi

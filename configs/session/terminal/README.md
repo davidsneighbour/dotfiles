@@ -119,8 +119,7 @@ scratch-terminal --restart   Kill and relaunch the managed terminal only,
 scratch-terminal --help      Show usage.
 ```
 
-All commands accept `--verbose` for extra logging, written to
-`~/.logs/terminal/`.
+All commands accept `--verbose` for extra logging, written to the shared daily logfile `~/.logs/YYYYMMDD.log` with the slug `terminal/scratch-terminal`.
 
 ## Failure handling
 

@@ -143,9 +143,8 @@ main() {
   local now
   now="$(date +'%Y%m%d-%H%M%S')"
 
-  local log_dir="${HOME}/.logs/system"
-  mkdir -p "${log_dir}"
-  __LOGFILE="${log_dir}/lpack-${now}.log"
+  # Entries go to the shared daily logfile (~/.logs/YYYYMMDD.log).
+  DNB_LOG_SLUG='system/lpack'
 
   local config_path=''
   local dry_run='false'

@@ -17,7 +17,6 @@ DOTFILES_DIR="$(readlink -f "${TOOL_DIR}/../..")"
 GRAPH_AWK="${TOOL_DIR}/graph.awk"
 HISTORY_AWK="${TOOL_DIR}/history.awk"
 APT_LOG_DIR="/var/log/apt"
-LOG_DIR="${HOME}/.logs/packages"
 DEFAULT_MAX_ROOTS=10
 
 # Tests set PACKAGES_DATA_DIR to a folder with fixture files (installed.tsv,
@@ -72,7 +71,7 @@ Options:
                     print JSON instead of text.
   --no-color        Do not colour the output. NO_COLOR has the same effect.
   --verbose         Print what the command does to stderr and log it to
-                    ${LOG_DIR}/YYYYMMDD-HHMMSS.log.
+                    ~/.logs/YYYYMMDD.log.
   --quiet           Disable --verbose and DNB_VERBOSE.
   --version         Print the version (the dotfiles repository version)
                     and exit.
@@ -177,13 +176,12 @@ init_logging() {
   source "${colors_lib}"
   # shellcheck source=bashrc/lib/00-core/dnb-core-log.bash
   source "${log_lib}"
-  if ! mkdir -p "${LOG_DIR}"; then
-    error "cannot create ${LOG_DIR}, continuing without --verbose"
+  export DNB_LOG_SLUG='packages'
+  if ! dnb_log_init >/dev/null; then
+    error "cannot create the log folder, continuing without --verbose"
     unset DNB_VERBOSE
     return 0
   fi
-  DNB_SETUP_LOG_FILE="${LOG_DIR}/$(date +%Y%m%d-%H%M%S).log"
-  export DNB_SETUP_LOG_FILE
 }
 
 require_tools() {

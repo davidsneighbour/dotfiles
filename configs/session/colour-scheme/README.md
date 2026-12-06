@@ -25,7 +25,7 @@ Dotbot already links `configs/session/launchers` to `~/.local/share/applications
 
 Configs are data, not shell scripts: one literal `NAME=value` per line, with empty lines and full-line `#` comments allowed. Do not add quotes, `export`, variable substitutions, shell commands, or inline comments. The parser splits at the first `=`, does not evaluate values, and rejects malformed assignments, invalid names, and missing executables. Profiles inherit the parent environment and override only their listed variables. They are trusted repository configuration; do not place secrets in them.
 
-The helper supports `--help`, `--verbose`, `--quiet`, and `DNB_VERBOSE=1`. Verbose diagnostics use the core logging API and `~/.logs/colour-scheme/YYYYMMDD-HHMMSS.log`. `--quiet` takes precedence. Diagnostic errors always remain visible.
+The helper supports `--help`, `--verbose`, `--quiet`, and `DNB_VERBOSE=1`. Verbose diagnostics use the core logging API and go to the shared daily logfile `~/.logs/YYYYMMDD.log` with the slug `colour-scheme`. `--quiet` takes precedence. Diagnostic errors always remain visible.
 
 ## Verification
 

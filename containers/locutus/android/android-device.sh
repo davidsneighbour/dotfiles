@@ -17,7 +17,9 @@ CONTAINER_NAME='android-emulator'
 ADB_SERIAL='127.0.0.1:5600'
 WEB_URL='http://127.0.0.1:3080/?autoconnect=true'
 WINDOW_TITLE='Android emulator'
-LOG_DIR="${HOME}/.logs/android-emulator"
+# Logs go to the shared daily logfile (~/.logs/YYYYMMDD.log).
+export DNB_LOG_SLUG='android-emulator'
+DNB_LOG_COMMAND="${DOTFILES_ROOT}/bashrc/helpers/dnb-log"
 DEFAULT_TIMEOUT='300'
 
 android_source_libs() {
@@ -84,7 +86,7 @@ Layouts (scrcpy window in i3; the phone screen size does not change):
   fullscreen  Fullscreen window
 
 Logs:
-  ${LOG_DIR}/YYYYMMDD-HHMMSS.log
+  ~/.logs/YYYYMMDD.log (shared daily logfile, slug android-emulator)
 
 Examples:
   android-start --viewer scrcpy
@@ -113,7 +115,7 @@ Options:
   -h, --help   Show this help and exit
 
 Logs:
-  ${LOG_DIR}/YYYYMMDD-HHMMSS.log
+  ~/.logs/YYYYMMDD.log (shared daily logfile, slug android-emulator)
 
 Examples:
   android-stop --keep-data
@@ -144,15 +146,10 @@ android_is_verbose() {
 }
 
 android_init_log() {
-  if [[ -z "${DNB_SETUP_LOG_FILE:-}" ]]; then
-    DNB_SETUP_LOG_FILE="${LOG_DIR}/$(date +%Y%m%d-%H%M%S).log"
-    export DNB_SETUP_LOG_FILE
-  fi
-  if ! mkdir -p "$(dirname "${DNB_SETUP_LOG_FILE}")"; then
-    printf 'Error: cannot create the log folder for %s\n' "${DNB_SETUP_LOG_FILE}" >&2
+  if ! dnb_log_init >/dev/null; then
+    printf 'Error: cannot create the log folder for %s\n' "$(dnb_log_file)" >&2
     exit 1
   fi
-  dnb_log_init >/dev/null
 }
 
 android_verbose() {
@@ -163,20 +160,38 @@ android_verbose() {
 
 # android_run COMMAND [ARG...]
 #
-# Run a command and append its output to the logfile. In verbose mode, also
-# show the output on stderr. Returns the exit status of the command.
+# Run a command and write its output to the logfile as one entry. In verbose
+# mode, also show the output on stderr. Returns the exit status of the command.
 android_run() {
+  local output='' status=0 level='info'
+
   android_verbose "Run: ${*}"
+  output="$(mktemp)"
   if android_is_verbose; then
-    "$@" 2>&1 | tee -a "${DNB_SETUP_LOG_FILE}" >&2
-    return "${PIPESTATUS[0]}"
+    if ! "$@" 2>&1 | tee -- "${output}" >&2; then
+      status="${PIPESTATUS[0]}"
+      ((status != 0)) || status=1
+    fi
+  else
+    "$@" >"${output}" 2>&1 || status=$?
   fi
-  "$@" >>"${DNB_SETUP_LOG_FILE}" 2>&1
+  ((status == 0)) || level='error'
+  dnb_log_stdin "${level}" "$ ${*} (exit ${status})" <"${output}" || :
+  rm -f -- "${output}"
+  return "${status}"
+}
+
+# android_log_stderr TITLE
+#
+# Write the stderr output of a command (read from stdin) to the logfile.
+# Use it as: command 2> >(android_log_stderr 'command')
+android_log_stderr() {
+  dnb_log_stdin warn "$ ${1} (stderr)" || :
 }
 
 android_fail() {
   dnb_ui_error "${1}"
-  dnb_ui_error "Log: ${DNB_SETUP_LOG_FILE}"
+  dnb_ui_error "Log: $(dnb_log_file)"
   exit 1
 }
 
@@ -264,9 +279,10 @@ android_open_scrcpy() {
 
   android_verbose "Open scrcpy for ${ADB_SERIAL}"
   # setsid detaches the window from this terminal, so it stays open after
-  # this command exits. Its output goes to the logfile.
-  setsid --wait scrcpy --serial="${ADB_SERIAL}" --window-title="${WINDOW_TITLE}" --no-audio \
-    </dev/null >>"${DNB_SETUP_LOG_FILE}" 2>&1 &
+  # this command exits. dnb-log writes its output to the logfile when it ends.
+  setsid --wait "${DNB_LOG_COMMAND}" --run -- \
+    scrcpy --serial="${ADB_SERIAL}" --window-title="${WINDOW_TITLE}" --no-audio \
+    </dev/null >/dev/null 2>&1 &
   pid="${!}"
   sleep 2
   if ! kill -0 "${pid}" 2>/dev/null; then
@@ -352,7 +368,7 @@ android_place_window() {
   fi
 
   for attempt in 1 2 3 4 5 6 7 8 9 10; do
-    if ! info="$(android_i3_window_info "${con_id}" 2>>"${DNB_SETUP_LOG_FILE}")" || [[ -z "${info}" ]]; then
+    if ! info="$(android_i3_window_info "${con_id}" 2> >(android_log_stderr 'i3 window info'))" || [[ -z "${info}" ]]; then
       dnb_ui_warning 'Could not read the i3 tree; the window is not placed.'
       return 0
     fi
@@ -394,8 +410,8 @@ android_open_web() {
     return 0
   fi
   # xdg-open can stay in the foreground until the browser exits, so it is
-  # detached. Its output goes to the logfile.
-  setsid -f xdg-open "${WEB_URL}" </dev/null >>"${DNB_SETUP_LOG_FILE}" 2>&1
+  # detached. dnb-log writes its output to the logfile when it ends.
+  setsid -f "${DNB_LOG_COMMAND}" --run -- xdg-open "${WEB_URL}" </dev/null >/dev/null 2>&1
   dnb_ui_success "Opened the web view: ${WEB_URL}"
 }
 
@@ -516,7 +532,7 @@ android_close_viewer() {
 }
 
 android_disconnect_adb() {
-  if ! adb devices 2>>"${DNB_SETUP_LOG_FILE}" | grep -q -F -- "${ADB_SERIAL}"; then
+  if ! adb devices 2> >(android_log_stderr 'adb devices') | grep -q -F -- "${ADB_SERIAL}"; then
     android_verbose "ADB is not connected to ${ADB_SERIAL}."
     return 0
   fi
@@ -538,7 +554,7 @@ android_shutdown_emulator() {
     return 0
   fi
   while ((SECONDS < deadline)); do
-    if ! docker exec "${CONTAINER_NAME}" pgrep -x qemu-system-x86 >/dev/null 2>>"${DNB_SETUP_LOG_FILE}"; then
+    if ! docker exec "${CONTAINER_NAME}" pgrep -x qemu-system-x86 >/dev/null 2> >(android_log_stderr 'pgrep qemu-system-x86'); then
       android_verbose 'The emulator has shut down.'
       return 0
     fi
