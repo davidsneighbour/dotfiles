@@ -1,5 +1,34 @@
 # Changelog
 
+## [2.44.0](https://github.com/davidsneighbour/dotfiles/compare/v2.43.0...v2.44.0) (2026-12-06)
+
+### Feat
+
+* **configs:** add Varlock with pass integration ([d1142e7](https://github.com/davidsneighbour/dotfiles/commit/d1142e76c69ef39332a82b1d68f0c6952bab0df1))
+* **session:** add Samui? Samui! profile to browser starter ([1b6d073](https://github.com/davidsneighbour/dotfiles/commit/1b6d073262634df4256bf9c0d91706f591592b89))
+* **session:** add send-to-accounting file action ([dbd5b14](https://github.com/davidsneighbour/dotfiles/commit/dbd5b143a6857a36ed65cdfcd2a35ffaa2e5b414))
+
+### Fix
+
+* update commit message for dependabot ([fe43544](https://github.com/davidsneighbour/dotfiles/commit/fe435441acbf7199e33b8a9477a1398a033e8688))
+
+### Refactor
+
+* **bashrc:** move library callers to the shared daily logfile ([7691d3b](https://github.com/davidsneighbour/dotfiles/commit/7691d3b9a0c9e02bf91717670809e4799eccb0ac)), references [#654](https://github.com/davidsneighbour/dotfiles/issues/654)
+* **bashrc:** write all logs to one shared logfile per day ([bd9333c](https://github.com/davidsneighbour/dotfiles/commit/bd9333c905427e41aaa23a341519d015ce91a314)), references [#654](https://github.com/davidsneighbour/dotfiles/issues/654)
+
+### Docs
+
+* **configs:** document GPG key backup and recovery ([133c1e9](https://github.com/davidsneighbour/dotfiles/commit/133c1e9f56a9ef96bc9934f72692fc04f61b4579))
+
+### Build
+
+* **deps:** update dependencies ([9091ff2](https://github.com/davidsneighbour/dotfiles/commit/9091ff2e5879ec218ba80c62a44ab70853c16c4a))
+* **deps:** update ghcr.io/alexta69/metube:latest docker digest to c423654 ([#650](https://github.com/davidsneighbour/dotfiles/issues/650)) ([c0cbfe4](https://github.com/davidsneighbour/dotfiles/commit/c0cbfe4963d79969502bb8b08b234d1215978bd6))
+* **deps:** update ghcr.io/dgtlmoon/changedetection.io:latest docker digest to abac7e5 ([#651](https://github.com/davidsneighbour/dotfiles/issues/651)) ([e6837eb](https://github.com/davidsneighbour/dotfiles/commit/e6837eba7455562d1c376fc82c591552fa55215c))
+* **deps:** update ghcr.io/gethomepage/homepage:latest docker digest to 62d91aa ([#652](https://github.com/davidsneighbour/dotfiles/issues/652)) ([f7a0466](https://github.com/davidsneighbour/dotfiles/commit/f7a0466748aecbb94efda7b0b6e773f696162f96))
+* **deps:** update ghcr.io/paperless-ngx/paperless-ngx:latest docker digest to 8508853 ([#653](https://github.com/davidsneighbour/dotfiles/issues/653)) ([3cf83b7](https://github.com/davidsneighbour/dotfiles/commit/3cf83b78999da625ba755c7f6c1324bfac8b7f10))
+
 ## [2.43.0](https://github.com/davidsneighbour/dotfiles/compare/v2.42.0...v2.43.0) (2026-12-01)
 
 ### Feat
