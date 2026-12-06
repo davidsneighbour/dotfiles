@@ -14,8 +14,9 @@ Use the active core logging functions from:
 
 Use these functions:
 
-* `dnb_log_init`
-* `dnb_log` (console lines go to stderr; the logfile gets every line)
+* `dnb_log_init` (creates the log folder and prints today's logfile path)
+* `dnb_log` (console lines go to stderr; the shared daily logfile `~/.logs/YYYYMMDD.log` gets every entry)
+* `dnb_log_stdin` (writes captured command output as one block entry)
 
 ### Library loading
 
@@ -62,8 +63,8 @@ Preferred environment variables:
 
 * `DNB_VERBOSE` — global verbosity state (`1` or unset)
 * `LOG_LEVEL` — output threshold for `dnb_log` (optional)
-* `DNB_SETUP_LOG_FILE` — shared log file path
-* `__LOGFILE` — optional explicit override for the active process
+* `DNB_LOG_SLUG`: slug in the logfile entries (`area` or `area/name`)
+* `DNB_LOG_DIR` / `DNB_LOG_FILE`: log folder or file override, for tests only
 
 ## Reference implementation pattern (Bash)
 
@@ -96,11 +97,10 @@ if [[ "${quiet_mode}" == 'true' ]]; then
   unset DNB_VERBOSE
 fi
 
+export DNB_LOG_SLUG='example-area'
+
 if [[ "${DNB_VERBOSE:-}" == '1' ]]; then
-  log_dir="${HOME}/.logs/example-area"
-  mkdir -p "${log_dir}" || exit 1
-  export DNB_SETUP_LOG_FILE="${log_dir}/$(date +%Y%m%d-%H%M%S).log"
-  dnb_log_init >/dev/null
+  dnb_log_init >/dev/null || exit 1
   dnb_log info 'Verbose logging enabled'
 fi
 ```

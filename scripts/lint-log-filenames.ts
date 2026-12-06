@@ -29,7 +29,7 @@ const SUPPORTED_EXTENSIONS = new Set([
 const LOG_PATH_PATTERN =
   /(?:^|["'=\s])((?:~|\$\{?HOME\}?|\/var|\/tmp|\.?\/?logs?|[^"'`\s]*\.logs?)[^"'`\s]*?\/[^"'`\s]*?\.log)\b/g;
 const DATE_TOKEN_PATTERN =
-  /(?:YYYYMM|\d{6,8}|%[YymdHMS]|date\s+\+|\$\([^)]*date|[$][{(]?(?:DATE|NOW|TIMESTAMP|ts|currentDay|timestamp)\b)/i;
+  /(?:YYYYMM|\d{6,8}|%[YymdHMS]|date\s+\+|\$\([^)]*date|[$][{(]?(?:DATE|NOW|TIMESTAMP|ts|day|currentDay|timestamp)\b)/i;
 const execFileAsync = promisify(execFile);
 
 function usage(): string {
@@ -158,7 +158,7 @@ async function main(): Promise<void> {
   }
 
   console.error(
-    "\nUse YYYYMMDD-HHMMSS.log where practical, or YYYYMM.log only when finer granularity is not practical.",
+    "\nWrite to the shared daily logfile ~/.logs/YYYYMMDD.log with dnb_log or dnb-log instead of a separate logfile.",
   );
   process.exitCode = 1;
 }

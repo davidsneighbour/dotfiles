@@ -1,0 +1,219 @@
+#!/bin/bash
+# Write entries to the shared daily logfile (~/.logs/YYYYMMDD.log).
+set -Eeuo pipefail
+
+# Print safe help without loading libraries or touching the logfile.
+print_help() {
+  cat <<'EOF'
+Usage: dnb-log --slug <slug> [options] (--message <text> | --stdin | --run -- <command> [<arg>...])
+       dnb-log --path
+
+Description:
+  Write to the shared daily logfile ~/.logs/YYYYMMDD.log. Each entry looks like
+    Dec06 06:25:48 success [slug] text
+  A text with more than one line is written as a block between two lines of
+  80 "#" characters. Parallel writers lock the file, so entries never mix.
+  Bash scripts use dnb_log from bashrc/lib/00-core/dnb-core-log.bash instead.
+
+Modes:
+      --message <text>    Write one entry.
+      --stdin             Read stdin and write it as one block entry.
+      --run               Run the command after --, then write its output
+                          (stdout and stderr) as one block entry. The level is
+                          success for exit status 0, else error. dnb-log exits
+                          with the status of the command. dnb_log calls inside
+                          the command go straight to the logfile with the same
+                          slug.
+      --path              Print the path of today's logfile and exit.
+
+Options:
+      --slug <slug>       Slug in the brackets, for example cron/repo-update.
+                          Default: DNB_LOG_SLUG. Required for the write modes.
+      --level <level>     error, warn, info, success, dry, or skip
+                          (default: info; --run: from the exit status).
+      --title <text>      --stdin: first line of the block.
+      --verbose           Also print the entry to stderr.
+      --quiet             Disable --verbose and DNB_VERBOSE.
+  -h, --help              Show help without side effects.
+
+Exit status:
+  --run: the exit status of the command. Otherwise 0 on success, 1 when the
+  logfile cannot be written, 2 for a usage error.
+
+Examples:
+  dnb-log --slug backup --level success --message "Backup complete"
+  rsync -a src/ dst/ 2>&1 | dnb-log --slug cron/sync --stdin --title "rsync src dst"
+  dnb-log --slug cron/node-update --run -- ~/.dotfiles/bashrc/cronjobs/node-update.sh
+  tail -f "$(dnb-log --path)"
+EOF
+}
+
+for argument in "$@"; do
+  [[ "${argument}" == -- ]] && break
+  if [[ "${argument}" == --help || "${argument}" == -h ]]; then
+    print_help
+    exit 0
+  fi
+done
+
+if [[ "$#" -eq 0 ]]; then
+  print_help
+  exit 0
+fi
+
+SCRIPT_DIR="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
+for library in dnb-core-colors dnb-core-log; do
+  # shellcheck disable=SC1090
+  source "${SCRIPT_DIR}/../lib/00-core/${library}.bash"
+done
+
+usage_error() {
+  printf 'dnb-log: %s\n' "$*" >&2
+  printf 'Run dnb-log --help for usage.\n' >&2
+  exit 2
+}
+
+mode=''
+slug="${DNB_LOG_SLUG:-}"
+level=''
+message=''
+title=''
+verbose="${DNB_VERBOSE:-}"
+
+set_mode() {
+  [[ -z "${mode}" || "${mode}" == "${1}" ]] || usage_error "use only one of --message, --stdin, --run, and --path"
+  mode="${1}"
+}
+
+while [[ "$#" -gt 0 ]]; do
+  case "${1}" in
+  --message)
+    [[ "$#" -ge 2 ]] || usage_error "--message needs a text"
+    set_mode message
+    message="${2}"
+    shift 2
+    ;;
+  --stdin)
+    set_mode stdin
+    shift
+    ;;
+  --run)
+    set_mode run
+    shift
+    ;;
+  --path)
+    set_mode path
+    shift
+    ;;
+  --slug)
+    [[ "$#" -ge 2 && -n "${2}" ]] || usage_error "--slug needs a value"
+    slug="${2}"
+    shift 2
+    ;;
+  --level)
+    [[ "$#" -ge 2 ]] || usage_error "--level needs a value"
+    case "${2}" in
+    error | warn | info | success | dry | skip) level="${2}" ;;
+    *) usage_error "unknown level: ${2}" ;;
+    esac
+    shift 2
+    ;;
+  --title)
+    [[ "$#" -ge 2 ]] || usage_error "--title needs a text"
+    title="${2}"
+    shift 2
+    ;;
+  --verbose)
+    verbose='1'
+    shift
+    ;;
+  --quiet)
+    verbose=''
+    shift
+    ;;
+  --)
+    shift
+    break
+    ;;
+  *)
+    usage_error "unknown argument: ${1}"
+    ;;
+  esac
+done
+
+[[ -n "${mode}" ]] || usage_error "choose one of --message, --stdin, --run, or --path"
+
+if [[ "${mode}" == 'path' ]]; then
+  dnb_log_file
+  exit 0
+fi
+
+[[ -n "${slug}" ]] || usage_error "--slug is required (or set DNB_LOG_SLUG)"
+if [[ "${mode}" == 'run' ]]; then
+  [[ "$#" -gt 0 ]] || usage_error "--run needs a command after --"
+elif [[ "$#" -gt 0 ]]; then
+  usage_error "unexpected arguments: $*"
+fi
+
+export DNB_LOG_SLUG="${slug}"
+
+# Print an entry to stderr for --verbose, after it went to the logfile.
+echo_entry() {
+  [[ "${verbose}" == '1' ]] || return 0
+  printf '%s %s\n' "${1}" "${2}" >&2
+}
+
+case "${mode}" in
+message)
+  [[ -n "${message}" ]] || usage_error "--message needs a text"
+  printf '%s' "${message}" | dnb_log_stdin "${level:-info}" || exit 1
+  echo_entry "${level:-info}" "${message}"
+  ;;
+stdin)
+  dnb_log_stdin "${level:-info}" "${title}" || exit 1
+  echo_entry "${level:-info}" "${title:-(stdin)}"
+  ;;
+run)
+  output_file="$(mktemp "${TMPDIR:-/tmp}/dnb-log.XXXXXX")"
+  command_text="$ ${*}"
+  started="${SECONDS}"
+  status=0
+
+  # Write what was captured, also when cron or the user stops the run.
+  finish() {
+    local result="${1}" run_level=''
+    if [[ -n "${level}" ]]; then
+      run_level="${level}"
+    elif [[ "${result}" == 0 ]]; then
+      run_level='success'
+    else
+      run_level='error'
+    fi
+    dnb_log_stdin "${run_level}" "${command_text} (exit ${result}, $((SECONDS - started))s)" <"${output_file}" || :
+    rm -f -- "${output_file}"
+    echo_entry "${run_level}" "${command_text} (exit ${result})"
+  }
+  # dnb_log calls inside the command write to the logfile only, so they are
+  # not captured a second time. The command runs in the background, because
+  # `wait` (unlike a foreground command) lets the traps below run at once.
+  # `<&0` keeps stdin, which Bash would otherwise replace with /dev/null.
+  DNB_LOG_CONSOLE='off' "$@" <&0 >"${output_file}" 2>&1 &
+  child="$!"
+  # Pass stop signals to the command; its output is written when it ends.
+  trap 'kill -INT "${child}" 2>/dev/null || :' INT
+  trap 'kill -TERM "${child}" 2>/dev/null || :' TERM
+  trap 'kill -HUP "${child}" 2>/dev/null || :' HUP
+  while :; do
+    status=0
+    wait "${child}" || status=$?
+    # A trap interrupts wait; wait again until the command has ended.
+    kill -0 "${child}" 2>/dev/null || break
+  done
+  trap - INT TERM HUP
+  finish "${status}"
+  exit "${status}"
+  ;;
+*)
+  usage_error "unknown mode: ${mode}"
+  ;;
+esac

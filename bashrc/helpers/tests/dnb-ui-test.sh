@@ -12,7 +12,8 @@ WORK_DIR="$(mktemp -d)"
 trap 'rm -rf "${WORK_DIR}"' EXIT
 
 # Keep test logs away from personal logs.
-export __LOGFILE="${WORK_DIR}/test.log"
+export DNB_LOG_DIR="${WORK_DIR}/logs"
+unset DNB_LOG_FILE DNB_LOG_SLUG DNB_LOG_CONSOLE
 export TERM=xterm-256color
 unset NO_COLOR DNB_UI_FORMAT DNB_UI_QUIET DNB_UI_THEME DNB_UI_SYMBOLS DNB_COLOR_MODE DNB_UI_DISABLE
 
@@ -139,6 +140,62 @@ test_logger() {
     fail 'dnb_log --json output is not valid, exact JSON'
 }
 
+# One daily file, `MonDD HH:MM:SS level [slug] text`, blocks between rules.
+test_logfile_format() {
+  local logfile='' rule='' out='' i=0 j=0
+  local -a lines=()
+  logfile="$(dnb_log_file)"
+  assert_equal "${DNB_LOG_DIR}/$(date +%Y%m%d).log" "${logfile}" 'daily logfile path'
+  assert_equal "${logfile}" "$(dnb_log_init)" 'dnb_log_init prints the daily path'
+  printf -v rule '%80s' ''
+  rule="${rule// /#}"
+  : >"${logfile}"
+
+  DNB_LOG_SLUG='area/name' dnb_log success 'one line' 2>/dev/null
+  dnb_log --slug 'bad slug!' info $'first\nsecond\n' 2>/dev/null
+  out="$(DNB_LOG_CONSOLE=off dnb_log warn 'file only' 2>&1)"
+  assert_equal '' "${out}" 'DNB_LOG_CONSOLE=off prints nothing'
+  dnb_log --json --slug j info 'as json' >/dev/null
+  printf '\033[31mred\033[0m\n' | dnb_log_stdin --slug cap error '$ cmd'
+
+  mapfile -t lines <"${logfile}"
+  [[ "${lines[0]}" =~ ^[A-Z][a-z]{2}[0-9]{2}\ [0-9]{2}:[0-9]{2}:[0-9]{2}\ success\ \[area/name\]\ one\ line$ ]] ||
+    fail "single-line entry: ${lines[0]}"
+  assert_equal "${rule}" "${lines[1]}" 'block opens with a rule'
+  [[ "${lines[2]}" == *' info    [bad-slug-] first' ]] || fail "block header: ${lines[2]}"
+  assert_equal 'second' "${lines[3]}" 'block body keeps lines'
+  assert_equal "${rule}" "${lines[4]}" 'block closes with a rule'
+  [[ "${lines[5]}" == *' warn    ['*'] file only' ]] || fail "default slug entry: ${lines[5]}"
+  [[ "${lines[6]}" == *' info    [j] as json' ]] || fail "--json writes a text entry: ${lines[6]}"
+  [[ "${lines[8]}" == *' error   [cap] $ cmd' ]] || fail "stdin block header: ${lines[8]}"
+  assert_equal 'red' "${lines[9]}" 'stdin block drops colour codes'
+
+  # Parallel writers: every block must stay whole.
+  : >"${logfile}"
+  for ((i = 0; i < 8; i++)); do
+    (
+      for ((j = 0; j < 10; j++)); do
+        DNB_LOG_CONSOLE=off dnb_log --slug "w${i}" info "$(printf "w${i}-${j} line\\n%.0s" {1..50})"
+      done
+    ) &
+  done
+  wait
+  python3 - "${logfile}" "${rule}" <<'PY' || fail 'parallel blocks interleaved'
+import re, sys
+rule = sys.argv[2]
+tags, inside, blocks = set(), False, 0
+for line in open(sys.argv[1]).read().splitlines():
+    if line == rule:
+        if inside:
+            assert len(tags) == 1, tags
+            blocks += 1
+        inside, tags = not inside, set()
+    elif inside:
+        tags.add(re.search(r"(w\d+-\d+) line", line).group(1))
+assert blocks == 80 and not inside, blocks
+PY
+}
+
 test_non_interactive_questions() {
   local out='' status=0
   out="$(dnb_ui_confirm --prompt 'Delete?' </dev/null 2>/dev/null)" || status=$?
@@ -207,7 +264,7 @@ run_in_pty() {
   local script_file="${WORK_DIR}/pty.sh"
 
   {
-    printf 'export TERM=xterm-256color __LOGFILE=%q DNB_UI_DISABLE=%q LANG=C.UTF-8\n' "${__LOGFILE}" 'gum fzf glow bat delta'
+    printf 'export TERM=xterm-256color DNB_LOG_DIR=%q DNB_UI_DISABLE=%q LANG=C.UTF-8\n' "${DNB_LOG_DIR}" 'gum fzf glow bat delta'
     printf 'for f in dnb-core-colors dnb-core-log dnb-core-ui-theme dnb-core-ui; do source %q/$f.bash; done\n' "${CORE_DIR}"
     printf '%s\n' "${snippet}"
   } >"${script_file}"
@@ -245,6 +302,7 @@ test_colour_capability
 test_style_code
 test_messages_use_stderr
 test_logger
+test_logfile_format
 test_non_interactive_questions
 test_spin_preserves_streams
 test_table_plain

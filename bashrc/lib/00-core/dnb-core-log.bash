@@ -1,5 +1,29 @@
 # shellcheck shell=bash
 
+# Shared logging for Bash.
+#
+# Every entry goes to one logfile per day: `~/.logs/YYYYMMDD.log`.
+#
+# Logfile format:
+#
+#   Dec06 06:25:48 success [slug] single line message
+#
+#   ################################################################################
+#   Dec06 06:25:48 info    [slug] first line of a multi-line message
+#   second line
+#   third line
+#   ################################################################################
+#
+# Writers take an exclusive `flock` on the daily file and write each entry in
+# one piece, so entries from parallel scripts never interleave.
+#
+# Environment:
+#   DNB_LOG_SLUG     Slug shown in brackets (default: script basename, or `shell`).
+#   DNB_LOG_DIR      Log folder (default: ~/.logs).
+#   DNB_LOG_FILE     Explicit logfile override, for tests only.
+#   DNB_LOG_CONSOLE  `off` writes to the logfile only (set by `dnb-log --run`).
+#   LOG_LEVEL        Threshold: error, warn, info, dry, skip (default: info).
+
 # __dnb_log_level_to_priority
 #
 # Internal helper to map log levels to comparable numeric values.
@@ -45,33 +69,136 @@ __dnb_json_escape() {
   printf '%s' "${out}"
 }
 
+# __dnb_log_time VAR FORMAT [EPOCH]
+#
+# Store EPOCH (default: now) formatted with strftime FORMAT in VAR.
+# Uses the C locale, so month names are always English (`Dec06`).
+__dnb_log_time() {
+  local LC_ALL=C
+  printf -v "${1}" "%(${2})T" "${3:--1}"
+}
+
+# dnb_log_slug
+#
+# Print the slug for logfile entries.
+#
+# Behaviour:
+#   - Uses DNB_LOG_SLUG when set.
+#   - Otherwise uses the basename of the running script without extension.
+#   - Falls back to `shell` for interactive shells.
+#   - Replaces characters other than letters, digits, `.`, `_`, `/`, and `-`.
+dnb_log_slug() {
+  local slug="${DNB_LOG_SLUG:-}"
+
+  if [[ -z "${slug}" ]]; then
+    slug="${0##*/}"
+    slug="${slug%.*}"
+    case "${slug}" in
+    '' | -* | bash | sh) slug='shell' ;;
+    *) ;;
+    esac
+  fi
+
+  printf '%s\n' "${slug//[^A-Za-z0-9._\/-]/-}"
+}
+
+# dnb_log_file
+#
+# Print the path of today's logfile (DNB_LOG_FILE when set).
+# Does not create anything.
+dnb_log_file() {
+  local day=''
+
+  if [[ -n "${DNB_LOG_FILE:-}" ]]; then
+    printf '%s\n' "${DNB_LOG_FILE}"
+    return 0
+  fi
+
+  __dnb_log_time day '%Y%m%d'
+  printf '%s/%s.log\n' "${DNB_LOG_DIR:-${HOME}/.logs}" "${day}"
+}
+
 # dnb_log_init
 #
-# Initialise and print the shared setup logfile path.
+# Create the log folder and print the path of today's logfile.
 #
 # Parameters:
 #   none
 #
 # Behaviour:
-#   - Creates `~/.logs/` when missing.
-#   - Sets DNB_SETUP_LOG_FILE if it is not already set.
-#   - Prints the logfile path to stdout.
+#   - Creates the folder of the logfile when missing.
+#   - Prints the logfile path to stdout, for example for "See <path>" hints.
+#   - Entries after midnight go to the next day's file, so print the path
+#     close to where you show it.
 #
 # Examples:
 #   log_file="$(dnb_log_init)"
 #
 # Requirements:
 #   - bash
-
 dnb_log_init() {
-  local log_dir="${HOME}/.logs"
+  local logfile=''
 
-  if [[ -z "${DNB_SETUP_LOG_FILE:-}" ]]; then
-    mkdir -p "${log_dir}"
-    DNB_SETUP_LOG_FILE="${log_dir}/default-$(date +%Y%m%d-%H%M%S).log"
+  logfile="$(dnb_log_file)"
+  if ! mkdir -p -- "${logfile%/*}"; then
+    printf 'dnb_log_init: cannot create %s\n' "${logfile%/*}" >&2
+    return 1
+  fi
+  printf '%s\n' "${logfile}"
+}
+
+# __dnb_log_append LEVEL SLUG MESSAGE [EPOCH]
+#
+# Format MESSAGE as one logfile entry and append it to the daily file under
+# an exclusive lock. A message with more than one line becomes a block
+# between separator lines. Failures print a short warning on stderr and
+# return 1; they never stop the caller.
+__dnb_log_append() {
+  local level="${1}"
+  local slug="${2}"
+  local msg="${3-}"
+  local epoch="${4:--1}"
+  local timestamp='' day='' logfile='' entry='' header=''
+  # Separator line (80 characters) around multi-line entries.
+  local rule='################################################################################'
+
+  if [[ -n "${DNB_LOG_FILE:-}" ]]; then
+    logfile="${DNB_LOG_FILE}"
+  else
+    __dnb_log_time day '%Y%m%d' "${epoch}"
+    logfile="${DNB_LOG_DIR:-${HOME}/.logs}/${day}.log"
+  fi
+  __dnb_log_time timestamp '%b%d %H:%M:%S' "${epoch}"
+
+  # Remove trailing newlines, so "text\n" stays a single-line entry.
+  while [[ "${msg}" == *$'\n' ]]; do
+    msg="${msg%$'\n'}"
+  done
+
+  printf -v header '%s %-7s [%s]' "${timestamp}" "${level}" "${slug}"
+  if [[ "${msg}" == *$'\n'* ]]; then
+    entry="${rule}"$'\n'"${header} ${msg}"$'\n'"${rule}"$'\n'
+  else
+    entry="${header} ${msg}"$'\n'
   fi
 
-  printf '%s\n' "${DNB_SETUP_LOG_FILE}"
+  if ! mkdir -p -- "${logfile%/*}" 2>/dev/null; then
+    printf 'dnb_log: cannot create %s\n' "${logfile%/*}" >&2
+    return 1
+  fi
+
+  # Lock the logfile itself (no separate lock file in the log tree). Without
+  # flock, the single append is still attempted.
+  if ! {
+    if command -v flock >/dev/null 2>&1; then
+      flock -x -w 10 9 || printf 'dnb_log: lock timeout on %s, writing unlocked\n' "${logfile}" >&2
+    fi
+    printf '%s' "${entry}" >&9
+  } 9>>"${logfile}"; then
+    printf 'dnb_log: cannot write %s\n' "${logfile}" >&2
+    return 1
+  fi
+  return 0
 }
 
 # dnb_log
@@ -80,67 +207,76 @@ dnb_log_init() {
 #
 # Parameters:
 #   level     Log level: error, warn, info, success, dry, skip.
-#   message   Message text.
+#   message   Message text. More than one line makes a logfile block.
 #
 # Options:
-#   --json    Print JSON output instead of formatted text.
-#   --help    Show help output.
+#   --json         Print JSON output instead of formatted text.
+#   --slug SLUG    Slug for this entry (default: dnb_log_slug).
+#   --help         Show help output.
 #
 # Behaviour:
 #   - Writes console lines to stderr, so stdout stays free for results,
-#     and writes every line to the shared logfile.
-#   - --json prints the JSON line to stdout (unchanged).
+#     and writes every entry to today's logfile (see top of this file).
+#   - --json prints the JSON line to stdout; the logfile gets the normal entry.
+#   - DNB_LOG_CONSOLE=off skips the console line (the logfile still gets it).
 #   - Uses LOG_LEVEL filtering when set.
 #   - Colours console output only for a terminal stderr (DNB_COLOR_MODE=auto)
 #     and never emits a reset escape without colour.
 #   - JSON mode escapes quotes, backslashes, and control characters.
-#   - Defaults to `~/.logs/default-YYYYMMDD-HHMMSS.log`.
 #
 # Examples:
 #   dnb_log info "Loaded local environment"
 #   dnb_log --json warn "Fallback used"
+#   DNB_LOG_SLUG='cron/repo-update' dnb_log success "All repositories updated"
 #
 # Requirements:
 #   - bash
-#   - date
-#   - stat
+#   - flock (util-linux), optional
 
 dnb_log() {
   local json_mode='false'
   local level='info'
   local msg=''
-  local logfile=''
+  local slug=''
+  local epoch=''
   local timestamp=''
   local threshold=''
   local current=''
-  local max_size=''
 
   if [[ "$#" -eq 0 || "${1:-}" == '--help' ]]; then
     cat <<EOF2
 ${FUNCNAME[0]} - unified logger
 
 Usage:
-  ${FUNCNAME[0]} [--json] <level> <message>
+  ${FUNCNAME[0]} [--json] [--slug SLUG] <level> <message>
   ${FUNCNAME[0]} --help
 
 Levels:
   error, warn, info, success, dry, skip
+
+Logfile:
+  $(dnb_log_file)
 EOF2
     return 0
   fi
 
-  if [[ "${1:-}" == '--json' ]]; then
-    json_mode='true'
-    shift
-  fi
+  while [[ "$#" -gt 0 ]]; do
+    case "${1}" in
+    --json)
+      json_mode='true'
+      shift
+      ;;
+    --slug)
+      slug="${2:-}"
+      shift 2 || shift
+      ;;
+    *) break ;;
+    esac
+  done
 
   level="${1:-info}"
   shift || true
   msg="${*}"
-
-  if [[ -z "${msg}" ]]; then
-    msg=''
-  fi
 
   threshold="$(__dnb_log_level_to_priority "${LOG_LEVEL:-info}")"
   current="$(__dnb_log_level_to_priority "${level}")"
@@ -148,29 +284,27 @@ EOF2
     return 0
   fi
 
-  logfile="${__LOGFILE:-${DNB_SETUP_LOG_FILE:-}}"
-  if [[ -z "${logfile}" ]]; then
-    logfile="$(dnb_log_init)"
+  if [[ -n "${slug}" ]]; then
+    slug="${slug//[^A-Za-z0-9._\/-]/-}"
   else
-    mkdir -p "$(dirname "${logfile}")"
+    slug="$(dnb_log_slug)"
   fi
 
-  max_size="${LOG_MAX_SIZE:-1048576}"
-  if [[ -f "${logfile}" ]]; then
-    if [[ "$(stat -c '%s' "${logfile}")" -gt "${max_size}" ]]; then
-      mv "${logfile}" "${logfile}.1"
-      : >"${logfile}"
-    fi
-  fi
+  __dnb_log_time epoch '%s'
+  __dnb_log_time timestamp '%b%d %H:%M:%S' "${epoch}"
 
-  timestamp="$(date '+%b%d %H:%M:%S')"
+  # A logfile problem must not stop the caller; the helper already warned.
+  __dnb_log_append "${level}" "${slug}" "${msg}" "${epoch}" || :
 
   if [[ "${json_mode}" == 'true' ]]; then
     local json_line=''
     printf -v json_line '{"timestamp":"%s","level":"%s","message":"%s"}' \
       "$(__dnb_json_escape "${timestamp}")" "$(__dnb_json_escape "${level}")" "$(__dnb_json_escape "${msg}")"
     printf '%s\n' "${json_line}"
-    printf '%s\n' "${json_line}" >>"${logfile}"
+    return 0
+  fi
+
+  if [[ "${DNB_LOG_CONSOLE:-on}" == 'off' ]]; then
     return 0
   fi
 
@@ -191,5 +325,57 @@ EOF2
   printf -v padded_level '%-7s' "${level}"
 
   printf '%b%s %b%s%b %s\n' "${color2}" "${timestamp}" "${color}" "${padded_level}" "${reset}" "${msg}" >&2
-  printf '%s %s %s\n' "${timestamp}" "${padded_level}" "${msg}" >>"${logfile}"
+}
+
+# dnb_log_stdin
+#
+# Read all of stdin and write it to the logfile as one entry.
+#
+# Parameters:
+#   level   Log level (default: info).
+#   title   Optional first line of the block, for example the command.
+#
+# Options:
+#   --slug SLUG   Slug for this entry (default: dnb_log_slug).
+#
+# Behaviour:
+#   - Removes ANSI colour and cursor escape sequences.
+#   - Writes nothing when stdin is empty and no title is given.
+#   - Does not print to the console and ignores LOG_LEVEL: captured output
+#     is always kept.
+#
+# Examples:
+#   some_command 2>&1 | dnb_log_stdin info '$ some_command --flag'
+#
+# Requirements:
+#   - bash
+#   - sed
+dnb_log_stdin() {
+  local slug='' level='' title='' body=''
+
+  if [[ "${1:-}" == '--slug' ]]; then
+    slug="${2:-}"
+    shift 2 || shift
+  fi
+  level="${1:-info}"
+  title="${2:-}"
+
+  if [[ -n "${slug}" ]]; then
+    slug="${slug//[^A-Za-z0-9._\/-]/-}"
+  else
+    slug="$(dnb_log_slug)"
+  fi
+
+  # C locale: bracket ranges must be byte ranges.
+  body="$(LC_ALL=C sed -E 's/\x1b\[[0-9;?]*[ -\/]*[@-~]//g; s/\x1b\][^\x07]*\x07//g; s/\r$//')"
+  if [[ -z "${body}" && -z "${title}" ]]; then
+    return 0
+  fi
+  if [[ -n "${title}" && -n "${body}" ]]; then
+    body="${title}"$'\n'"${body}"
+  elif [[ -n "${title}" ]]; then
+    body="${title}"
+  fi
+
+  __dnb_log_append "${level}" "${slug}" "${body}"
 }

@@ -8,3 +8,4 @@ dnb_register_completion git-rebase-push
 dnb_register_completion find-launcher
 
 dnb_register_completion send-to-accounting
+dnb_register_completion dnb-log

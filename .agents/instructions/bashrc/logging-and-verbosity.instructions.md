@@ -4,9 +4,14 @@ applyTo: "bashrc/**,bin/**,**/*.sh,**/*.bash"
 
 # Logging and verbosity
 
-All new or changed log-producing code must write to `~/.logs/<area>/YYYYMMDD-HHMMSS.log`. Use a functional area directory, not per-script or per-error basenames, and create its parent directory before writing.
+All log-producing code writes to the one shared logfile per day, `~/.logs/YYYYMMDD.log`. Do not create per-script, per-area, or per-run logfiles. The migration of old writers is tracked in [issue #654](https://github.com/davidsneighbour/dotfiles/issues/654).
 
-`dnb_log_init` currently falls back to `~/.logs/default-YYYYMMDD-HHMMSS.log`; callers must explicitly configure `DNB_SETUP_LOG_FILE` or `__LOGFILE` for the required path. Do not extend the non-conforming fallback.
+* Bash: source `bashrc/lib/00-core/dnb-core-log.bash`, set `DNB_LOG_SLUG` (`area` or `area/name`, for example `cron/repo-update`), and use `dnb_log` for messages and `dnb_log_stdin` for captured command output. Never append to the logfile with `>>`, `tee -a`, or `2>>`: only the library and `dnb-log` lock the file.
+* Cron jobs, pipes, and other languages: use `bashrc/helpers/dnb-log` (`--message`, `--stdin`, or `--run -- COMMAND`).
+* Show the logfile path with `dnb_log_init` (Bash) or `dnb-log --path`.
+* Tests set `DNB_LOG_DIR` or `DNB_LOG_FILE` to a temporary location.
+
+Format: `Dec06 06:25:48 success [slug] text`. A text with more than one line becomes a block between two lines of 80 `#` characters. Writers take an exclusive `flock` on the daily file, so parallel scripts never mix entries.
 
 Never clean up lock files as logs. Only prune files with obvious filename dates; report undated or ambiguous names instead of deleting by modification time. Keep new lock-file locations outside log-only trees.
 
