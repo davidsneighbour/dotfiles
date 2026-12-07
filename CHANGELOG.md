@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.45.0](https://github.com/davidsneighbour/dotfiles/compare/v2.44.0...v2.45.0) (2026-12-06)
+
+### Feat
+
+* **session:** track dmarcery configuration ([b95f670](https://github.com/davidsneighbour/dotfiles/commit/b95f670963f313374ca23d5f12ffb216c062f9a3))
+
+### Chore
+
+* **fonts:** update Lucide icon font ([52006f6](https://github.com/davidsneighbour/dotfiles/commit/52006f66cefef982dba707974edd66267e335020))
+
 ## [2.44.0](https://github.com/davidsneighbour/dotfiles/compare/v2.43.0...v2.44.0) (2026-12-06)
 
 ### Feat
