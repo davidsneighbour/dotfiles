@@ -24,3 +24,5 @@ pinentry
 keygrips?
 Thunar('s)?
 locutus
+nvm
+[Dd]marcery
