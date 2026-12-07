@@ -27,6 +27,7 @@ Devilspie
 dialog
 dialogs
 dmarc
+dmarcery
 dmenu
 dnbhq
 dotbot

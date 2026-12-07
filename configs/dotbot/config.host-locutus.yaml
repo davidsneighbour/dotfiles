@@ -19,6 +19,8 @@
     # nvm installs every package in this file globally after each
     # `nvm install`. Only locutus gets the global toolset.
     ~/.nvm/default-packages: configs/session/npm/default-packages
+    # dmarc CLI configuration; the CLI itself is linked further below.
+    ~/.config/dmarcery.toml: configs/session/dmarcery.toml
 
 # Preserve existing files and links at these paths; conflicts require review.
 - link:
