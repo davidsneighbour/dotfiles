@@ -12,7 +12,7 @@
     "@clack/prompts": "1.9.0",
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.2.4",
-    "@davidsneighbour/nanny": "0.6.0",
+    "@davidsneighbour/nanny": "0.7.0",
     "@dnbhq/biome-config": "1.1.3",
     "@dnbhq/markdownlint-config": "2.0.0",
     "@dnbhq/release-config": "2.0.1",
