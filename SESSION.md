@@ -371,3 +371,5 @@ The Polybar integration enables `status --remind` and polls every 60 seconds for
 ## Accounting file manager action
 
 On locutus, the host Dotbot profile links `tools/accounting/send-to-accounting` to `~/.local/bin/send-to-accounting` and `~/.local/share/nautilus/scripts/Send to accounting`, without replacing existing entries. Thunar’s managed `uca.xml` passes `%F` to the command. Copies use the local execution month; each file reports its full target path through dunst, with an asynchronous Open folder action when supported. See [the accounting guide](tools/accounting/README.md) for safe test roots and limitations.
+
+The browser starter also accepts `--browser LABEL --url URL` for a non-interactive launch by exact configured label. `--launch DIRECTORY` remains supported, with an optional URL. See [the browser starter guide](configs/session/browser-starter/README.md).

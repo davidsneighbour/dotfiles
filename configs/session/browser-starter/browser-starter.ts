@@ -177,7 +177,6 @@ function findExecutable(name: string): string | null {
       return candidate;
     } catch {
       // Not in this PATH entry; try the next one.
-      continue;
     }
   }
   return null;
@@ -605,6 +604,7 @@ function chooseProfile(config: StarterConfig): ProfileSpec | null {
 export function launchArguments(
   profile: ProfileSpec,
   chrome: string,
+  url?: string,
 ): string[] {
   return [
     "launch-command",
@@ -613,12 +613,13 @@ export function launchArguments(
     "--",
     chrome,
     `--profile-directory=${profile.directory}`,
+    ...(url ? [url] : []),
   ];
 }
 
-function launchProfile(profile: ProfileSpec): void {
+function launchProfile(profile: ProfileSpec, url?: string): void {
   const chrome = findChrome();
-  const argv = launchArguments(profile, chrome);
+  const argv = launchArguments(profile, chrome, url);
   debug(`running ${WORKSPACES_SCRIPT} ${argv.join(" ")} (${profile.label})`);
   const result = spawnSync(WORKSPACES_SCRIPT, argv, {
     encoding: "utf8",
@@ -635,6 +636,17 @@ function launchProfile(profile: ProfileSpec): void {
     );
   }
   debug(`started ${profile.label} on a new workspace`);
+}
+
+/** Labels are exact and case-sensitive; ambiguous labels fail explicitly. */
+export function findBrowser(config: StarterConfig, label: string): ProfileSpec {
+  const matches = config.profiles.filter((entry) => entry.label === label);
+  if (matches.length !== 1) {
+    throw new ConfigError(
+      `browser label "${label}" must match exactly one configured profile`,
+    );
+  }
+  return matches[0] as ProfileSpec;
 }
 
 function findProfile(config: StarterConfig, directory: string): ProfileSpec {
@@ -700,11 +712,13 @@ In the menu, keys 1 to 9 and 0 start row 1 to 10 at once.
 Commands:
   --menu                Show the menu (Ctrl+Shift+Alt+B). The same key, Escape,
                         or 15 seconds without input closes it.
+  --browser LABEL       Start the exact configured profile label without a menu.
   --launch DIRECTORY    Start the configured profile folder DIRECTORY on a new workspace.
   --list-profiles       Print the Chrome profiles (folder, name, configured).
   --check               Validate the configuration and print the menu rows.
 
 Options:
+  --url URL             Open an http or https URL with --browser or --launch.
   --config FILE         Configuration file (default: ${path.relative(REPO_ROOT, DEFAULT_CONFIG_FILE)}).
   --verbose             Print each step on stderr.
   --help                Show this help.
@@ -728,12 +742,17 @@ export interface Options {
   command: Command;
   configFile: string;
   directory: string | null;
+  browser: string | null;
+  url?: string;
 }
 
 export function parseArguments(argv: string[]): Options | "help" {
+  if (argv.includes("--help") || argv.includes("-h")) return "help";
   let command: Command | null = null;
   let configFile = DEFAULT_CONFIG_FILE;
   let directory: string | null = null;
+  let browser: string | null = null;
+  let url: string | undefined;
 
   const setCommand = (value: Command): void => {
     if (command !== null) {
@@ -762,6 +781,19 @@ export function parseArguments(argv: string[]): Options | "help" {
       case "--check":
         setCommand(argument.slice(2) as Command);
         break;
+      case "--browser":
+        setCommand("launch");
+        browser = takeValue(argument, index);
+        index += 1;
+        break;
+      case "--url": {
+        url = takeValue(argument, index);
+        const parsed = new URL(url);
+        if (!["http:", "https:"].includes(parsed.protocol))
+          throw new UsageError("--url requires an http or https URL");
+        index += 1;
+        break;
+      }
       case "--launch":
         setCommand("launch");
         directory = takeValue(argument, index);
@@ -779,10 +811,18 @@ export function parseArguments(argv: string[]): Options | "help" {
     }
   }
 
+  if (url !== undefined && command !== "launch")
+    throw new UsageError("--url requires --browser or --launch");
   if (command === null) {
     return "help";
   }
-  return { command, configFile, directory };
+  return {
+    command,
+    configFile,
+    directory,
+    browser,
+    ...(url !== undefined ? { url } : {}),
+  };
 }
 
 function main(argv: string[]): number {
@@ -813,7 +853,13 @@ function main(argv: string[]): number {
       case "launch":
         startLog();
         launchProfile(
-          findProfile(loadConfig(options.configFile), options.directory ?? ""),
+          options.browser !== null
+            ? findBrowser(loadConfig(options.configFile), options.browser)
+            : findProfile(
+                loadConfig(options.configFile),
+                options.directory ?? "",
+              ),
+          options.url,
         );
         break;
       case "list-profiles":

@@ -3,6 +3,7 @@ import { test } from "node:test";
 import {
   ConfigError,
   DEFAULT_CONFIG_FILE,
+  findBrowser,
   launchArguments,
   loadConfig,
   NUMBER_KEYS,
@@ -182,6 +183,7 @@ test("a profile starts through workspaces.py on a new workspace with its icon", 
 test("command line arguments are parsed", () => {
   assert.equal(parseArguments([]), "help");
   assert.equal(parseArguments(["--help"]), "help");
+  assert.equal(parseArguments(["--url", "invalid", "--help"]), "help");
   const launch = parseArguments(["--launch", "Profile 3"]);
   assert.notEqual(launch, "help");
   if (launch !== "help") {
@@ -194,4 +196,32 @@ test("command line arguments are parsed", () => {
   );
   assert.throws(() => parseArguments(["--launch"]), /needs a value/);
   assert.throws(() => parseArguments(["--toggle"]), /unknown argument/);
+});
+
+test("non-interactive labels and URLs preserve argument boundaries", () => {
+  const config = parseStarterConfig(
+    { profiles: [profile({ label: "Poster", directory: "Profile 5" })] },
+    palette,
+  );
+  const poster = findBrowser(config, "Poster");
+  assert.equal(poster.directory, "Profile 5");
+  assert.throws(() => findBrowser(config, "poster"), /exactly one/);
+  assert.throws(
+    () => findBrowser({ profiles: [poster, poster] }, "Poster"),
+    /exactly one/,
+  );
+  const url = "https://example.com/?q=a%20b&x=$(false)";
+  const options = parseArguments(["--browser", "Poster", "--url", url]);
+  assert.notEqual(options, "help");
+  if (options !== "help") assert.equal(options.url, url);
+  assert.equal(launchArguments(poster, "chrome", url).at(-1), url);
+  assert.throws(() => parseArguments(["--menu", "--url", url]), /requires/);
+  assert.throws(
+    () => parseArguments(["--browser", "Poster", "--launch", "Profile 5"]),
+    /only one/,
+  );
+  assert.throws(
+    () => parseArguments(["--browser", "Poster", "--url", "file:///tmp/x"]),
+    /http/,
+  );
 });

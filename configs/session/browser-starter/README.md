@@ -56,7 +56,15 @@ The rows are in the order of the file. Only the first 10 rows have a number key.
 
 The new Chrome window opens on the workspace that has focus when the window appears. If you change the workspace before that, the window opens there, and i3 removes the empty new workspace when you leave it.
 
-`--launch <directory>` does step 3 without the menu.
+`--launch <directory>` does step 3 without the menu. `--browser <label>` selects an exact, case-sensitive configured label instead. Unknown or duplicate labels are errors. Both commands accept `--url <http-or-https-url>` as one argument; no shell interprets the URL. The menu and shortcut are unchanged.
+
+For example, open the Posterboy Testing profile by its stable label:
+
+```bash
+~/.dotfiles/configs/session/browser-starter/browser-starter.ts --browser Poster --url 'https://example.com/'
+```
+
+Posthaste can use this script as its optional browser launcher with `--browser "{browser}" --url "{url}"`.
 
 ## Logs and errors
 

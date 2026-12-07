@@ -26,3 +26,6 @@ Thunar('s)?
 locutus
 nvm
 [Dd]marcery
+
+Posterboy
+Posthaste
