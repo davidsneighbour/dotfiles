@@ -1,0 +1,11 @@
+[gmail]
+recipients = ["dmarc@davidsneighbour.dev"]
+client_file = "~/.msgvault/client_secret.json"
+senders = [
+  "noreply-dmarc-support@google.com",
+  "noreply@dmarc.yahoo.com",
+  "dmarcreport@microsoft.com",
+]
+
+[[gmail.accounts]]
+address = "patrick@davidsneighbour.dev"
