@@ -17,7 +17,7 @@ the configuration files to be named and composed.
 | `config.host-dionysus.yaml` | Host-specific setup for `dionysus`. |
 | `config.host-hal2025.yaml` | Host-specific setup for `hal2025`. |
 | `config.host-hal2026.yaml` | Host-specific setup for `hal2026`. |
-| `config.host-locutus.yaml` | Host-specific setup for `locutus`, including the `~/.nvm/default-packages` link that makes nvm install the global npm toolset. |
+| `config.host-locutus.yaml` | Host-specific setup for `locutus`, including the `~/.nvm/default-packages` link that makes nvm install the global npm toolset, and the `~/.config/dmarcery.toml` link for the `dmarc` CLI. |
 | `config.protected.yaml` | Protected/private configuration links. |
 | `includes.yaml` | Optional extra config chains loaded by the wrapper. |
 
@@ -188,7 +188,7 @@ dotfiles host-locutus
 
 This runs all host-profile tasks, including local CLI linking. It uses Node and npm inherited through `PATH`; it does not load nvm, switch versions, or apply the package's `.nvmrc`. Repeat after installing or switching to a Node version that needs these commands. The dmarcery package currently requires Node 24 or later.
 
-To add another package, copy one shell entry in `config.host-locutus.yaml`, change its description and repository path, and retain the runtime reporting and `&&` failure handling. Use the repository path, not the executable name: npm reads command names from the package's `bin` field. Keep package preparation (dependencies and any required build) in that repository's documented workflow. For dmarcery, `dmarc` points to `dist/cli.js`, so its build must exist before the command can be used.
+To add another package, copy one shell entry in `config.host-locutus.yaml`, change its description and repository path, and retain the runtime reporting and `&&` failure handling. Use the repository path, not the executable name: npm reads command names from the package's `bin` field. Keep package preparation (dependencies and any required build) in that repository's documented workflow. For dmarcery, `dmarc` points to `dist/cli.js`, so its build must exist before the command can be used. The same profile links its configuration, `~/.config/dmarcery.toml`, to [`configs/session/dmarcery.toml`](../session/dmarcery.toml).
 
 Reapplying the profile reruns `npm link` for the selected npm prefix. npm can run package lifecycle scripts; this is an explicit setup operation, with npm's normal behaviour and failure reporting. It does not run on shell startup or on `nvm use`, and it does not replace the host's `default-packages` list. Do not add `sudo`, `--force`, or automatic runtime switching to these entries.
 

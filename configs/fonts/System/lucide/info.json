@@ -365,6 +365,12 @@
     "className": "icon-app-window-mac-plus",
     "unicode": "&#59527;"
   },
+  "app-window-mac-x": {
+    "encodedCode": "\\e8b7",
+    "prefix": "icon",
+    "className": "icon-app-window-mac-x",
+    "unicode": "&#59575;"
+  },
   "app-window-mac": {
     "encodedCode": "\\e5d2",
     "prefix": "icon",
@@ -382,6 +388,12 @@
     "prefix": "icon",
     "className": "icon-app-window-plus",
     "unicode": "&#59529;"
+  },
+  "app-window-x": {
+    "encodedCode": "\\e8b8",
+    "prefix": "icon",
+    "className": "icon-app-window-x",
+    "unicode": "&#59576;"
   },
   "app-window": {
     "encodedCode": "\\e426",
@@ -1157,6 +1169,12 @@
     "className": "icon-baggage-claim",
     "unicode": "&#58057;"
   },
+  "balcony": {
+    "encodedCode": "\\e89c",
+    "prefix": "icon",
+    "className": "icon-balcony",
+    "unicode": "&#59548;"
+  },
   "ball-wave": {
     "encodedCode": "\\e7bf",
     "prefix": "icon",
@@ -1277,11 +1295,23 @@
     "className": "icon-barrel",
     "unicode": "&#58997;"
   },
+  "baseball": {
+    "encodedCode": "\\e8ac",
+    "prefix": "icon",
+    "className": "icon-baseball",
+    "unicode": "&#59564;"
+  },
   "baseline": {
     "encodedCode": "\\e285",
     "prefix": "icon",
     "className": "icon-baseline",
     "unicode": "&#57989;"
+  },
+  "basketball": {
+    "encodedCode": "\\e8ad",
+    "prefix": "icon",
+    "className": "icon-basketball",
+    "unicode": "&#59565;"
   },
   "bath": {
     "encodedCode": "\\e2ab",
@@ -1336,6 +1366,12 @@
     "prefix": "icon",
     "className": "icon-battery",
     "unicode": "&#57427;"
+  },
+  "beach-ball": {
+    "encodedCode": "\\e8ae",
+    "prefix": "icon",
+    "className": "icon-beach-ball",
+    "unicode": "&#59566;"
   },
   "beaker": {
     "encodedCode": "\\e058",
@@ -1883,6 +1919,18 @@
     "className": "icon-bow-arrow",
     "unicode": "&#58974;"
   },
+  "bowl-chopsticks": {
+    "encodedCode": "\\e897",
+    "prefix": "icon",
+    "className": "icon-bowl-chopsticks",
+    "unicode": "&#59543;"
+  },
+  "bowling": {
+    "encodedCode": "\\e8af",
+    "prefix": "icon",
+    "className": "icon-bowling",
+    "unicode": "&#59567;"
+  },
   "box-dashed": {
     "encodedCode": "\\e87b",
     "prefix": "icon",
@@ -1912,6 +1960,18 @@
     "prefix": "icon",
     "className": "icon-boxes",
     "unicode": "&#58064;"
+  },
+  "boxing-glove": {
+    "encodedCode": "\\e89d",
+    "prefix": "icon",
+    "className": "icon-boxing-glove",
+    "unicode": "&#59549;"
+  },
+  "braces-sigma": {
+    "encodedCode": "\\e89b",
+    "prefix": "icon",
+    "className": "icon-braces-sigma",
+    "unicode": "&#59547;"
   },
   "braces": {
     "encodedCode": "\\e36a",
@@ -2056,6 +2116,18 @@
     "prefix": "icon",
     "className": "icon-bug-play",
     "unicode": "&#58638;"
+  },
+  "bug-stop": {
+    "encodedCode": "\\e8ca",
+    "prefix": "icon",
+    "className": "icon-bug-stop",
+    "unicode": "&#59594;"
+  },
+  "bug-x": {
+    "encodedCode": "\\e8cb",
+    "prefix": "icon",
+    "className": "icon-bug-x",
+    "unicode": "&#59595;"
   },
   "bug": {
     "encodedCode": "\\e20c",
@@ -2249,6 +2321,12 @@
     "className": "icon-calendar-range",
     "unicode": "&#58045;"
   },
+  "calendar-rss": {
+    "encodedCode": "\\e8d3",
+    "prefix": "icon",
+    "className": "icon-calendar-rss",
+    "unicode": "&#59603;"
+  },
   "calendar-search": {
     "encodedCode": "\\e306",
     "prefix": "icon",
@@ -2284,6 +2362,18 @@
     "prefix": "icon",
     "className": "icon-calendars",
     "unicode": "&#59047;"
+  },
+  "camcorder-off": {
+    "encodedCode": "\\e8d4",
+    "prefix": "icon",
+    "className": "icon-camcorder-off",
+    "unicode": "&#59604;"
+  },
+  "camcorder": {
+    "encodedCode": "\\e8d5",
+    "prefix": "icon",
+    "className": "icon-camcorder",
+    "unicode": "&#59605;"
   },
   "camera-off": {
     "encodedCode": "\\e065",
@@ -2861,6 +2951,12 @@
     "className": "icon-chevron-up",
     "unicode": "&#57456;"
   },
+  "chevrons-down-up-offset": {
+    "encodedCode": "\\e89e",
+    "prefix": "icon",
+    "className": "icon-chevrons-down-up-offset",
+    "unicode": "&#59550;"
+  },
   "chevrons-down-up": {
     "encodedCode": "\\e228",
     "prefix": "icon",
@@ -2914,6 +3010,12 @@
     "prefix": "icon",
     "className": "icon-chevrons-left",
     "unicode": "&#57458;"
+  },
+  "chevrons-right-left-offset": {
+    "encodedCode": "\\e89f",
+    "prefix": "icon",
+    "className": "icon-chevrons-right-left-offset",
+    "unicode": "&#59551;"
   },
   "chevrons-right-left": {
     "encodedCode": "\\e294",
@@ -3394,6 +3496,12 @@
     "prefix": "icon",
     "className": "icon-circle-letter-z",
     "unicode": "&#59371;"
+  },
+  "circle-list": {
+    "encodedCode": "\\e8b9",
+    "prefix": "icon",
+    "className": "icon-circle-list",
+    "unicode": "&#59577;"
   },
   "circle-minus": {
     "encodedCode": "\\e07e",
@@ -4553,6 +4661,12 @@
     "className": "icon-disc",
     "unicode": "&#57519;"
   },
+  "display-port": {
+    "encodedCode": "\\e8ba",
+    "prefix": "icon",
+    "className": "icon-display-port",
+    "unicode": "&#59578;"
+  },
   "divide-circle": {
     "encodedCode": "\\e07d",
     "prefix": "icon",
@@ -4834,6 +4948,12 @@
     "prefix": "icon",
     "className": "icon-eject",
     "unicode": "&#59187;"
+  },
+  "elevator": {
+    "encodedCode": "\\e898",
+    "prefix": "icon",
+    "className": "icon-elevator",
+    "unicode": "&#59544;"
   },
   "ellipse": {
     "encodedCode": "\\e6b2",
@@ -5969,6 +6089,18 @@
     "className": "icon-folders",
     "unicode": "&#58175;"
   },
+  "football-helmet": {
+    "encodedCode": "\\e8b0",
+    "prefix": "icon",
+    "className": "icon-football-helmet",
+    "unicode": "&#59568;"
+  },
+  "football": {
+    "encodedCode": "\\e8b1",
+    "prefix": "icon",
+    "className": "icon-football",
+    "unicode": "&#59569;"
+  },
   "footprints": {
     "encodedCode": "\\e3b9",
     "prefix": "icon",
@@ -6329,6 +6461,12 @@
     "className": "icon-globe-check",
     "unicode": "&#59132;"
   },
+  "globe-clock": {
+    "encodedCode": "\\e899",
+    "prefix": "icon",
+    "className": "icon-globe-clock",
+    "unicode": "&#59545;"
+  },
   "globe-code": {
     "encodedCode": "\\e76d",
     "prefix": "icon",
@@ -6370,6 +6508,12 @@
     "prefix": "icon",
     "className": "icon-goal",
     "unicode": "&#58533;"
+  },
+  "golf-ball": {
+    "encodedCode": "\\e8b2",
+    "prefix": "icon",
+    "className": "icon-golf-ball",
+    "unicode": "&#59570;"
   },
   "gpu": {
     "encodedCode": "\\e66a",
@@ -6502,6 +6646,24 @@
     "prefix": "icon",
     "className": "icon-grid-3x3",
     "unicode": "&#57577;"
+  },
+  "grid-lines-horizontal": {
+    "encodedCode": "\\e8cc",
+    "prefix": "icon",
+    "className": "icon-grid-lines-horizontal",
+    "unicode": "&#59596;"
+  },
+  "grid-lines-vertical": {
+    "encodedCode": "\\e8cd",
+    "prefix": "icon",
+    "className": "icon-grid-lines-vertical",
+    "unicode": "&#59597;"
+  },
+  "grid-lines": {
+    "encodedCode": "\\e8ce",
+    "prefix": "icon",
+    "className": "icon-grid-lines",
+    "unicode": "&#59598;"
   },
   "grid": {
     "encodedCode": "\\e0e9",
@@ -6640,6 +6802,12 @@
     "prefix": "icon",
     "className": "icon-handle-bottom-right",
     "unicode": "&#59293;"
+  },
+  "hands-folded": {
+    "encodedCode": "\\e8cf",
+    "prefix": "icon",
+    "className": "icon-hands-folded",
+    "unicode": "&#59599;"
   },
   "handshake": {
     "encodedCode": "\\e5c0",
@@ -6947,6 +7115,12 @@
     "className": "icon-house-plug",
     "unicode": "&#58864;"
   },
+  "house-plus-center": {
+    "encodedCode": "\\e8d0",
+    "prefix": "icon",
+    "className": "icon-house-plus-center",
+    "unicode": "&#59600;"
+  },
   "house-plus": {
     "encodedCode": "\\e5f1",
     "prefix": "icon",
@@ -6995,6 +7169,18 @@
     "className": "icon-ice-cream",
     "unicode": "&#58195;"
   },
+  "ice-hockey": {
+    "encodedCode": "\\e7c1",
+    "prefix": "icon",
+    "className": "icon-ice-hockey",
+    "unicode": "&#59329;"
+  },
+  "ice-skate": {
+    "encodedCode": "\\e8b3",
+    "prefix": "icon",
+    "className": "icon-ice-skate",
+    "unicode": "&#59571;"
+  },
   "id-card-lanyard": {
     "encodedCode": "\\e670",
     "prefix": "icon",
@@ -7012,6 +7198,12 @@
     "prefix": "icon",
     "className": "icon-image-down",
     "unicode": "&#58684;"
+  },
+  "image-exclamation-point": {
+    "encodedCode": "\\e8d6",
+    "prefix": "icon",
+    "className": "icon-image-exclamation-point",
+    "unicode": "&#59606;"
   },
   "image-minus": {
     "encodedCode": "\\e1f6",
@@ -7787,6 +7979,42 @@
     "className": "icon-link-2",
     "unicode": "&#57603;"
   },
+  "link-broken": {
+    "encodedCode": "\\e19c",
+    "prefix": "icon",
+    "className": "icon-link-broken",
+    "unicode": "&#57756;"
+  },
+  "link-horizontal-broken": {
+    "encodedCode": "\\e19d",
+    "prefix": "icon",
+    "className": "icon-link-horizontal-broken",
+    "unicode": "&#57757;"
+  },
+  "link-horizontal-off": {
+    "encodedCode": "\\e104",
+    "prefix": "icon",
+    "className": "icon-link-horizontal-off",
+    "unicode": "&#57604;"
+  },
+  "link-horizontal": {
+    "encodedCode": "\\e103",
+    "prefix": "icon",
+    "className": "icon-link-horizontal",
+    "unicode": "&#57603;"
+  },
+  "link-interlocked": {
+    "encodedCode": "\\e8bb",
+    "prefix": "icon",
+    "className": "icon-link-interlocked",
+    "unicode": "&#59579;"
+  },
+  "link-off": {
+    "encodedCode": "\\e8bc",
+    "prefix": "icon",
+    "className": "icon-link-off",
+    "unicode": "&#59580;"
+  },
   "link": {
     "encodedCode": "\\e102",
     "prefix": "icon",
@@ -8134,6 +8362,12 @@
     "prefix": "icon",
     "className": "icon-mail-search",
     "unicode": "&#58214;"
+  },
+  "mail-send": {
+    "encodedCode": "\\e8a0",
+    "prefix": "icon",
+    "className": "icon-mail-send",
+    "unicode": "&#59552;"
   },
   "mail-warning": {
     "encodedCode": "\\e367",
@@ -9119,6 +9353,18 @@
     "className": "icon-navigation-off",
     "unicode": "&#58024;"
   },
+  "navigation-vertical-off": {
+    "encodedCode": "\\e2a7",
+    "prefix": "icon",
+    "className": "icon-navigation-vertical-off",
+    "unicode": "&#58023;"
+  },
+  "navigation-vertical": {
+    "encodedCode": "\\e124",
+    "prefix": "icon",
+    "className": "icon-navigation-vertical",
+    "unicode": "&#57636;"
+  },
   "navigation": {
     "encodedCode": "\\e123",
     "prefix": "icon",
@@ -9773,11 +10019,95 @@
     "className": "icon-perfume-bottle",
     "unicode": "&#59310;"
   },
+  "person-arms-spread": {
+    "encodedCode": "\\e21e",
+    "prefix": "icon",
+    "className": "icon-person-arms-spread",
+    "unicode": "&#57886;"
+  },
+  "person-cycling": {
+    "encodedCode": "\\e1d2",
+    "prefix": "icon",
+    "className": "icon-person-cycling",
+    "unicode": "&#57810;"
+  },
+  "person-ellipse": {
+    "encodedCode": "\\e8bd",
+    "prefix": "icon",
+    "className": "icon-person-ellipse",
+    "unicode": "&#59581;"
+  },
+  "person-height": {
+    "encodedCode": "\\e8be",
+    "prefix": "icon",
+    "className": "icon-person-height",
+    "unicode": "&#59582;"
+  },
+  "person-running": {
+    "encodedCode": "\\e8bf",
+    "prefix": "icon",
+    "className": "icon-person-running",
+    "unicode": "&#59583;"
+  },
+  "person-sitting": {
+    "encodedCode": "\\e8c0",
+    "prefix": "icon",
+    "className": "icon-person-sitting",
+    "unicode": "&#59584;"
+  },
   "person-standing": {
     "encodedCode": "\\e21e",
     "prefix": "icon",
     "className": "icon-person-standing",
     "unicode": "&#57886;"
+  },
+  "person-swimming": {
+    "encodedCode": "\\e8c1",
+    "prefix": "icon",
+    "className": "icon-person-swimming",
+    "unicode": "&#59585;"
+  },
+  "person-walking-cane": {
+    "encodedCode": "\\e8c2",
+    "prefix": "icon",
+    "className": "icon-person-walking-cane",
+    "unicode": "&#59586;"
+  },
+  "person-walking-stick": {
+    "encodedCode": "\\e8c3",
+    "prefix": "icon",
+    "className": "icon-person-walking-stick",
+    "unicode": "&#59587;"
+  },
+  "person-walking": {
+    "encodedCode": "\\e8c4",
+    "prefix": "icon",
+    "className": "icon-person-walking",
+    "unicode": "&#59588;"
+  },
+  "person-wheelchair-mobility": {
+    "encodedCode": "\\e297",
+    "prefix": "icon",
+    "className": "icon-person-wheelchair-mobility",
+    "unicode": "&#58007;"
+  },
+  "person-wheelchair": {
+    "encodedCode": "\\e8c5",
+    "prefix": "icon",
+    "className": "icon-person-wheelchair",
+    "unicode": "&#59589;"
+  },
+  "person": {
+    "encodedCode": "\\e8c6",
+    "prefix": "icon",
+    "className": "icon-person",
+    "unicode": "&#59590;"
+  },
+  "persons-holding-hands": {
+    "encodedCode": "\\e8c7",
+    "prefix": "icon",
+    "className": "icon-persons-holding-hands",
+    "unicode": "&#59591;"
   },
   "phi": {
     "encodedCode": "\\e71c",
@@ -10361,6 +10691,12 @@
     "className": "icon-rectangle-goggles",
     "unicode": "&#58966;"
   },
+  "rectangle-horizontal-play": {
+    "encodedCode": "\\e880",
+    "prefix": "icon",
+    "className": "icon-rectangle-horizontal-play",
+    "unicode": "&#59520;"
+  },
   "rectangle-horizontal-plus": {
     "encodedCode": "\\e890",
     "prefix": "icon",
@@ -10378,6 +10714,12 @@
     "prefix": "icon",
     "className": "icon-rectangle-landscape-play",
     "unicode": "&#59520;"
+  },
+  "rectangle-vertical-arrow-down": {
+    "encodedCode": "\\e8d1",
+    "prefix": "icon",
+    "className": "icon-rectangle-vertical-arrow-down",
+    "unicode": "&#59601;"
   },
   "rectangle-vertical": {
     "encodedCode": "\\e377",
@@ -10985,6 +11327,12 @@
     "className": "icon-search-slash",
     "unicode": "&#58540;"
   },
+  "search-sparkles": {
+    "encodedCode": "\\e8c9",
+    "prefix": "icon",
+    "className": "icon-search-sparkles",
+    "unicode": "&#59593;"
+  },
   "search-x": {
     "encodedCode": "\\e4ad",
     "prefix": "icon",
@@ -11344,6 +11692,12 @@
     "prefix": "icon",
     "className": "icon-shuffle",
     "unicode": "&#57694;"
+  },
+  "shuttlecock": {
+    "encodedCode": "\\e8b4",
+    "prefix": "icon",
+    "className": "icon-shuttlecock",
+    "unicode": "&#59572;"
   },
   "sidebar-close": {
     "encodedCode": "\\e21c",
@@ -12275,6 +12629,12 @@
     "className": "icon-square-library",
     "unicode": "&#58703;"
   },
+  "square-list": {
+    "encodedCode": "\\e8c8",
+    "prefix": "icon",
+    "className": "icon-square-list",
+    "unicode": "&#59592;"
+  },
   "square-m": {
     "encodedCode": "\\e503",
     "prefix": "icon",
@@ -12491,6 +12851,60 @@
     "className": "icon-square-terminal",
     "unicode": "&#57866;"
   },
+  "square-text-align-bottom-center": {
+    "encodedCode": "\\e8a1",
+    "prefix": "icon",
+    "className": "icon-square-text-align-bottom-center",
+    "unicode": "&#59553;"
+  },
+  "square-text-align-bottom-left": {
+    "encodedCode": "\\e8a2",
+    "prefix": "icon",
+    "className": "icon-square-text-align-bottom-left",
+    "unicode": "&#59554;"
+  },
+  "square-text-align-bottom-right": {
+    "encodedCode": "\\e8a3",
+    "prefix": "icon",
+    "className": "icon-square-text-align-bottom-right",
+    "unicode": "&#59555;"
+  },
+  "square-text-align-middle-center": {
+    "encodedCode": "\\e8a4",
+    "prefix": "icon",
+    "className": "icon-square-text-align-middle-center",
+    "unicode": "&#59556;"
+  },
+  "square-text-align-middle-left": {
+    "encodedCode": "\\e8a5",
+    "prefix": "icon",
+    "className": "icon-square-text-align-middle-left",
+    "unicode": "&#59557;"
+  },
+  "square-text-align-middle-right": {
+    "encodedCode": "\\e8a6",
+    "prefix": "icon",
+    "className": "icon-square-text-align-middle-right",
+    "unicode": "&#59558;"
+  },
+  "square-text-align-top-center": {
+    "encodedCode": "\\e8a7",
+    "prefix": "icon",
+    "className": "icon-square-text-align-top-center",
+    "unicode": "&#59559;"
+  },
+  "square-text-align-top-left": {
+    "encodedCode": "\\e8a8",
+    "prefix": "icon",
+    "className": "icon-square-text-align-top-left",
+    "unicode": "&#59560;"
+  },
+  "square-text-align-top-right": {
+    "encodedCode": "\\e8a9",
+    "prefix": "icon",
+    "className": "icon-square-text-align-top-right",
+    "unicode": "&#59561;"
+  },
   "square-text": {
     "encodedCode": "\\e736",
     "prefix": "icon",
@@ -12563,6 +12977,18 @@
     "className": "icon-squirrel",
     "unicode": "&#58527;"
   },
+  "stairs-arrow-down-left": {
+    "encodedCode": "\\e8aa",
+    "prefix": "icon",
+    "className": "icon-stairs-arrow-down-left",
+    "unicode": "&#59562;"
+  },
+  "stairs-arrow-up-right": {
+    "encodedCode": "\\e8ab",
+    "prefix": "icon",
+    "className": "icon-stairs-arrow-up-right",
+    "unicode": "&#59563;"
+  },
   "stamp": {
     "encodedCode": "\\e3bb",
     "prefix": "icon",
@@ -12616,6 +13042,12 @@
     "prefix": "icon",
     "className": "icon-stars",
     "unicode": "&#58386;"
+  },
+  "steering-wheel": {
+    "encodedCode": "\\e89a",
+    "prefix": "icon",
+    "className": "icon-steering-wheel",
+    "unicode": "&#59546;"
   },
   "step-back": {
     "encodedCode": "\\e3e9",
@@ -12911,6 +13343,12 @@
     "className": "icon-table-rows-split",
     "unicode": "&#58826;"
   },
+  "table-tennis": {
+    "encodedCode": "\\e8b5",
+    "prefix": "icon",
+    "className": "icon-table-tennis",
+    "unicode": "&#59573;"
+  },
   "table": {
     "encodedCode": "\\e17d",
     "prefix": "icon",
@@ -13006,6 +13444,12 @@
     "prefix": "icon",
     "className": "icon-telescope",
     "unicode": "&#58821;"
+  },
+  "tennis-ball": {
+    "encodedCode": "\\e8b6",
+    "prefix": "icon",
+    "className": "icon-tennis-ball",
+    "unicode": "&#59574;"
   },
   "tent-tree": {
     "encodedCode": "\\e53b",
@@ -13900,6 +14344,12 @@
     "prefix": "icon",
     "className": "icon-user-round-star",
     "unicode": "&#59298;"
+  },
+  "user-round-stethoscope": {
+    "encodedCode": "\\e8d2",
+    "prefix": "icon",
+    "className": "icon-user-round-stethoscope",
+    "unicode": "&#59602;"
   },
   "user-round-x": {
     "encodedCode": "\\e46d",
