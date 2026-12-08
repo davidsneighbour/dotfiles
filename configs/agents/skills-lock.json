@@ -193,6 +193,12 @@
       "skillPath": "skills/ci-cd-and-automation/SKILL.md",
       "computedHash": "1b77b30db272b1faad80409f1dfa78e57103a70171e87c7c0b4d64bd6557ca38"
     },
+    "cinematic-film": {
+      "source": "Moh4696/cinematic-skill",
+      "sourceType": "github",
+      "skillPath": "skills/cinematic-film/SKILL.md",
+      "computedHash": "c9f8d7344d822eae72e366923ab355e9696a5f1384637c7b3f788d84b663d69b"
+    },
     "cli-exercise": {
       "source": "cli/cli",
       "sourceType": "github",
