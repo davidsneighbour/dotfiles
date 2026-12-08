@@ -1,5 +1,25 @@
 # Changelog
 
+## [2.46.0](https://github.com/davidsneighbour/dotfiles/compare/v2.45.0...v2.46.0) (2026-12-08)
+
+### Feat
+
+* **browser:** open URLs by profile label ([7a3b752](https://github.com/davidsneighbour/dotfiles/commit/7a3b7521de3b7c33f19056c854e2cc6d9af2f0e8))
+
+### Fix
+
+* **workspace:** update icons for chat agents ([ac0a2c8](https://github.com/davidsneighbour/dotfiles/commit/ac0a2c8626046d12e07f0454ac0c88ee5f24cff6))
+
+### Build
+
+* **deps:** bump lucide-react from 1.79.0 to 1.83.0 ([#656](https://github.com/davidsneighbour/dotfiles/issues/656)) ([37d4fd1](https://github.com/davidsneighbour/dotfiles/commit/37d4fd1e3b355a162ac6bcc7df4e3711760716d4))
+* **dev-deps:** bump @commitlint/cli from 21.2.4 to 21.3.0 ([#662](https://github.com/davidsneighbour/dotfiles/issues/662)) ([ab40c12](https://github.com/davidsneighbour/dotfiles/commit/ab40c12ae6e6e86834f9f96c883522365bce3a51))
+* **dev-deps:** bump @davidsneighbour/nanny from 0.6.0 to 0.7.0 ([#661](https://github.com/davidsneighbour/dotfiles/issues/661)) ([2b3b929](https://github.com/davidsneighbour/dotfiles/commit/2b3b929a4e377d13bf48f0ccf1205674f6cdceb9))
+* **dev-deps:** bump @types/node from 26.6.5 to 26.6.11 ([#660](https://github.com/davidsneighbour/dotfiles/issues/660)) ([9cbe81c](https://github.com/davidsneighbour/dotfiles/commit/9cbe81cdfdb8a5dab1e016c69978e62bc1c1681a))
+* **dev-deps:** bump cspell from 10.5.2 to 10.6.0 ([#659](https://github.com/davidsneighbour/dotfiles/issues/659)) ([d055ade](https://github.com/davidsneighbour/dotfiles/commit/d055ade4dbbe4813c0dd2193029d74a534e895b2))
+* **dev-deps:** bump lint-staged from 17.6.2 to 17.6.3 ([#663](https://github.com/davidsneighbour/dotfiles/issues/663)) ([c2c665d](https://github.com/davidsneighbour/dotfiles/commit/c2c665d7b5baf5282e8bf7c3fed647b338f4199b))
+* **dev-deps:** bump vite from 8.3.8 to 8.4.0 ([#655](https://github.com/davidsneighbour/dotfiles/issues/655)) ([d958da8](https://github.com/davidsneighbour/dotfiles/commit/d958da8d152620cd193a1094b3555580230d4427))
+
 ## [2.45.0](https://github.com/davidsneighbour/dotfiles/compare/v2.44.0...v2.45.0) (2026-12-06)
 
 ### Feat
