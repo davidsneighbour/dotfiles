@@ -65,6 +65,7 @@ Preferred environment variables:
 * `DNB_VERBOSE` — global verbosity state (`1` or unset)
 * `LOG_LEVEL` — output threshold for `dnb_log` (optional)
 * `DNB_LOG_SLUG`: slug in the logfile entries (`area` or `area/name`)
+* `DNB_LOG_SUFFIX`: separate daily file `~/.logs/YYYYMMDD-SUFFIX.log` for very large output (`polybar`, `msgvault` only)
 * `DNB_LOG_DIR` / `DNB_LOG_FILE`: log folder or file override, for tests only
 
 ## Reference implementation pattern (Bash)

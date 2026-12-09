@@ -184,7 +184,7 @@ Signal windows with class `signal` receive the Lucide messages-square workspace 
   * left: `powermenu`, `system-checkup`, `clockify` (with the hidden `clockify-refresh` helper), `msgvault`, `i3` (icon-rendered workspaces)
   * centre: `title` (focused window title)
   * right: `tray`, `pulseaudio`, `date`
-* Started by `configs/session/polybar/launch.sh`, which logs to `~/.logs/polybar-i3/bar-YYYYMMDD.log`. See [`configs/session/polybar/README.md`](configs/session/polybar/README.md) for the file-by-file breakdown.
+* Started by `configs/session/polybar/launch.sh`, which logs each Polybar output line to its own daily logfile `~/.logs/YYYYMMDD-polybar.log` (Polybar writes too much for the shared `~/.logs/YYYYMMDD.log`). See [`configs/session/polybar/README.md`](configs/session/polybar/README.md) for the file-by-file breakdown.
 * `launch.sh` runs `pkill -u "$UID" -x polybar` before it starts the bar, so `i3-msg restart` never leaves duplicate bars. This kills every Polybar process of the user on every display; do not run a second Polybar instance (for example in Xephyr) at the same time.
 * Safe non-rendering checks: `polybar -c configs/session/polybar/config.ini --list-monitors`, `polybar -c configs/session/polybar/config.ini -d modules-left i3bar`, and `polybar -c configs/session/polybar/config.ini -d modules-right i3bar`. The `-d` commands only dump configured values and exit. Use `configs/session/polybar/launch.sh` inside the i3 session to start or restart the real bar.
 
@@ -292,7 +292,8 @@ shellcheck  dev-only             (lints the session scripts)
 ## Log locations
 
 ```text
-~/.logs/polybar-i3/   Polybar (configs/session/polybar/launch.sh)
+~/.logs/YYYYMMDD.log          Shared daily logfile of all scripts
+~/.logs/YYYYMMDD-polybar.log  Polybar (configs/session/polybar/launch.sh)
 ~/.logs/browser-starter/  Browser starter menu (configs/session/browser-starter/)
 ~/.xsession-errors    General X session stderr
 ```
@@ -309,7 +310,7 @@ pgrep -a polybar                        # see which bar is running and with whic
 polybar --version                       # confirm feature flags (+i3 is required)
 rofi -version
 rofi -config configs/session/i3/rofi.rasi -dump-config   # validate the Rofi override, no window opens
-tail -f ~/.logs/polybar-i3/bar-$(date +%Y%m%d).log           # Polybar log
+tail -f ~/.logs/$(date +%Y%m%d)-polybar.log                 # Polybar log
 tail -100 ~/.xsession-errors                                  # general X session errors
 tools/system-checkup/system-checkup --verbose                 # read-only: all checks, incl. the 3x-session-* checks
 busctl --user status org.freedesktop.Notifications | grep -E '^(PID|Comm)='  # which notification daemon is active

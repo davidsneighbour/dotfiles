@@ -20,6 +20,9 @@
 # Environment:
 #   DNB_LOG_SLUG     Slug shown in brackets (default: script basename, or `shell`).
 #   DNB_LOG_DIR      Log folder (default: ~/.logs).
+#   DNB_LOG_SUFFIX   Write to ~/.logs/YYYYMMDD-SUFFIX.log instead, for sources
+#                    with too much output for the shared file (polybar,
+#                    msgvault). Letters, digits, and `-` only.
 #   DNB_LOG_FILE     Explicit logfile override, for tests only.
 #   DNB_LOG_CONSOLE  `off` writes to the logfile only (set by `dnb-log --run`).
 #   LOG_LEVEL        Threshold: error, warn, info, dry, skip (default: info).
@@ -102,20 +105,33 @@ dnb_log_slug() {
   printf '%s\n' "${slug//[^A-Za-z0-9._\/-]/-}"
 }
 
-# dnb_log_file
+# __dnb_log_path VAR [EPOCH]
 #
-# Print the path of today's logfile (DNB_LOG_FILE when set).
-# Does not create anything.
-dnb_log_file() {
-  local day=''
+# Store the logfile path for EPOCH (default: now) in VAR: DNB_LOG_FILE when
+# set, else DNB_LOG_DIR/YYYYMMDD.log, or YYYYMMDD-SUFFIX.log with
+# DNB_LOG_SUFFIX.
+__dnb_log_path() {
+  local day='' suffix="${DNB_LOG_SUFFIX:-}"
 
   if [[ -n "${DNB_LOG_FILE:-}" ]]; then
-    printf '%s\n' "${DNB_LOG_FILE}"
+    printf -v "${1}" '%s' "${DNB_LOG_FILE}"
     return 0
   fi
 
-  __dnb_log_time day '%Y%m%d'
-  printf '%s/%s.log\n' "${DNB_LOG_DIR:-${HOME}/.logs}" "${day}"
+  __dnb_log_time day '%Y%m%d' "${2:--1}"
+  suffix="${suffix//[^A-Za-z0-9-]/-}"
+  printf -v "${1}" '%s/%s%s.log' "${DNB_LOG_DIR:-${HOME}/.logs}" "${day}" "${suffix:+-${suffix}}"
+}
+
+# dnb_log_file
+#
+# Print the path of today's logfile (see __dnb_log_path).
+# Does not create anything.
+dnb_log_file() {
+  local logfile=''
+
+  __dnb_log_path logfile
+  printf '%s\n' "${logfile}"
 }
 
 # dnb_log_init
@@ -158,16 +174,11 @@ __dnb_log_append() {
   local slug="${2}"
   local msg="${3-}"
   local epoch="${4:--1}"
-  local timestamp='' day='' logfile='' entry='' header=''
+  local timestamp='' logfile='' entry='' header=''
   # Separator line (80 characters) around multi-line entries.
   local rule='################################################################################'
 
-  if [[ -n "${DNB_LOG_FILE:-}" ]]; then
-    logfile="${DNB_LOG_FILE}"
-  else
-    __dnb_log_time day '%Y%m%d' "${epoch}"
-    logfile="${DNB_LOG_DIR:-${HOME}/.logs}/${day}.log"
-  fi
+  __dnb_log_path logfile "${epoch}"
   __dnb_log_time timestamp '%b%d %H:%M:%S' "${epoch}"
 
   # Remove trailing newlines, so "text\n" stays a single-line entry.

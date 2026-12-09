@@ -40,7 +40,7 @@ if pgrep -u "${uid}" -x polybar >/dev/null 2>&1; then
   printf 'Polybar runs\n'
 else
   printf 'Polybar does not run\n'
-  fixes+=("${HOME}/.dotfiles/configs/session/polybar/launch.sh (log: ${HOME}/.logs/polybar-i3/)")
+  fixes+=("${HOME}/.dotfiles/configs/session/polybar/launch.sh (log: ${HOME}/.logs/YYYYMMDD-polybar.log)")
   failed=1
 fi
 

@@ -26,6 +26,10 @@ Thunar('s)?
 locutus
 nvm
 [Dd]marcery
+Polybar('s)?
+msgvault
+OAuth
+[Cc]ronjobs?
 
 Posterboy
 Posthaste

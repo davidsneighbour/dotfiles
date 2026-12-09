@@ -147,6 +147,10 @@ test_logfile_format() {
   logfile="$(dnb_log_file)"
   assert_equal "${DNB_LOG_DIR}/$(date +%Y%m%d).log" "${logfile}" 'daily logfile path'
   assert_equal "${logfile}" "$(dnb_log_init)" 'dnb_log_init prints the daily path'
+  assert_equal "${DNB_LOG_DIR}/$(date +%Y%m%d)-poly-bar.log" "$(DNB_LOG_SUFFIX='poly bar' dnb_log_file)" 'suffix logfile path'
+  DNB_LOG_SUFFIX='poly bar' DNB_LOG_CONSOLE=off dnb_log --slug s info 'to suffix file'
+  [[ "$(<"${DNB_LOG_DIR}/$(date +%Y%m%d)-poly-bar.log")" == *' info    [s] to suffix file' ]] ||
+    fail 'suffix entry goes to the suffix file'
   printf -v rule '%80s' ''
   rule="${rule// /#}"
   : >"${logfile}"

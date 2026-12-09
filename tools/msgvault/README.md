@@ -32,7 +32,7 @@ The next successful `sync.sh` run removes the `msgvault-sync` Polybar issue, and
 
 ## `sync.sh`
 
-Runs `msgvault sync --verbose`, logs the run, and records a Polybar issue when sync fails. Backups are managed separately by `backup` so the sync cronjob does not mirror config files or OAuth tokens.
+Runs `msgvault sync --verbose`, writes the output of each run as one entry to the msgvault daily logfile `~/.logs/YYYYMMDD-msgvault.log` (slug `msgvault/sync`), and records a Polybar issue when sync fails. The output is about 40 MB a day, so it does not go to the shared `~/.logs/YYYYMMDD.log`. Each run also updates the last-run marker `~/.local/state/msgvault/last-run`, which `indicator.sh` reads. Backups are managed separately by `backup` so the sync cronjob does not mirror config files or OAuth tokens.
 
 Polybar status: when sync fails, `sync.sh` adds the `msgvault-sync` issue to `~/.config/polybar/issues.toml` (via `dnb_msgvault_add_polybar_issue` from `bashrc/lib/45-workspace/dnb-issues.bash`), and `indicator.sh` shows the icon in red. The next successful sync removes the issue again (via `dnb_polybar_issue_remove`), so the icon goes back to green.
 
@@ -40,8 +40,8 @@ Retired accounts: msgvault keeps old accounts in the archive and logs `Skipping 
 
 Default paths:
 
-* Sync log file: `~/.logs/msgvault/sync-YYYYMMDD.log`
-* Manual sync log file: `~/.logs/msgvault/manual-YYYYMMDD-HHMM.log`
+* Log: `~/.logs/YYYYMMDD-msgvault.log` (slugs `msgvault/sync` and `msgvault/manual-sync`)
+* Last-run marker: `~/.local/state/msgvault/last-run` (override with `DNB_MSGVAULT_STATE_FILE`)
 * msgvault binary: `~/.local/bin/msgvault`
 
 CLI option notes:
@@ -72,14 +72,15 @@ Requirements:
 
 ## `indicator.sh`
 
-Prints the msgvault status indicator text consumed by Polybar. It checks Polybar issue state, recent `sync-*.log` and `manual-*.log` freshness, and optionally appends an unread count.
+Prints the msgvault status indicator text consumed by Polybar. It checks Polybar issue state and the age of the last-run marker `~/.local/state/msgvault/last-run`, and optionally appends an unread count.
 
 CLI option notes:
 
 * --issues-file PATH — TOML issues file to read; default is `~/.config/polybar/issues.toml`.
 * --settings-file PATH — Polybar colour settings file.
 * --unread-file PATH — optional plain-text unread count file.
-* --log-dir PATH — msgvault log directory; default is `~/.logs/msgvault`.
+* `--state-file PATH`: last-run marker; default is `~/.local/state/msgvault/last-run`.
+* `--log-dir PATH`: ignored; accepted so a running Polybar with an older configuration keeps working.
 * --healthy-window-minutes NUMBER — freshness window in minutes; default is 5.
 * --show-unread — append unread count when available.
 * --verbose — print debug messages to stderr.
@@ -99,12 +100,11 @@ Requirements:
 
 ## `manual-sync.sh`
 
-Runs a visible manual `msgvault sync --verbose` for launchers such as Polybar click actions. It writes `manual-YYYYMMDD-HHMM.log` under `~/.logs/msgvault`. Concurrent invocations (e.g. overlapping with the scheduled cron sync) are serialized by the msgvault daemon itself rather than by a script-level lock — see [Concurrency](#concurrency) below.
+Runs a visible manual `msgvault sync --verbose` for launchers such as Polybar click actions. Its messages and the sync transcript go to `~/.logs/YYYYMMDD-msgvault.log` (slug `msgvault/manual-sync`), and it updates the last-run marker. The msgvault daemon puts concurrent runs (for example, a manual run during the scheduled cron sync) in a queue; the script has no lock of its own. See [Concurrency](#concurrency) below.
 
 CLI option notes:
 
 * --msgvault-bin PATH — msgvault executable path; default is `~/.local/bin/msgvault`.
-* --log-dir PATH — manual log directory; default is `~/.logs/msgvault`.
 * --pause-on-exit — wait for Enter before exiting, useful from terminal launchers.
 * --verbose — print extra progress messages.
 * --help — show help.
@@ -130,7 +130,7 @@ Requirements:
 The Polybar module in `configs/session/polybar/configs/07-module-msgvault.ini` calls these helper commands directly:
 
 ```ini
-exec = ${HOME}/.dotfiles/tools/msgvault/indicator.sh --issues-file ~/.config/polybar/issues.toml --log-dir ~/.logs/msgvault --healthy-window-minutes 5 --show-unread
+exec = ${HOME}/.dotfiles/tools/msgvault/indicator.sh --issues-file ~/.config/polybar/issues.toml --healthy-window-minutes 5 --show-unread
 click-left = xfce4-terminal --title "msgvault sync" --command "${HOME}/.dotfiles/tools/msgvault/manual-sync.sh --pause-on-exit --verbose"
 ```
 

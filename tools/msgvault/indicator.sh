@@ -7,14 +7,16 @@ SCRIPT_NAME="$(basename "$0")"
 usage() {
   cat <<USAGE
 Usage:
-  ${SCRIPT_NAME} [--issues-file <path>] [--settings-file <path>] [--unread-file <path>] [--log-dir <path>] [--healthy-window-minutes <number>] [--show-unread] [--verbose]
+  ${SCRIPT_NAME} [--issues-file <path>] [--settings-file <path>] [--unread-file <path>] [--state-file <path>] [--healthy-window-minutes <number>] [--show-unread] [--verbose]
   ${SCRIPT_NAME} --help
 
 Options:
   --issues-file <path>        TOML issues file to read (default: ~/.config/polybar/issues.toml).
   --settings-file <path>      Polybar settings INI file used for colours (default: ~/.dotfiles/configs/session/polybar/configs/01-colours.ini).
   --unread-file <path>        Optional plain-text file containing a numeric unread count.
-  --log-dir <path>            Log directory used to determine last msgvault run freshness (default: ~/.logs/msgvault).
+  --state-file <path>         Last-run marker that sync.sh and manual-sync.sh update; its age is the
+                               time since the last msgvault run (default: ~/.local/state/msgvault/last-run).
+  --log-dir <path>            Ignored. Accepted so a running Polybar with an older configuration keeps working.
   --healthy-window-minutes <number>
                                Time window in minutes to keep mailbox green when no errors occurred (default: 5).
   --show-unread               Attempt to append unread count when available.
@@ -59,36 +61,17 @@ get_unread_count() {
 
 seconds_since_last_run() {
   local now_epoch=""
-  local newest_epoch="-1"
+  local newest_epoch=""
   local age_seconds=""
-  local log_file=""
-  local log_mtime=""
-  local -a log_files=()
 
-  if [[ ! -d "${LOG_DIR}" ]]; then
+  newest_epoch="$(stat -c %Y "${STATE_FILE}" 2>/dev/null || printf -- '-1')"
+  if [[ ! "${newest_epoch}" =~ ^[0-9]+$ ]]; then
+    log_debug "No last-run marker at ${STATE_FILE}"
     printf -- '-1'
     return 0
   fi
-
-  shopt -s nullglob
-  log_files=("${LOG_DIR}"/sync-*.log "${LOG_DIR}"/manual-*.log)
-  for log_file in "${log_files[@]}"; do
-    log_mtime="$(stat -c %Y "${log_file}" 2>/dev/null || printf -- '-1')"
-    if [[ ! "${log_mtime}" =~ ^[0-9]+$ ]]; then
-      continue
-    fi
-    if [[ "${log_mtime}" -gt "${newest_epoch}" ]]; then
-      newest_epoch="${log_mtime}"
-    fi
-  done
-  shopt -u nullglob
 
   now_epoch="$(date +%s)"
-
-  if [[ ! "${newest_epoch}" =~ ^[0-9]+$ ]]; then
-    printf -- '-1'
-    return 0
-  fi
 
   age_seconds="$((now_epoch - newest_epoch))"
   if [[ "${age_seconds}" -lt 0 ]]; then
@@ -101,7 +84,7 @@ seconds_since_last_run() {
 ISSUES_FILE="${HOME}/.config/polybar/issues.toml"
 SETTINGS_FILE="${HOME}/.dotfiles/configs/session/polybar/configs/01-colours.ini"
 UNREAD_FILE="${MSGVAULT_UNREAD_FILE:-${HOME}/.cache/msgvault/unread_count}"
-LOG_DIR="${HOME}/.logs/msgvault"
+STATE_FILE="${DNB_MSGVAULT_STATE_FILE:-${XDG_STATE_HOME:-${HOME}/.local/state}/msgvault/last-run}"
 HEALTHY_WINDOW_MINUTES="5"
 SHOW_UNREAD="0"
 VERBOSE="0"
@@ -142,14 +125,24 @@ while [[ $# -gt 0 ]]; do
     UNREAD_FILE="$1"
     shift
     ;;
+  --state-file)
+    shift
+    [[ $# -gt 0 ]] || {
+      echo "ERROR: --state-file requires a value" >&2
+      usage >&2
+      exit 1
+    }
+    STATE_FILE="$1"
+    shift
+    ;;
   --log-dir)
+    # Ignored, see --help.
     shift
     [[ $# -gt 0 ]] || {
       echo "ERROR: --log-dir requires a value" >&2
       usage >&2
       exit 1
     }
-    LOG_DIR="$1"
     shift
     ;;
   --healthy-window-minutes)

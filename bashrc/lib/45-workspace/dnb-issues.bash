@@ -349,6 +349,8 @@ PY
 #
 # Usage:
 #   dnb_msgvault_add_polybar_issue --reason <text> [--log-file <path>] [--issue-id <id>] [--issues-file <path>] [--verbose]
+#
+#   --log-file names the logfile in the issue description; nothing is written to it.
 #   dnb_msgvault_add_polybar_issue --help
 dnb_msgvault_add_polybar_issue() {
   local failure_reason=''
@@ -422,13 +424,14 @@ EOF2
     return 1
   }
 
+  # The logfile only goes into the description. It is the shared daily
+  # logfile of sync.sh, which only dnb_log may write to.
   local -a issue_add_args=(
     --id "${issue_id}"
     --prio "1"
     --label "msgvault sync failed"
-    --description "${failure_reason}. Log: ${log_file}"
+    --description "${failure_reason}.${log_file:+ Log: ${log_file}}"
     --file "${issues_file}"
-    --log-file "${log_file}"
   )
 
   if [[ "${verbose}" == "1" ]]; then

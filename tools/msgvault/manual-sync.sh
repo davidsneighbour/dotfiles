@@ -5,23 +5,26 @@ set -Eeuo pipefail
 SCRIPT_NAME="$(basename "${BASH_SOURCE[0]}")"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 DOTFILES_DIR="${DNB_DOTFILES_DIR:-$(cd "${SCRIPT_DIR}/../.." && pwd -P)}"
-LOG_DIR="${DNB_MSGVAULT_MANUAL_LOG_DIR:-${HOME}/.logs/msgvault}"
 MSGVAULT_BIN="${DNB_MSGVAULT_BIN:-${HOME}/.local/bin/msgvault}"
+# indicator.sh reads the age of this file to show when the last run was.
+STATE_FILE="${DNB_MSGVAULT_STATE_FILE:-${XDG_STATE_HOME:-${HOME}/.local/state}/msgvault/last-run}"
 PAUSE_ON_EXIT="0"
 VERBOSE="0"
-LOG_FILE=""
+TRANSCRIPT_FILE=""
 
 usage() {
   cat <<USAGE
 ${SCRIPT_NAME} - run a visible manual msgvault sync
 
 Usage:
-  ${SCRIPT_NAME} [--msgvault-bin <path>] [--log-dir <path>] [--pause-on-exit] [--verbose]
+  ${SCRIPT_NAME} [--msgvault-bin <path>] [--pause-on-exit] [--verbose]
   ${SCRIPT_NAME} --help
+
+Messages and the sync transcript go to the msgvault daily logfile
+~/.logs/YYYYMMDD-msgvault.log (slug msgvault/manual-sync).
 
 Options:
   --msgvault-bin <path>  msgvault executable path (default: ~/.local/bin/msgvault).
-  --log-dir <path>      Manual log directory (default: ~/.logs/msgvault).
   --pause-on-exit       Wait for Enter before exiting, useful from Polybar terminals.
   --verbose             Print extra progress messages.
   --help                Show this help.
@@ -43,16 +46,6 @@ parse_args() {
         exit 1
       }
       MSGVAULT_BIN="${1}"
-      shift
-      ;;
-    --log-dir)
-      shift
-      [[ "$#" -gt 0 ]] || {
-        echo "ERROR: --log-dir requires a value" >&2
-        usage >&2
-        exit 1
-      }
-      LOG_DIR="${1}"
       shift
       ;;
     --pause-on-exit)
@@ -87,14 +80,34 @@ source_libs() {
   source "${log_lib}"
 }
 
-# Messages go to the shared daily logfile (~/.logs/YYYYMMDD.log). The terminal
-# transcript of the sync stays in LOG_DIR/manual-*.log for now, because
-# indicator.sh reads its age (see issue #654).
+# Messages and the transcript go to the msgvault daily logfile, next to the
+# shared one, like the output of sync.sh.
 init_logging() {
+  export DNB_LOG_SUFFIX='msgvault'
   export DNB_LOG_SLUG='msgvault/manual-sync'
   dnb_log_init >/dev/null
-  mkdir -p "${LOG_DIR}"
-  LOG_FILE="${LOG_DIR}/manual-$(date +%Y%m%d-%H%M).log"
+}
+
+# Update the modification time of STATE_FILE, which indicator.sh reads.
+mark_run() {
+  if ! mkdir -p "$(dirname "${STATE_FILE}")" || ! touch "${STATE_FILE}"; then
+    dnb_log warn "cannot update the last-run marker ${STATE_FILE}"
+  fi
+}
+
+# Write the sync transcript as one logfile entry and remove it. Progress
+# lines that overwrite themselves with a carriage return keep their last
+# state only.
+write_transcript() {
+  local level="${1}"
+  local title="${2}"
+
+  if [[ -z "${TRANSCRIPT_FILE}" || ! -f "${TRANSCRIPT_FILE}" ]]; then
+    return 0
+  fi
+  sed -E 's/\r$//; s/.*\r//' "${TRANSCRIPT_FILE}" | dnb_log_stdin "${level}" "${title}" || :
+  rm -f -- "${TRANSCRIPT_FILE}"
+  TRANSCRIPT_FILE=""
 }
 
 log_verbose() {
@@ -118,6 +131,8 @@ abort_run() {
   local exit_code="${1:-143}"
 
   dnb_log warn "msgvault manual sync interrupted"
+  write_transcript warn "\$ msgvault sync --verbose (interrupted, exit ${exit_code})"
+  mark_run
   exit "${exit_code}"
 }
 
@@ -126,14 +141,15 @@ run_msgvault_sync() {
   local sync_exit_code="0"
 
   printf -v command_line "%q sync --verbose" "${MSGVAULT_BIN}"
+  TRANSCRIPT_FILE="$(mktemp "${TMPDIR:-/tmp}/msgvault-manual-sync.XXXXXX")"
 
   if command -v script >/dev/null 2>&1; then
-    script --quiet --append --return --command "${command_line}" "${LOG_FILE}"
-    return "$?"
+    script --quiet --return --command "${command_line}" "${TRANSCRIPT_FILE}" || sync_exit_code="$?"
+    return "${sync_exit_code}"
   fi
 
   dnb_log warn "script command not found; falling back to tee logging without a pseudo-terminal"
-  "${MSGVAULT_BIN}" sync --verbose 2>&1 | tee -a "${LOG_FILE}"
+  "${MSGVAULT_BIN}" sync --verbose 2>&1 | tee "${TRANSCRIPT_FILE}"
   sync_exit_code="${PIPESTATUS[0]}"
   return "${sync_exit_code}"
 }
@@ -146,7 +162,8 @@ main() {
   init_logging
 
   dnb_log info "Manual msgvault sync requested"
-  dnb_log info "Sync transcript: ${LOG_FILE}"
+  dnb_log info "Sync transcript: $(dnb_log_file)"
+  mark_run
 
   if [[ ! -x "${MSGVAULT_BIN}" ]]; then
     dnb_log error "msgvault binary not found or not executable: ${MSGVAULT_BIN}"
@@ -165,12 +182,15 @@ main() {
     sync_exit_code="$?"
   fi
 
+  mark_run
   if [[ "${sync_exit_code}" -ne 0 ]]; then
+    write_transcript error "\$ msgvault sync --verbose (exit ${sync_exit_code})"
     dnb_log error "msgvault sync failed with exit code ${sync_exit_code}"
     pause_before_exit
     exit "${sync_exit_code}"
   fi
 
+  write_transcript success '$ msgvault sync --verbose (exit 0)'
   dnb_log success "msgvault sync finished successfully"
   pause_before_exit
 }

@@ -9,7 +9,7 @@ For the full session architecture, see [`SESSION.md`](../../../SESSION.md) at th
 | Path | Purpose |
 | --- | --- |
 | `config.ini` | The bar definition (`bar/i3bar`): left = power menu, system checkup, Clockify, msgvault, i3 workspaces; centre = focused window title; right = tray, volume, date. |
-| `launch.sh` | Starts the bar. Kills any previous Polybar instance of this user first, logs to `~/.logs/polybar-i3/`, never fails in a way i3 would notice. Run `launch.sh --help` for details. |
+| `launch.sh` | Starts the bar. Kills any previous Polybar instance of this user first, logs each output line to `~/.logs/YYYYMMDD-polybar.log`, never fails in a way i3 would notice. Run `launch.sh --help` for details. |
 | `configs/01-colours.ini` | Dracula Pro palette. Also read by `tools/msgvault/indicator.sh`. |
 | `configs/01-fonts.ini` | Session font mapping. |
 | `configs/01-settings.ini` | Shared bar settings. |

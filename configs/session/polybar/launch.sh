@@ -17,8 +17,17 @@ set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CONFIG_FILE="${SCRIPT_DIR}/config.ini"
-LOG_DIR="${HOME}/.logs/polybar-i3"
 LOGLEVEL="info"
+
+for library in dnb-core-colors dnb-core-log; do
+  # shellcheck disable=SC1090
+  source "${SCRIPT_DIR}/../../../bashrc/lib/00-core/${library}.bash"
+done
+# Polybar writes about 12,000 lines a day, so it has its own daily logfile
+# next to the shared one: ~/.logs/YYYYMMDD-polybar.log.
+export DNB_LOG_SUFFIX='polybar'
+export DNB_LOG_SLUG='polybar'
+export DNB_LOG_CONSOLE='off'
 
 # Polybar click handlers (e.g. the powermenu module) run as children of the
 # Polybar process started below. i3's `exec_always` runs this script from a
@@ -38,7 +47,8 @@ Behaviour:
   1. Terminates any existing Polybar instances owned by the current user.
   2. Waits (up to 5s) for them to exit.
   3. Starts the bar defined in config.ini, logging to:
-       ${LOG_DIR}/bar-YYYYMMDD.log
+       ~/.logs/YYYYMMDD-polybar.log
+     Each output line of Polybar is one entry; the file changes at midnight.
   4. Never exits in a way that should be treated as fatal by a caller such
      as i3's exec_always; failures are logged, not thrown.
 
@@ -58,25 +68,40 @@ if [[ "${#}" -gt 0 ]]; then
   exit 2
 fi
 
-mkdir -p "${LOG_DIR}"
-LOGFILE="${LOG_DIR}/bar-$(date +%Y%m%d).log"
-
 log() {
-  printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "${1}" >>"${LOGFILE}"
+  dnb_log "${1}" "${2}"
+}
+
+# Write each line of Polybar output as one entry. Polybar starts its lines
+# with "polybar|<level>:"; that level becomes the entry level.
+forward_polybar_output() {
+  local line='' level=''
+  while IFS= read -r line; do
+    case "${line}" in
+    polybar\|error:*) level='error' ;;
+    polybar\|warn:*) level='warn' ;;
+    *) level='info' ;;
+    esac
+    if [[ "${line}" == polybar\|*:* ]]; then
+      line="${line#polybar|*:}"
+      line="${line#"${line%%[! ]*}"}"
+    fi
+    dnb_log "${level}" "${line}"
+  done
 }
 
 if ! command -v polybar >/dev/null 2>&1; then
-  log "ERROR: polybar executable not found on PATH; not starting the bar."
+  log error "polybar executable not found on PATH; not starting the bar."
   exit 0
 fi
 
 if [[ ! -f "${CONFIG_FILE}" ]]; then
-  log "ERROR: config file not found: ${CONFIG_FILE}; not starting the bar."
+  log error "config file not found: ${CONFIG_FILE}; not starting the bar."
   exit 0
 fi
 
 if pgrep -u "${UID}" -x polybar >/dev/null 2>&1; then
-  log "stopping existing polybar instance(s) for UID ${UID}"
+  log info "stopping existing polybar instance(s) for UID ${UID}"
   pkill -u "${UID}" -x polybar || true
 
   for _ in {1..20}; do
@@ -85,12 +110,15 @@ if pgrep -u "${UID}" -x polybar >/dev/null 2>&1; then
   done
 
   if pgrep -u "${UID}" -x polybar >/dev/null 2>&1; then
-    log "WARNING: a polybar process is still running after waiting; starting anyway."
+    log warn "a polybar process is still running after waiting; starting anyway."
   fi
 fi
 
-log "starting bar/i3bar from ${CONFIG_FILE}"
-polybar -l "${LOGLEVEL}" -c "${CONFIG_FILE}" i3bar >>"${LOGFILE}" 2>&1 &
+log info "starting bar/i3bar from ${CONFIG_FILE}"
+# The process substitution keeps $! as the pid of Polybar. The reader ends
+# when Polybar ends.
+polybar -l "${LOGLEVEL}" -c "${CONFIG_FILE}" i3bar > >(forward_polybar_output) 2>&1 &
+bar_pid="$!"
 disown || true
 
-log "launch script done (pid of bar: $!)"
+log info "launch script done (pid of bar: ${bar_pid})"
