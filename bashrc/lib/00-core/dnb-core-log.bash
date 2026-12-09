@@ -379,3 +379,87 @@ dnb_log_stdin() {
 
   __dnb_log_append "${level}" "${slug}" "${body}"
 }
+
+# dnb_log_capture_start
+#
+# Copy all output of the current shell into a temporary file, and keep
+# showing it. dnb_log_capture_stop writes the copy to the logfile as one
+# block entry. Use it for short traces, such as the shell startup.
+#
+# Parameters:
+#   level   Log level of the entry (default: info).
+#   title   Optional first line of the block.
+#
+# Options:
+#   --slug SLUG   Slug for the entry (default: dnb_log_slug at stop time).
+#
+# Behaviour:
+#   - Redirects stdout and stderr of the current shell through tee.
+#   - Returns 1 and changes nothing when a capture is already running or no
+#     temporary file can be made.
+#
+# Examples:
+#   dnb_log_capture_start --slug bash/bashrc info 'Shell startup output'
+#   source "${BASHRC_PATH}/bashrc"
+#   dnb_log_capture_stop
+#
+# Requirements:
+#   - bash, mktemp, tee
+dnb_log_capture_start() {
+  local slug=''
+
+  if [[ "${1:-}" == '--slug' ]]; then
+    slug="${2:-}"
+    shift 2 || shift
+  fi
+  if [[ -n "${__DNB_LOG_CAPTURE_FILE:-}" ]]; then
+    printf 'dnb_log_capture_start: a capture is already running\n' >&2
+    return 1
+  fi
+  if ! __DNB_LOG_CAPTURE_FILE="$(mktemp "${TMPDIR:-/tmp}/dnb-log-capture.XXXXXX")"; then
+    __DNB_LOG_CAPTURE_FILE=''
+    printf 'dnb_log_capture_start: cannot create a temporary file\n' >&2
+    return 1
+  fi
+  __DNB_LOG_CAPTURE_SLUG="${slug}"
+  __DNB_LOG_CAPTURE_LEVEL="${1:-info}"
+  __DNB_LOG_CAPTURE_TITLE="${2:-}"
+
+  # Keep the original streams, so dnb_log_capture_stop can restore them.
+  exec {__DNB_LOG_CAPTURE_OUT}>&1 {__DNB_LOG_CAPTURE_ERR}>&2
+  exec > >(tee -- "${__DNB_LOG_CAPTURE_FILE}") 2>&1
+  __DNB_LOG_CAPTURE_PID="$!"
+}
+
+# dnb_log_capture_stop
+#
+# End the capture of dnb_log_capture_start, restore stdout and stderr, and
+# write the captured output to the logfile as one block entry. Does nothing
+# when no capture is running.
+dnb_log_capture_stop() {
+  local -a slug_args=()
+  local _=''
+
+  if [[ -z "${__DNB_LOG_CAPTURE_FILE:-}" ]]; then
+    return 0
+  fi
+
+  exec 1>&"${__DNB_LOG_CAPTURE_OUT}" 2>&"${__DNB_LOG_CAPTURE_ERR}"
+  exec {__DNB_LOG_CAPTURE_OUT}>&- {__DNB_LOG_CAPTURE_ERR}>&-
+
+  # tee ends when the last writer closes the pipe. A background job that
+  # inherited the pipe can keep it open, so wait at most one second.
+  for _ in {1..20}; do
+    kill -0 "${__DNB_LOG_CAPTURE_PID}" 2>/dev/null || break
+    sleep 0.05
+  done
+
+  if [[ -n "${__DNB_LOG_CAPTURE_SLUG}" ]]; then
+    slug_args=(--slug "${__DNB_LOG_CAPTURE_SLUG}")
+  fi
+  dnb_log_stdin "${slug_args[@]}" "${__DNB_LOG_CAPTURE_LEVEL}" "${__DNB_LOG_CAPTURE_TITLE}" \
+    <"${__DNB_LOG_CAPTURE_FILE}" || :
+  rm -f -- "${__DNB_LOG_CAPTURE_FILE}"
+  unset __DNB_LOG_CAPTURE_FILE __DNB_LOG_CAPTURE_SLUG __DNB_LOG_CAPTURE_LEVEL \
+    __DNB_LOG_CAPTURE_TITLE __DNB_LOG_CAPTURE_OUT __DNB_LOG_CAPTURE_ERR __DNB_LOG_CAPTURE_PID
+}

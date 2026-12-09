@@ -17,6 +17,7 @@ Use these functions:
 * `dnb_log_init` (creates the log folder and prints today's logfile path)
 * `dnb_log` (console lines go to stderr; the shared daily logfile `~/.logs/YYYYMMDD.log` gets every entry)
 * `dnb_log_stdin` (writes captured command output as one block entry)
+* `dnb_log_capture_start` / `dnb_log_capture_stop` (copy all output of the current shell between the two calls into one block entry)
 
 ### Library loading
 

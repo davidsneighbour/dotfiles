@@ -13,7 +13,7 @@ readlink -f "${HOME}/.local/bin/node-cron"
 /bin/bash scripts/node-cron.sh --refresh --exec -- /absolute/path/to/job.ts
 ```
 
-The Git catalogue cron entries use `--exec`; the storage runner refreshes when `--node` selects this stable path. Each startup and periodic invocation completes refresh before Node starts, so there is no dependency on ordering between independent `@reboot` jobs. Refresh failures stop the dependent job. Concurrent refreshes use separate temporary directories and atomic replacement. Refresh status is recorded in `~/.logs/node-runtime/YYYYMMDD-HHMMSS.log`. Use `--verbose` to print the selected path when using `--exec`.
+The Git catalogue cron entries use `--exec`; the storage runner refreshes when `--node` selects this stable path. Each startup and periodic invocation completes refresh before Node starts, so there is no dependency on ordering between independent `@reboot` jobs. Refresh failures stop the dependent job. Concurrent refreshes use separate temporary directories and atomic replacement. Refresh status and the `nvm` output of `--update` are recorded in the shared daily logfile `~/.logs/YYYYMMDD.log` (slug `node-runtime`). Use `--verbose` to print the selected path when using `--exec`.
 
 To check the published release metadata, install the latest released LTS, and refresh the link:
 

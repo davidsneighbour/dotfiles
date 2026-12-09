@@ -5,6 +5,17 @@ SCRIPT_NAME="$(basename "$0")"
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 DEFAULT_CONFIG_FILE="${SCRIPT_DIR}/synch_downloads.json"
 
+for library in dnb-core-colors dnb-core-log; do
+  # shellcheck disable=SC1090
+  source "${SCRIPT_DIR}/../lib/00-core/${library}.bash"
+done
+# Entries go to the shared daily logfile (~/.logs/YYYYMMDD.log). Cron runs
+# this script without a redirect, so print to the console only in a terminal.
+export DNB_LOG_SLUG='cron/download-synch'
+if [[ ! -t 2 ]]; then
+  export DNB_LOG_CONSOLE='off'
+fi
+
 print_help() {
   cat <<EOF
 Usage: ${SCRIPT_NAME} [options]
@@ -18,17 +29,18 @@ Options:
 Notes:
   * Requires: jq, rsync, ssh (for remote endpoints)
   * Config format: JSON (see synch_downloads.json next to the script)
+  * Log: ~/.logs/YYYYMMDD.log (slug cron/download-synch); the rsync output of
+    each job is one entry
 
 EOF
 }
 
 log() {
-  # shellcheck disable=SC2155
-  local now="$(date '+%Y-%m-%d %H:%M:%S')"
-  echo "[${now}] ${1}"
+  dnb_log info "${1}"
 }
 
 fail() {
+  DNB_LOG_CONSOLE='off' dnb_log error "${1}"
   echo "Error: ${1}" 1>&2
   echo 1>&2
   print_help 1>&2
@@ -143,7 +155,17 @@ rsync_job() {
   resolved_to="$(expand_rsync_path "${to}")"
 
   log "job '${name}': rsync '${resolved_from}' -> '${resolved_to}'"
-  rsync "${args[@]}" "${resolved_from}" "${resolved_to}"
+
+  # Write the rsync output as one entry, with the level from its exit status.
+  local output_file status=0 level='success'
+  output_file="$(mktemp "${TMPDIR:-/tmp}/download-synch.XXXXXX")"
+  rsync "${args[@]}" "${resolved_from}" "${resolved_to}" >"${output_file}" 2>&1 || status="$?"
+  if [[ "${status}" -ne 0 ]]; then
+    level='error'
+  fi
+  dnb_log_stdin "${level}" "job '${name}': rsync (exit ${status})" <"${output_file}" || :
+  rm -f -- "${output_file}"
+  return "${status}"
 }
 
 main() {
@@ -188,76 +210,56 @@ main() {
   # Validate JSON
   jq -e . "${config_file}" >/dev/null 2>&1 || fail "Invalid JSON in config: ${config_file}"
 
-  # logging setup
-  local log_dir
-  log_dir="$(read_json_str "${config_file}" '.log.dir // "~/.logs/cron"')"
-  log_dir="$(expand_tilde "${log_dir}")"
+  log "download-synch start"
 
-  local prefix
-  prefix="$(read_json_str "${config_file}" '.log.filename_prefix // "download-synch"')"
+  # host gating
+  local current_host
+  current_host="$(hostname -s)"
 
-  local date_fmt
-  date_fmt="$(read_json_str "${config_file}" '.log.date_format // "%Y%m%d-%H%M%S"')"
+  if json_has_key "${config_file}" '.run_on_hosts | type == "array"'; then
+    if ! jq -e --arg h "${current_host}" '.run_on_hosts | index($h) != null' "${config_file}" >/dev/null 2>&1; then
+      log "host gate: not allowed on '${current_host}', exiting"
+      exit 0
+    fi
+  fi
 
-  local timestamp
-  timestamp="$(date +"${date_fmt}")"
+  # default delete behaviour (can be overridden per job)
+  local default_delete
+  default_delete="$(read_json_bool "${config_file}" '.rsync.delete // true')"
 
-  mkdir -p "${log_dir}"
+  local jobs_len
+  jobs_len="$(jq -r '.jobs | length' "${config_file}")"
+  [[ "${jobs_len}" =~ ^[0-9]+$ ]] || fail "Config error: .jobs must be an array"
 
-  local log_file="${log_dir}/${prefix}-${timestamp}.log"
+  if [[ "${jobs_len}" -eq 0 ]]; then
+    fail "Config error: .jobs is empty"
+  fi
 
-  {
-    log "download-synch start"
+  local i
+  for ((i=0; i<jobs_len; i++)); do
+    local name from to job_delete
 
-    # host gating
-    local current_host
-    current_host="$(hostname -s)"
+    name="$(jq -r ".jobs[${i}].name // \"job-${i}\"" "${config_file}")"
+    from="$(jq -r ".jobs[${i}].from" "${config_file}")"
+    to="$(jq -r ".jobs[${i}].to" "${config_file}")"
 
-    if json_has_key "${config_file}" '.run_on_hosts | type == "array"'; then
-      if ! jq -e --arg h "${current_host}" '.run_on_hosts | index($h) != null' "${config_file}" >/dev/null 2>&1; then
-        log "host gate: not allowed on '${current_host}', exiting"
-        exit 0
-      fi
+    if [[ "${from}" == "null" || -z "${from}" ]]; then
+      fail "Config error: .jobs[${i}].from missing"
+    fi
+    if [[ "${to}" == "null" || -z "${to}" ]]; then
+      fail "Config error: .jobs[${i}].to missing"
     fi
 
-    # default delete behaviour (can be overridden per job)
-    local default_delete
-    default_delete="$(read_json_bool "${config_file}" '.rsync.delete // true')"
-
-    local jobs_len
-    jobs_len="$(jq -r '.jobs | length' "${config_file}")"
-    [[ "${jobs_len}" =~ ^[0-9]+$ ]] || fail "Config error: .jobs must be an array"
-
-    if [[ "${jobs_len}" -eq 0 ]]; then
-      fail "Config error: .jobs is empty"
+    if json_has_key "${config_file}" ".jobs[${i}].delete"; then
+      job_delete="$(read_json_bool "${config_file}" ".jobs[${i}].delete")"
+    else
+      job_delete="${default_delete}"
     fi
 
-    local i
-    for ((i=0; i<jobs_len; i++)); do
-      local name from to job_delete
+    rsync_job "${name}" "${from}" "${to}" "${job_delete}" "${dry_run}" "${verbose}" "${config_file}" "${i}"
+  done
 
-      name="$(jq -r ".jobs[${i}].name // \"job-${i}\"" "${config_file}")"
-      from="$(jq -r ".jobs[${i}].from" "${config_file}")"
-      to="$(jq -r ".jobs[${i}].to" "${config_file}")"
-
-      if [[ "${from}" == "null" || -z "${from}" ]]; then
-        fail "Config error: .jobs[${i}].from missing"
-      fi
-      if [[ "${to}" == "null" || -z "${to}" ]]; then
-        fail "Config error: .jobs[${i}].to missing"
-      fi
-
-      if json_has_key "${config_file}" ".jobs[${i}].delete"; then
-        job_delete="$(read_json_bool "${config_file}" ".jobs[${i}].delete")"
-      else
-        job_delete="${default_delete}"
-      fi
-
-      rsync_job "${name}" "${from}" "${to}" "${job_delete}" "${dry_run}" "${verbose}" "${config_file}" "${i}"
-    done
-
-    log "download-synch done"
-  } >> "${log_file}" 2>&1
+  log "download-synch done"
 }
 
 main "${@}"

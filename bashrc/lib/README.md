@@ -30,7 +30,7 @@ done
 * `dnb_log_header`
 * `dnb_ui_*` terminal UI facade and `dnb_ui_export_tokens` (see [`../../docs/terminal-ui.md`](../../docs/terminal-ui.md) and the colour overview in [`../../docs/colours.md`](../../docs/colours.md))
 * `dnb_check_requirements`
-* `dnb_log_init`, `dnb_log`, `dnb_log_stdin`, `dnb_log_file`, `dnb_log_slug` (shared daily logfile `~/.logs/YYYYMMDD.log`; see [Logging](#logging))
+* `dnb_log_init`, `dnb_log`, `dnb_log_stdin`, `dnb_log_capture_start`, `dnb_log_capture_stop`, `dnb_log_file`, `dnb_log_slug` (shared daily logfile `~/.logs/YYYYMMDD.log`; see [Logging](#logging))
 * `dnb_load_env`
 * `dnb_path_contains`
 * `dnb_path_add_if_missing`
@@ -74,6 +74,7 @@ printf 'Log: %s\n' "$(dnb_log_init)"
 * `dnb_log` prints the console line on stderr. `DNB_LOG_CONSOLE=off` writes to the logfile only.
 * `dnb_log --json` prints JSON on stdout; the logfile gets the normal entry.
 * `DNB_LOG_DIR` (folder) and `DNB_LOG_FILE` (file) override the location, for tests.
+* `dnb_log_capture_start [--slug SLUG] LEVEL TITLE` copies all later output of the current shell, and `dnb_log_capture_stop` writes the copy as one entry. The shell startup trace uses it (`bashrc/.bashrc` and `bashrc/.profile`, with `DNB_VERBOSE` above 1).
 * For cron jobs, pipes, and other languages, use [`dnb-log`](../helpers/dnb-log) (`--message`, `--stdin`, `--run -- COMMAND`, `--path`).
 
 ## Add errors and warnings to polybar issue plugin

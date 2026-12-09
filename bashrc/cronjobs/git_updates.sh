@@ -11,8 +11,11 @@
 # - Only updates when working tree is clean and update is fast-forwardable.
 # - Sends Discord notifications on issues and continues.
 #
+# Log entries go to the shared daily logfile (~/.logs/YYYYMMDD.log) with the
+# slug cron/repo-update.
+#
 # Cron example:
-# 17 3 * * * /path/to/repo-auto-update.sh --config /path/to/repos.toml --verbose >> "$HOME/.logs/repos/auto-update-$(date +\%Y\%m\%d-\%H\%M\%S).log" 2>&1
+# 17 3 * * * "${HOME}/.dotfiles/bashrc/helpers/dnb-log" --slug cron/repo-update --run -- /path/to/repo-auto-update.sh --config /path/to/repos.toml --verbose
 #
 # Requirements:
 #   - jq for JSON configs
@@ -27,17 +30,25 @@ DRY_RUN=false
 VERBOSE=false
 DISCORD_WEBHOOK_OVERRIDE=""
 
-LOG_DIR="${HOME}/.logs/repos"
-mkdir -p "${LOG_DIR}"
-LOG_FILE="${LOG_DIR}/auto-update-$(date +%Y%m%d-%H%M%S).log"
+SCRIPT_DIR="$(cd -- "$(dirname -- "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+for library in dnb-core-colors dnb-core-log; do
+  # shellcheck disable=SC1090
+  source "${SCRIPT_DIR}/../lib/00-core/${library}.bash"
+done
+export DNB_LOG_SLUG='cron/repo-update'
 
 # --- Logging ---------------------------------------------------------------
 
+# log LEVEL MESSAGE: LEVEL is ERROR, WARN, INFO, or DEBUG.
 log() {
   local level="${1:-INFO}"
   shift || true
-  local msg="${*:-}"
-  printf '[%s] %s %s\n' "$(date +'%Y-%m-%d %H:%M:%S')" "${level}" "${msg}" | tee -a "${LOG_FILE}"
+  case "${level}" in
+    ERROR) level='error' ;;
+    WARN) level='warn' ;;
+    *) level='info' ;;
+  esac
+  dnb_log "${level}" "${*:-}"
 }
 
 vlog() { if "${VERBOSE}"; then log "DEBUG" "$@"; fi; }

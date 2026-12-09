@@ -15,8 +15,7 @@ DNB_IS_INTERACTIVE=1
 DNB_NAMESPACE=davidsneighbour
 DOTFILES_PATH="${HOME}/.dotfiles"
 BASHRC_PATH="${DOTFILES_PATH}/bashrc"
-LOG_PATH="bash/bashrc"
-export DNB_IS_INTERACTIVE DNB_NAMESPACE DOTFILES_PATH BASHRC_PATH LOG_PATH
+export DNB_IS_INTERACTIVE DNB_NAMESPACE DOTFILES_PATH BASHRC_PATH
 
 # set to 0 or 1 to regulate verbosity
 export DNB_VERBOSE=1
@@ -27,10 +26,10 @@ for FILE in "${BASHRC_PATH}"/lib/*/*.bash; do
   [[ -f "${FILE}" && -r "${FILE}" ]] && source "${FILE}"
 done
 
-# set log file for .bashrc runs
+# Startup trace: with DNB_VERBOSE above 1, the startup output also goes to the
+# shared daily logfile (~/.logs/YYYYMMDD.log) as one entry.
 if [[ ${DNB_VERBOSE:-0} -gt 1 ]]; then
-  LOG_FILE="${HOME}/.logs/${LOG_PATH}/$(date +'%Y%m%d-%H%M%S').log"
-  exec > >(tee >(sed -r 's/\x1B\[[0-9;]*[mK]//g' >>"${LOG_FILE}")) 2>&1
+  dnb_log_capture_start --slug bash/bashrc info 'Shell startup output'
 fi
 
 # load the bash configuration
@@ -52,3 +51,6 @@ export PATH="${HOME}/.opencode/bin:${PATH}"
 
 # Added by Antigravity CLI installer
 export PATH="${HOME}/.local/bin:${PATH}"
+
+# End the startup trace (does nothing when it was not started).
+dnb_log_capture_stop

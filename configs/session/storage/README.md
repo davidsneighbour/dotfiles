@@ -5,7 +5,7 @@
 
 [`gdrive-mounts.sh`](gdrive-mounts.sh) mounts the Google Drive accounts `pkollitsch` and `davidsneighbour` with `google-drive-ocamlfuse` at `~/GoogleDrive/<label>`. i3 starts it without arguments from `configs/session/i3/configs/session-starts.conf`.
 
-The script waits for each mount. When a mount fails, it shows a desktop notification and logs to `~/.logs/gdrive/<label>/YYYYMMDD-HHMMSS.log`.
+The script waits for each mount. When a mount fails, it shows a desktop notification. It logs to the shared daily logfile `~/.logs/YYYYMMDD.log` (slug `gdrive`), with the `google-drive-ocamlfuse` output of each mount or sign-in as one entry.
 
 The [`gdrive-mount`](../../../bin/gdrive-mount) wrapper is available on `PATH`. Run `gdrive-mount --verbose` to mount all configured labels, or `gdrive-mount --label pkollitsch` to mount one account. With no arguments, the wrapper shows help.
 

@@ -31,7 +31,7 @@ Left click opens the report in a zenity window. Right click runs the checks agai
 | `checks.d/*.sh` | One check per file. Only executable files run, in name order. |
 | `~/.local/state/system-checkup/report.txt` | Last report. Failed checks first, each with a fix hint. |
 | `~/.local/state/system-checkup/failures` | Number of failed checks in the last run. Polybar reads this file. |
-| `~/.logs/system-checkup/YYYYMMDD-HHMMSS.log` | Log of each full run. |
+| `~/.logs/YYYYMMDD.log` | Shared daily logfile. Each full run writes one entry per check (slug `system-checkup`). |
 
 ## Current checks
 

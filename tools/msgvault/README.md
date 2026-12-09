@@ -142,7 +142,7 @@ Default paths:
 
 * Source: `~/.msgvault`
 * Target: `DNB_MSGVAULT_CONFIG_BACKUP_DIR` from `tools/msgvault/config.env`, currently `/mnt/storage/Backup/msgvault`
-* Backup log file: `~/.logs/msgvault/backup-YYYYMMDD-HHMM.log`
+* Log: the shared daily logfile `~/.logs/YYYYMMDD.log` (slug `msgvault/backup`)
 * Duration log: `~/.logs/msgvault/backup-durations.log`
 
 The backup target is configured in the sourceable `config.env` file in this

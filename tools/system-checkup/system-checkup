@@ -19,13 +19,18 @@ STATE_DIR="${XDG_STATE_HOME:-${HOME}/.local/state}/system-checkup"
 REPORT_FILE="${STATE_DIR}/report.txt"
 STATUS_FILE="${STATE_DIR}/failures"
 LOCK_FILE="${STATE_DIR}/run.lock"
-LOG_DIR="${HOME}/.logs/system-checkup"
 CHECK_TIMEOUT=60
 # A report older than this means the checkup itself stopped running
 # (cron runs every 6 hours, so this allows one missed run).
 STALE_AFTER_SECONDS=$((13 * 60 * 60))
 VERBOSE="${DNB_VERBOSE:-0}"
-LOGFILE=""
+
+for library in dnb-core-colors dnb-core-log; do
+  # shellcheck disable=SC1090
+  source "${SYSTEM_CHECKUP_DIR}/../../bashrc/lib/00-core/${library}.bash"
+done
+# Entries go to the shared daily logfile (~/.logs/YYYYMMDD.log).
+export DNB_LOG_SLUG='system-checkup'
 
 # Lucide "triangle-alert" (U+E193), rendered by the Lucide font slot in Polybar.
 ICON_ALERT=$''
@@ -55,7 +60,7 @@ Options:
 
 Files:
   Report:  ${REPORT_FILE}
-  Logs:    ${LOG_DIR}/YYYYMMDD-HHMMSS.log
+  Log:     ~/.logs/YYYYMMDD.log (slug system-checkup)
 
 Exit status:
   0 when all checks passed, 1 when a check failed, 2 on usage errors.
@@ -69,9 +74,7 @@ EOF
 log() {
   local level="${1}"
   local message="${2}"
-  if [[ -n "${LOGFILE}" ]]; then
-    printf '%s [%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "${level}" "${message}" >>"${LOGFILE}"
-  fi
+  DNB_LOG_CONSOLE='off' dnb_log "${level}" "${message}"
   if [[ "${level}" == "error" ]]; then
     printf '%s: %s\n' "${SCRIPT_NAME}" "${message}" >&2
   elif [[ "${VERBOSE}" == "1" ]]; then
@@ -116,11 +119,10 @@ run_all() {
   local passed_section=""
   local tmp_report
 
-  if ! mkdir -p "${STATE_DIR}" "${LOG_DIR}"; then
-    printf '%s: cannot create %s or %s\n' "${SCRIPT_NAME}" "${STATE_DIR}" "${LOG_DIR}" >&2
+  if ! mkdir -p "${STATE_DIR}"; then
+    printf '%s: cannot create %s\n' "${SCRIPT_NAME}" "${STATE_DIR}" >&2
     return 2
   fi
-  LOGFILE="${LOG_DIR}/$(date +%Y%m%d-%H%M%S).log"
 
   # One run at a time: cron and a manual run must not write the report together.
   exec 9>"${LOCK_FILE}"
@@ -160,7 +162,7 @@ run_all() {
       printf '%s\n' "${passed_section}"
     fi
     printf 'Run again: %s --verbose\n' "${SCRIPT_PATH}"
-    printf 'Log: %s\n' "${LOGFILE}"
+    printf 'Log: %s\n' "$(dnb_log_file)"
   } >"${tmp_report}"
   mv -f -- "${tmp_report}" "${REPORT_FILE}"
   printf '%s\n' "${failures}" >"${STATUS_FILE}"

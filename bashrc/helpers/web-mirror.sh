@@ -6,9 +6,19 @@
 #
 # Requires: wget
 # Optional: zip (preferred) or tar+gzip (fallback)
+#
+# Log: the shared daily logfile ~/.logs/YYYYMMDD.log (slug web-mirror). The
+# wget and archiver output is one entry each.
 
 set -euo pipefail
 IFS=$'\n\t'
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+for library in dnb-core-colors dnb-core-log; do
+  # shellcheck disable=SC1090
+  source "${SCRIPT_DIR}/../lib/00-core/${library}.bash"
+done
+export DNB_LOG_SLUG='web-mirror'
 
 print_help() {
   local script_name
@@ -43,28 +53,34 @@ Examples:
 EOF
 }
 
-log_init() {
-  mkdir -p "${HOME}/.logs"
-  local ts
-  ts="$(date +"%Y%m%d-%H%M%S")"
-  LOG_FILE="${HOME}/.logs/web-mirror-${ts}.log"
-  touch "${LOG_FILE}"
-}
-
 log() {
-  local msg
-  msg="${1}"
-  printf '%s %s\n' "$(date +"%Y-%m-%d %H:%M:%S")" "${msg}" >>"${LOG_FILE}"
+  DNB_LOG_CONSOLE='off' dnb_log info "${1}"
 
   if [[ "${VERBOSE}" == "true" ]]; then
-    printf '%s\n' "${msg}"
+    printf '%s\n' "${1}"
   fi
+}
+
+# run_logged TITLE COMMAND...: run COMMAND and write its output (stdout and
+# stderr) to the logfile as one entry. Returns the exit status of COMMAND.
+run_logged() {
+  local title="${1}"
+  shift
+  local output_file status=0 level='info'
+  output_file="$(mktemp "${TMPDIR:-/tmp}/web-mirror.XXXXXX")"
+  "$@" >"${output_file}" 2>&1 || status="$?"
+  if [[ "${status}" -ne 0 ]]; then
+    level='warn'
+  fi
+  dnb_log_stdin "${level}" "${title} (exit ${status})" <"${output_file}" || :
+  rm -f -- "${output_file}"
+  return "${status}"
 }
 
 die() {
   local msg
   msg="${1}"
-  log "ERROR: ${msg}"
+  DNB_LOG_CONSOLE='off' dnb_log error "${msg}"
   printf 'ERROR: %s\n\n' "${msg}" >&2
   print_help | sed "s/SCRIPT_NAME/$(basename "${0}")/g" >&2
   exit 1
@@ -102,7 +118,6 @@ COMPRESS="true"
 KEEP_FOLDER="false"
 OUTPUT_BASENAME=""
 VERBOSE="false"
-LOG_FILE=""
 
 # If no args: show help (but still exit non-zero because URL is required)
 if [[ "${#}" -eq 0 ]]; then
@@ -143,7 +158,6 @@ while [[ "${#}" -gt 0 ]]; do
   esac
 done
 
-log_init
 log "Starting web mirror"
 log "URL='${URL}' compress='${COMPRESS}' keep_folder='${KEEP_FOLDER}' verbose='${VERBOSE}'"
 
@@ -192,8 +206,9 @@ mkdir -p "${OUTDIR}"
 # but it will not recursively mirror those hosts' other pages. This is usually what you want.
 log "Running wget mirror"
 
-set +e
-wget \
+# wget exits non-zero when one requisite fails; the empty-folder check below
+# decides whether the mirror is usable.
+run_logged "wget --mirror ${URL}" wget \
   --server-response \
   --content-on-error \
   --mirror \
@@ -202,13 +217,11 @@ wget \
   --adjust-extension \
   --no-parent \
   --directory-prefix="${OUTDIR}" \
-  "${URL}" >>"${LOG_FILE}" 2>&1
-wget_rc="${?}"
-set -e
+  "${URL}" || :
 
 # Detect empty mirror result (no files)
 if ! find "${OUTDIR}" -type f -mindepth 1 -print -quit | grep -q '.'; then
-  die "Mirror folder is empty. The site likely blocked the request or redirected to login. Log: ${LOG_FILE}"
+  die "Mirror folder is empty. The site likely blocked the request or redirected to login. Log: $(dnb_log_file)"
 fi
 
 log "wget completed"
@@ -231,11 +244,11 @@ fi
 if [[ "${archiver}" == "zip" ]]; then
   ARCHIVE_PATH="${PWD}/${base}.zip"
   log "Creating zip archive: ${ARCHIVE_PATH}"
-  (cd "${PWD}" && zip -r "${ARCHIVE_PATH}" "${base}" >>"${LOG_FILE}" 2>&1)
+  run_logged "zip -r ${ARCHIVE_PATH}" zip -r "${ARCHIVE_PATH}" "${base}"
 else
   ARCHIVE_PATH="${PWD}/${base}.tar.gz"
   log "Creating tar.gz archive: ${ARCHIVE_PATH}"
-  (cd "${PWD}" && tar -czf "${ARCHIVE_PATH}" "${base}" >>"${LOG_FILE}" 2>&1)
+  run_logged "tar -czf ${ARCHIVE_PATH}" tar -czf "${ARCHIVE_PATH}" "${base}"
 fi
 
 log "Archive created: ${ARCHIVE_PATH}"

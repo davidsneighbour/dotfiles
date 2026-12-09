@@ -170,6 +170,20 @@ test_logfile_format() {
   [[ "${lines[8]}" == *' error   [cap] $ cmd' ]] || fail "stdin block header: ${lines[8]}"
   assert_equal 'red' "${lines[9]}" 'stdin block drops colour codes'
 
+  # Capture: output stays visible and becomes one block entry.
+  : >"${logfile}"
+  out="$(
+    dnb_log_capture_start --slug trace info 'Startup'
+    printf 'out\n'
+    printf 'err\n' >&2
+    dnb_log_capture_stop
+    printf 'after\n'
+  )"
+  assert_equal $'out\nerr\nafter' "${out}" 'capture keeps output visible'
+  mapfile -t lines <"${logfile}"
+  [[ "${lines[1]}" == *' info    [trace] Startup' ]] || fail "capture block header: ${lines[1]}"
+  assert_equal 'out|err' "${lines[2]}|${lines[3]}" 'capture block body'
+
   # Parallel writers: every block must stay whole.
   : >"${logfile}"
   for ((i = 0; i < 8; i++)); do

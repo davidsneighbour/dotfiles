@@ -21,10 +21,16 @@ elif [[ -z "${DNB_MSGVAULT_BACKUP_DIR:-}" ]]; then
   exit 1
 fi
 
+for library in dnb-core-colors dnb-core-log; do
+  # shellcheck disable=SC1090
+  source "${SCRIPT_DIR}/../../bashrc/lib/00-core/${library}.bash"
+done
+# Messages go to the shared daily logfile (~/.logs/YYYYMMDD.log).
+export DNB_LOG_SLUG='msgvault/backup'
+
 DEFAULT_SOURCE="${HOME}/.msgvault"
 DEFAULT_TARGET="${DNB_MSGVAULT_BACKUP_DIR:-${DNB_MSGVAULT_CONFIG_BACKUP_DIR}}"
 LOG_DIR="${HOME}/.logs/msgvault"
-LOG_FILE="${DNB_MSGVAULT_BACKUP_LOG_FILE:-${LOG_DIR}/backup-$(date +%Y%m%d-%H%M).log}"
 LOG_TO_STDOUT="${DNB_MSGVAULT_LOG_TO_STDOUT:-1}"
 DURATIONS_FILE="${DNB_MSGVAULT_BACKUP_DURATIONS_FILE:-${LOG_DIR}/backup-durations.log}"
 
@@ -63,6 +69,12 @@ Configuration:
     DNB_MSGVAULT_CONFIG_BACKUP_DIR sets the default backup repository.
   DNB_MSGVAULT_BACKUP_DIR overrides the configured default.
 
+Logging:
+  Messages go to the shared daily logfile ~/.logs/YYYYMMDD.log (slug
+  msgvault/backup). DNB_MSGVAULT_LOG_TO_STDOUT=0 keeps them off the console.
+  To keep the msgvault command output as well, run the wrapper through
+  bashrc/helpers/dnb-log --slug msgvault/backup --run -- ${SCRIPT_NAME}.
+
 Duration tracking:
   Each successful run appends one line to ${DURATIONS_FILE}
   with the snapshot creation time and total wrapper run time, in seconds.
@@ -90,14 +102,14 @@ log_line() {
   local timestamp=""
   local formatted_line=""
 
-  timestamp="$(date '+%Y-%m-%d %H:%M:%S')"
-  mkdir -p "${LOG_DIR}"
-  printf -v formatted_line '%s %-5s %s\n' "${timestamp}" "${level}" "${message}"
-  printf '%s' "${formatted_line}" >>"${LOG_FILE}"
+  DNB_LOG_CONSOLE='off' dnb_log "${level,,}" "${message}"
 
   if [[ "${LOG_TO_STDOUT}" != "1" ]]; then
     return 0
   fi
+
+  timestamp="$(date '+%Y-%m-%d %H:%M:%S')"
+  printf -v formatted_line '%s %-5s %s\n' "${timestamp}" "${level}" "${message}"
 
   if [[ "${level}" == "ERROR" || "${level}" == "WARN" ]]; then
     printf '%s' "${formatted_line}" >&2
@@ -409,7 +421,7 @@ main() {
   log_info "Source: ${SOURCE}"
   log_info "Target: ${TARGET}"
   log_info "Tag: ${TAG}"
-  log_info "Log file: ${LOG_FILE}"
+  log_info "Log file: $(dnb_log_file)"
 
   run_started_epoch="$(date +%s)"
 

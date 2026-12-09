@@ -1,12 +1,6 @@
 {
   "run_on_hosts": ["donald"],
 
-  "log": {
-    "dir": "~/.logs/cron",
-    "filename_prefix": "download-synch",
-    "date_format": "%Y%m%d-%H%M%S"
-  },
-
   "rsync": {
     "base_args": ["-rzt"],
     "delete": true

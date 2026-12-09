@@ -25,9 +25,14 @@ set -u -o pipefail
 
 SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}")"
 SCRIPT_NAME="$(basename "${SCRIPT_PATH}")"
+for library in dnb-core-colors dnb-core-log; do
+  # shellcheck disable=SC1090
+  source "${SCRIPT_PATH%/*}/../../../bashrc/lib/00-core/${library}.bash"
+done
+# Entries go to the shared daily logfile (~/.logs/YYYYMMDD.log).
+export DNB_LOG_SLUG='gdrive'
 LABELS=("pkollitsch" "davidsneighbour")
 MOUNT_BASE="${HOME}/GoogleDrive"
-LOG_BASE="${HOME}/.logs/gdrive"
 MOUNT_TIMEOUT=20
 # google-drive-ocamlfuse receives the OAuth code on a local server at this port.
 AUTH_PORT=8080
@@ -36,7 +41,6 @@ AUTH_PORT=8080
 # shellcheck disable=SC2016 # $1 must expand in the inner shell, not here.
 AUTH_BROWSER='sh -c '\''setsid -f xdg-open "$1" >/dev/null 2>&1'\'' gdrive-browser'
 VERBOSE="${DNB_VERBOSE:-0}"
-LOGFILE=""
 
 list_profiles() {
   local base dir profile
@@ -74,8 +78,9 @@ Options:
   --quiet          Print errors only (overrides --verbose and DNB_VERBOSE).
   --help           Show this help and exit.
 
-Logs:
-  ${LOG_BASE}/<label>/YYYYMMDD-HHMMSS.log
+Log:
+  ~/.logs/YYYYMMDD.log (slug gdrive), with the google-drive-ocamlfuse output
+  of each mount or sign-in as one entry.
 
 Examples:
   ${SCRIPT_NAME}
@@ -88,9 +93,7 @@ EOF
 log() {
   local level="${1}"
   local message="${2}"
-  if [[ -n "${LOGFILE}" ]]; then
-    printf '%s [%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "${level}" "${message}" >>"${LOGFILE}"
-  fi
+  DNB_LOG_CONSOLE='off' dnb_log "${level}" "${message}"
   if [[ "${level}" == "error" ]]; then
     printf '%s: %s\n' "${SCRIPT_NAME}" "${message}" >&2
   elif [[ "${VERBOSE}" == "1" ]]; then
@@ -98,10 +101,14 @@ log() {
   fi
 }
 
-init_log() {
-  local label="${1}"
-  mkdir -p "${LOG_BASE}/${label}"
-  LOGFILE="${LOG_BASE}/${label}/$(date +%Y%m%d-%H%M%S).log"
+# Write the google-drive-ocamlfuse output in FILE to the logfile as one entry,
+# then remove FILE.
+log_output() {
+  local level="${1}"
+  local title="${2}"
+  local file="${3}"
+  dnb_log_stdin "${level}" "${title}" <"${file}" || :
+  rm -f -- "${file}"
 }
 
 # Directory that holds the `state` file (with the refresh token) of a label.
@@ -155,10 +162,12 @@ notify() {
 # ("Transport endpoint is not connected"), which would block a new mount.
 clear_stale_mount() {
   local mountpoint="${1}"
+  local output
   if grep -qs " ${mountpoint} fuse" /proc/mounts && ! mountpoint -q "${mountpoint}" 2>/dev/null; then
     log "warn" "Removing stale FUSE mount at ${mountpoint}"
-    fusermount -u -z "${mountpoint}" >>"${LOGFILE}" 2>&1 ||
-      log "error" "Could not remove stale mount at ${mountpoint}"
+    if ! output="$(fusermount -u -z "${mountpoint}" 2>&1)"; then
+      log "error" "Could not remove stale mount at ${mountpoint}${output:+: ${output}}"
+    fi
   fi
 }
 
@@ -167,8 +176,8 @@ mount_google_drive() {
   local mountpoint="${MOUNT_BASE}/${label}"
   local pid
   local waited=0
+  local output_file
 
-  init_log "${label}"
   clear_stale_mount "${mountpoint}"
 
   if mountpoint -q "${mountpoint}" 2>/dev/null; then
@@ -182,8 +191,13 @@ mount_google_drive() {
     return 1
   fi
 
+  if ! output_file="$(mktemp "${TMPDIR:-/tmp}/gdrive-mounts.XXXXXX")"; then
+    log "error" "${label}: cannot create a temporary file for the mount output"
+    return 1
+  fi
+
   log "info" "${label}: mounting at ${mountpoint}"
-  google-drive-ocamlfuse -label "${label}" "${mountpoint}" >>"${LOGFILE}" 2>&1 &
+  google-drive-ocamlfuse -label "${label}" "${mountpoint}" >"${output_file}" 2>&1 &
   pid="${!}"
 
   # google-drive-ocamlfuse stays in the foreground until it is mounted and
@@ -191,6 +205,7 @@ mount_google_drive() {
   while ((waited < MOUNT_TIMEOUT)); do
     if mountpoint -q "${mountpoint}" 2>/dev/null; then
       log "info" "${label}: mounted"
+      log_output "info" "${label}: google-drive-ocamlfuse output" "${output_file}"
       return 0
     fi
     if ! kill -0 "${pid}" 2>/dev/null; then
@@ -205,6 +220,7 @@ mount_google_drive() {
   for _ in 1 2 3; do
     if mountpoint -q "${mountpoint}" 2>/dev/null; then
       log "info" "${label}: mounted"
+      log_output "info" "${label}: google-drive-ocamlfuse output" "${output_file}"
       return 0
     fi
     sleep 1
@@ -218,14 +234,16 @@ mount_google_drive() {
     kill "${pid}" 2>/dev/null
   fi
 
-  if grep -qs "Invalid refresh token" "${LOGFILE}"; then
+  if grep -qs "Invalid refresh token" "${output_file}"; then
+    log_output "error" "${label}: google-drive-ocamlfuse output" "${output_file}"
     log "error" "${label}: Google rejected the refresh token. Run: ${SCRIPT_NAME} --reauth --label ${label}"
     notify "critical" "Google Drive: ${label} needs sign-in" \
       "The refresh token is no longer valid. Middle-click to re-authorise in the browser, or run: ${SCRIPT_NAME} --reauth --label ${label}" \
       "Re-authorise" "${SCRIPT_PATH}" --reauth --label "${label}"
   else
-    log "error" "${label}: mount failed, see ${LOGFILE}"
-    notify "critical" "Google Drive: ${label} not mounted" "Mount failed. Log: ${LOGFILE}"
+    log_output "error" "${label}: google-drive-ocamlfuse output" "${output_file}"
+    log "error" "${label}: mount failed, see $(dnb_log_file)"
+    notify "critical" "Google Drive: ${label} not mounted" "Mount failed. Log: $(dnb_log_file)"
   fi
   return 1
 }
@@ -236,9 +254,10 @@ reauth_google_drive() {
   local dir
   local state
   local backup
+  local output_file
+  local google_status
   local -a browser_args
 
-  init_log "${label}"
   dir="$(state_dir "${label}")"
   state="${dir}/state"
 
@@ -277,15 +296,21 @@ reauth_google_drive() {
 
   log "info" "${label}: starting Google authorisation in the browser"
   log "info" "${label}: after the browser shows \"Success!\", the sign-in continues here within 5 seconds"
+  if ! output_file="$(mktemp "${TMPDIR:-/tmp}/gdrive-mounts.XXXXXX")"; then
+    log "error" "${label}: cannot create a temporary file for the sign-in output"
+    return 1
+  fi
   notify "normal" "Google Drive: ${label}" "Complete the Google sign-in in the browser window."
 
-  if ! google-drive-ocamlfuse -label "${label}" "${browser_args[@]}" >>"${LOGFILE}" 2>&1 || [[ ! -f "${state}" ]] ||
-    ! grep -qs '^refresh_token=.' "${state}"; then
-    log "error" "${label}: authorisation failed, see ${LOGFILE}"
+  google_status=0
+  google-drive-ocamlfuse -label "${label}" "${browser_args[@]}" >"${output_file}" 2>&1 || google_status="${?}"
+  log_output "info" "${label}: google-drive-ocamlfuse sign-in output (exit ${google_status})" "${output_file}"
+  if [[ "${google_status}" -ne 0 || ! -f "${state}" ]] || ! grep -qs '^refresh_token=.' "${state}"; then
+    log "error" "${label}: authorisation failed, see $(dnb_log_file)"
     if [[ -n "${backup:-}" && -f "${backup}" ]]; then
       mv -f -- "${backup}" "${state}" && log "info" "${label}: old state restored"
     fi
-    notify "critical" "Google Drive: ${label} sign-in failed" "Log: ${LOGFILE}"
+    notify "critical" "Google Drive: ${label} sign-in failed" "Log: $(dnb_log_file)"
     return 1
   fi
 

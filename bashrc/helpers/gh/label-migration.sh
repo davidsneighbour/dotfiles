@@ -4,11 +4,13 @@
 set -euo pipefail
 
 SCRIPT_NAME="$(basename "$0")"
-LOG_DIR="${HOME}/.logs/github"
-TIMESTAMP="$(date '+%Y%m%d-%H%M%S')"
-LOG_FILE="${LOG_DIR}/label-migration-${TIMESTAMP}.log"
-
-mkdir -p "${LOG_DIR}"
+SCRIPT_DIR="$(cd -- "$(dirname -- "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+for library in dnb-core-colors dnb-core-log; do
+  # shellcheck disable=SC1090
+  source "${SCRIPT_DIR}/../../lib/00-core/${library}.bash"
+done
+# Entries go to the shared daily logfile (~/.logs/YYYYMMDD.log).
+export DNB_LOG_SLUG='github/label-migration'
 
 usage() {
   cat <<EOF
@@ -54,23 +56,16 @@ Examples:
 EOF
 }
 
-log() {
-  local level="$1"
-  shift
-  local message="$*"
-  printf '%s [%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "${level}" "${message}" | tee -a "${LOG_FILE}" >&2
-}
-
 info() {
-  log "INFO" "$*"
+  dnb_log info "$*"
 }
 
 warn() {
-  log "WARN" "$*"
+  dnb_log warn "$*"
 }
 
 error() {
-  log "ERROR" "$*"
+  dnb_log error "$*"
 }
 
 die() {
@@ -309,7 +304,7 @@ main() {
   local detected_repo=""
   local repo=""
 
-  verbose "Log file: ${LOG_FILE}"
+  verbose "Log file: $(dnb_log_file)"
   verbose "Apply mode: ${APPLY}"
   verbose "Clear mode: ${CLEAR}"
 
