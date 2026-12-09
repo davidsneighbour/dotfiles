@@ -30,21 +30,41 @@
       quiet: true
 
 - crontab:
-    - cron: "15 4 * * 0"
+    - state: absent
+      cron: "15 4 * * 0"
       comment: "weekly Node.js Current update"
       command: mkdir -p "${HOME}/.logs/cron" && ${HOME}/.dotfiles/bashrc/cronjobs/node-update.sh >> "${HOME}/.logs/cron/node-update-$(date +\%Y\%m\%d-\%H\%M\%S).log" 2>&1
+    - id: node-update-weekly
+      cron: "15 4 * * 0"
+      comment: "weekly Node.js Current update"
+      command: ${HOME}/.dotfiles/bashrc/helpers/dnb-log --slug cron/node-update --run -- ${HOME}/.dotfiles/bashrc/cronjobs/node-update.sh
 
     - cron: "0 */2 * * *"
       command: ${HOME}/github.com/davidsneighbour/dotfiles/containers/hal2025/paperless/backup
 
-    - cron: "15 15 * * *"
+    - state: absent
+      cron: "15 15 * * *"
       comment: "daily docker container backup"
       command: ${HOME}/.dotfiles/bashrc/cronjobs/docker-backup.sh --apply  --docker-path ${HOME}/.dotfiles/containers/hal2025  --backup-path /mnt/storage/Backup/Docker/HAL2025  --verbose  >> "${HOME}/.logs/cron/docker-backup-$(date +\%Y\%m\%d-\%H\%M\%S).log" 2>&1
+    - id: docker-backup-daily
+      cron: "15 15 * * *"
+      comment: "daily docker container backup"
+      command: ${HOME}/.dotfiles/bashrc/helpers/dnb-log --slug cron/docker-backup --run -- ${HOME}/.dotfiles/bashrc/cronjobs/docker-backup.sh --apply --docker-path ${HOME}/.dotfiles/containers/hal2025 --backup-path /mnt/storage/Backup/Docker/HAL2025 --verbose
 
-    - cron: "20 15 * * 0"
+    - state: absent
+      cron: "20 15 * * 0"
       comment: "weekly docker container backup to keep"
       command: ${HOME}/.dotfiles/bashrc/cronjobs/docker-backup.sh --keep --apply --docker-path ${HOME}/.dotfiles/containers/hal2025 --backup-path /mnt/storage/Backup/Docker/HAL2025 --keep-count 10 --verbose >> "${HOME}/.logs/cron/docker-backup-$(date +\%Y\%m\%d-\%H\%M\%S).log" 2>&1
+    - id: docker-backup-keep-weekly
+      cron: "20 15 * * 0"
+      comment: "weekly docker container backup to keep"
+      command: ${HOME}/.dotfiles/bashrc/helpers/dnb-log --slug cron/docker-backup --run -- ${HOME}/.dotfiles/bashrc/cronjobs/docker-backup.sh --keep --apply --docker-path ${HOME}/.dotfiles/containers/hal2025 --backup-path /mnt/storage/Backup/Docker/HAL2025 --keep-count 10 --verbose
 
-    - cron: "0 4,9,14,19 * * *"
+    - state: absent
+      cron: "0 4,9,14,19 * * *"
       comment: "restart claude usage counter"
       command: /usr/bin/env bash -lc 'mkdir -p "$HOME/.logs/claude-warmup" && claude -p "ping" --model haiku --no-session-persistence >> "$HOME/.logs/claude-warmup/$(date +\%Y\%m\%d-\%H\%M\%S).log" 2>&1'
+    - id: claude-warmup
+      cron: "0 4,9,14,19 * * *"
+      comment: "restart claude usage counter"
+      command: /usr/bin/env bash -lc '${HOME}/.dotfiles/bashrc/helpers/dnb-log --slug cron/claude-warmup --run -- claude -p "ping" --model haiku --no-session-persistence'

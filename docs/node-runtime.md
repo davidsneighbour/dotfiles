@@ -157,7 +157,7 @@ Verbose mode prints:
 Example cron job:
 
 ```text
-*/5 * * * * /home/patrick/bin/node-run.sh --script /home/patrick/jobs/example.ts >> /home/patrick/.logs/cron/example.log 2>&1
+*/5 * * * * /home/patrick/.dotfiles/bashrc/helpers/dnb-log --slug cron/example --run -- /home/patrick/bin/node-run.sh --script /home/patrick/jobs/example.ts
 ```
 
 This ensures:

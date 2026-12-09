@@ -50,7 +50,7 @@ install --directory --mode=0700 "${HOME}/.logs/mailbox-monitor"
 Example daily run at 07:15 in cron's configured timezone:
 
 ```cron
-15 7 * * * /bin/bash -c 'umask 077; exec "$HOME/.dotfiles/bashrc/helpers/mailbox-monitor/run-mailbox-monitor.sh" --env-file "$HOME/.dotfiles/bashrc/helpers/mailbox-monitor/.env" >> "$HOME/.logs/mailbox-monitor/$(date +\%Y\%m\%d-\%H\%M\%S).log" 2>&1'
+15 7 * * * /bin/bash -c 'umask 077; exec "$HOME/.dotfiles/bashrc/helpers/dnb-log" --slug mailbox-monitor --run -- "$HOME/.dotfiles/bashrc/helpers/mailbox-monitor/run-mailbox-monitor.sh" --env-file "$HOME/.dotfiles/bashrc/helpers/mailbox-monitor/.env'
 ```
 
 If cron runs without your SSH agent, the key file given in `MAILBOX_MONITOR_SSH_KEY` is used directly.

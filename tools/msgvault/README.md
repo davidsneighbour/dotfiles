@@ -202,7 +202,7 @@ msgvault --home /tmp/msgvault-restore-test stats
 The `locutus` backup cron entry (every 3 hours) is managed in `configs/dotbot/config.host-locutus.yaml`:
 
 ```cron
-0 */3 * * * LOG_FILE="${HOME}/.logs/msgvault/backup-$(date +\%Y\%m\%d-\%H\%M).log"; mkdir -p "${HOME}/.logs/msgvault" && DNB_MSGVAULT_BACKUP_LOG_FILE="${LOG_FILE}" DNB_MSGVAULT_LOG_TO_STDOUT=0 ${HOME}/.dotfiles/tools/msgvault/backup --source "${HOME}/.msgvault" >> "${LOG_FILE}" 2>&1
+0 */3 * * * DNB_MSGVAULT_LOG_TO_STDOUT=0 ${HOME}/.dotfiles/bashrc/helpers/dnb-log --slug msgvault/backup --run -- ${HOME}/.dotfiles/tools/msgvault/backup --source "${HOME}/.msgvault"
 ```
 
 Functions/methods defined:

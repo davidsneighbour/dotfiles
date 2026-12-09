@@ -297,7 +297,7 @@ node-run.sh --script job.ts --verbose
 Example cron job:
 
 ```crontab
-*/5 * * * * /home/patrick/bin/node-run.sh --script /home/patrick/jobs/example.ts >> /home/patrick/.logs/cron/example.log 2>&1
+*/5 * * * * /home/patrick/.dotfiles/bashrc/helpers/dnb-log --slug cron/example --run -- /home/patrick/bin/node-run.sh --script /home/patrick/jobs/example.ts
 ```
 
 This ensures:

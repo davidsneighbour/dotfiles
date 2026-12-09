@@ -1,6 +1,6 @@
 # Bashrc/cronjobs documentation
 
-This folder contains standalone automation intended for cron or scheduled execution. Cron entries should redirect output into timestamped logs under `~/.logs/<functionality>/YYYYMMDD-HHMMSS.log` when installed.
+This folder contains automation scripts for cron or other scheduled runs. Cron entries run through `bashrc/helpers/dnb-log --slug cron/<name> --run -- <command>`, which writes the output of each run as one entry to the shared daily logfile `~/.logs/YYYYMMDD.log`.
 
 ## `docker-backup.sh`
 
@@ -73,7 +73,7 @@ Package source:
 via
 [`../../configs/session/npm/install-default-packages.ts`](../../configs/session/npm/install-default-packages.ts).
 
-The `locutus`, `hal2025`, and `hal2026` host profiles run it weekly on Sunday at `04:15`, with timestamped logs under `~/.logs/cron/node-update-YYYYMMDD-HHMMSS.log`.
+The `locutus`, `hal2025`, and `hal2026` host profiles run it weekly on Sunday at `04:15`, and log each run to `~/.logs/YYYYMMDD.log` (slug `cron/node-update`).
 
 Requirements: Bash, NVM installed under `~/.nvm`, Node.js, npm, and network access to the Node.js and npm registries.
 

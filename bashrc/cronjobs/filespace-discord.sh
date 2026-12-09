@@ -4,7 +4,7 @@
 # exceeds a threshold.
 #
 # Cron example:
-# 30 */4 * * * /path/to/filespace-discord.sh >> "$HOME/.logs/cron/job-$(date +\%Y\%m\%d-\%H\%M\%S).log" 2>&1
+# 30 */4 * * * "${HOME}/.dotfiles/bashrc/helpers/dnb-log" --slug cron/filespace-discord --run -- /path/to/filespace-discord.sh
 
 set -euo pipefail
 

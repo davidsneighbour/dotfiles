@@ -38,35 +38,71 @@
       comment: load emails every 2 minutes
       command: ${HOME}/.dotfiles/tools/msgvault/sync.sh
 
-    - cron: "0 */3 * * *"
+    - state: absent
+      cron: "0 */3 * * *"
       comment: "msgvault backup every 3 hours"
       command: LOG_FILE="${HOME}/.logs/msgvault/backup-$(date +\%Y\%m\%d-\%H\%M).log"; mkdir -p "${HOME}/.logs/msgvault" && DNB_MSGVAULT_BACKUP_LOG_FILE="${LOG_FILE}" DNB_MSGVAULT_LOG_TO_STDOUT=0 ${HOME}/.dotfiles/tools/msgvault/backup --source "${HOME}/.msgvault" >> "${LOG_FILE}" 2>&1
+    - id: msgvault-backup
+      cron: "0 */3 * * *"
+      comment: "msgvault backup every 3 hours"
+      command: DNB_MSGVAULT_LOG_TO_STDOUT=0 ${HOME}/.dotfiles/bashrc/helpers/dnb-log --slug msgvault/backup --run -- ${HOME}/.dotfiles/tools/msgvault/backup --source "${HOME}/.msgvault"
 
-    - cron: "15 15 * * *"
+    - state: absent
+      cron: "15 15 * * *"
       comment: "daily docker container backup"
       command: ${HOME}/.dotfiles/bashrc/cronjobs/docker-backup.sh --apply --docker-path ${HOME}/.dotfiles/containers/locutus --backup-path /mnt/storage/Backup/Docker/Locutus --verbose >> "${HOME}/.logs/cron/docker-backup-$(date +\%Y\%m\%d-\%H\%M\%S).log" 2>&1
+    - id: docker-backup-daily
+      cron: "15 15 * * *"
+      comment: "daily docker container backup"
+      command: ${HOME}/.dotfiles/bashrc/helpers/dnb-log --slug cron/docker-backup --run -- ${HOME}/.dotfiles/bashrc/cronjobs/docker-backup.sh --apply --docker-path ${HOME}/.dotfiles/containers/locutus --backup-path /mnt/storage/Backup/Docker/Locutus --verbose
 
-    - cron: "20 15 * * 0"
+    - state: absent
+      cron: "20 15 * * 0"
       comment: "weekly docker container backup to keep"
       command: ${HOME}/.dotfiles/bashrc/cronjobs/docker-backup.sh --keep --apply --docker-path ${HOME}/.dotfiles/containers/locutus --backup-path /mnt/storage/Backup/Docker/Locutus --keep-count 10 --verbose >> "${HOME}/.logs/cron/docker-backup-$(date +\%Y\%m\%d-\%H\%M\%S).log" 2>&1
+    - id: docker-backup-keep-weekly
+      cron: "20 15 * * 0"
+      comment: "weekly docker container backup to keep"
+      command: ${HOME}/.dotfiles/bashrc/helpers/dnb-log --slug cron/docker-backup --run -- ${HOME}/.dotfiles/bashrc/cronjobs/docker-backup.sh --keep --apply --docker-path ${HOME}/.dotfiles/containers/locutus --backup-path /mnt/storage/Backup/Docker/Locutus --keep-count 10 --verbose
 
-    - cron: "15 4 * * 0"
+    - state: absent
+      cron: "15 4 * * 0"
       comment: "weekly Node.js Current update"
       command: mkdir -p "${HOME}/.logs/cron" && ${HOME}/.dotfiles/bashrc/cronjobs/node-update.sh >> "${HOME}/.logs/cron/node-update-$(date +\%Y\%m\%d-\%H\%M\%S).log" 2>&1
+    - id: node-update-weekly
+      cron: "15 4 * * 0"
+      comment: "weekly Node.js Current update"
+      command: ${HOME}/.dotfiles/bashrc/helpers/dnb-log --slug cron/node-update --run -- ${HOME}/.dotfiles/bashrc/cronjobs/node-update.sh
     - id: node-cron-lts-weekly
       cron: "45 4 * * 0"
       comment: "weekly Node.js LTS runtime update"
       command: /bin/bash "${HOME}/.dotfiles/scripts/node-cron.sh" --update
-    - cron: 30 */4 * * *
+    - state: absent
+      cron: 30 */4 * * *
       command: ${HOME}/github.com/davidsneighbour/dotfiles/bashrc/cronjobs/filespace-discord.sh >> "$HOME/.logs/cron/job-$(date +\%Y\%m\%d-\%H\%M\%S).log" 2>&1
-    - cron: 0 6,12,18 * * *
+    - id: filespace-discord
+      cron: 30 */4 * * *
+      command: ${HOME}/.dotfiles/bashrc/helpers/dnb-log --slug cron/filespace-discord --run -- ${HOME}/github.com/davidsneighbour/dotfiles/bashrc/cronjobs/filespace-discord.sh
+    - state: absent
+      cron: 0 6,12,18 * * *
       command: ${HOME}/github.com/davidsneighbour/lighthousing/cronjob.sh >> "$HOME/.logs/cron/job-$(date +\%Y\%m\%d-\%H\%M\%S).log" 2>&1
-    - cron: "@reboot"
+    - id: lighthousing
+      cron: 0 6,12,18 * * *
+      command: ${HOME}/.dotfiles/bashrc/helpers/dnb-log --slug cron/lighthousing --run -- ${HOME}/github.com/davidsneighbour/lighthousing/cronjob.sh
+    - state: absent
+      cron: "@reboot"
       command: ${HOME}/github.com/davidsneighbour/lighthousing/cronjob.sh >> "$HOME/.logs/cron/job-$(date +\%Y\%m\%d-\%H\%M\%S).log" 2>&1
+    - id: lighthousing-startup
+      cron: "@reboot"
+      command: ${HOME}/.dotfiles/bashrc/helpers/dnb-log --slug cron/lighthousing --run -- ${HOME}/github.com/davidsneighbour/lighthousing/cronjob.sh
     - cron: 0 * * * *
       command: ${HOME}/.dotfiles/bashrc/cronjobs/synch_downloads.sh
-    - cron: 5 */6 * * *
+    - state: absent
+      cron: 5 */6 * * *
       command: ${HOME}/.dotfiles/bashrc/cronjobs/git_updates.sh --config ${HOME}/.dotfiles/configs/session/repository_updates.toml --verbose >> "$HOME/.logs/cron/repo-update-$(date +\%Y\%m\%d-\%H\%M\%S).log" 2>&1
+    - id: repo-update
+      cron: 5 */6 * * *
+      command: ${HOME}/.dotfiles/bashrc/helpers/dnb-log --slug cron/repo-update --run -- ${HOME}/.dotfiles/bashrc/cronjobs/git_updates.sh --config ${HOME}/.dotfiles/configs/session/repository_updates.toml --verbose
 
     - state: absent
       cron: "0 * * * *"
@@ -75,10 +111,15 @@
     - id: cleanup-logs-hourly
       cron: "0 * * * *"
       comment: "cleanup old logs every hour"
-      command: mkdir -p "${HOME}/.logs/cron" && /bin/bash "${HOME}/.dotfiles/scripts/node-cron.sh" --refresh --exec -- "${HOME}/.dotfiles/bashrc/helpers/logs/cleanup.ts" --config "${HOME}/.dotfiles/bashrc/helpers/logs/config.toml" --verbose >> "$HOME/.logs/cron/cleanup-logs-$(date +\%Y\%m\%d-\%H\%M\%S).log" 2>&1
-    - cron: "@reboot"
+      command: ${HOME}/.dotfiles/bashrc/helpers/dnb-log --slug cron/cleanup-logs --run -- /bin/bash "${HOME}/.dotfiles/scripts/node-cron.sh" --refresh --exec -- "${HOME}/.dotfiles/bashrc/helpers/logs/cleanup.ts" --config "${HOME}/.dotfiles/bashrc/helpers/logs/config.toml" --verbose
+    - state: absent
+      cron: "@reboot"
       comment: "Checking APS mailboxes"
       command: sleep 90; mkdir -p "${HOME}/.logs/mailbox-monitor"; ${HOME}/.dotfiles/bashrc/helpers/mailbox-monitor/run-mailbox-monitor.sh --env-file "${HOME}/.dotfiles/bashrc/helpers/mailbox-monitor/.env" >> "${HOME}/.logs/mailbox-monitor/$(date +\%Y\%m\%d-\%H\%M\%S).log" 2>&1
+    - id: mailbox-monitor-startup
+      cron: "@reboot"
+      comment: "Checking APS mailboxes"
+      command: sleep 90; ${HOME}/.dotfiles/bashrc/helpers/dnb-log --slug mailbox-monitor --run -- ${HOME}/.dotfiles/bashrc/helpers/mailbox-monitor/run-mailbox-monitor.sh --env-file "${HOME}/.dotfiles/bashrc/helpers/mailbox-monitor/.env"
 
     - id: git-collection-daily
       cron: "15 8 * * *"

@@ -27,6 +27,11 @@
       quiet: true
 
 - crontab:
-    - cron: "15 4 * * 0"
+    - state: absent
+      cron: "15 4 * * 0"
       comment: "weekly Node.js Current update"
       command: mkdir -p "${HOME}/.logs/cron" && ${HOME}/.dotfiles/bashrc/cronjobs/node-update.sh >> "${HOME}/.logs/cron/node-update-$(date +\%Y\%m\%d-\%H\%M\%S).log" 2>&1
+    - id: node-update-weekly
+      cron: "15 4 * * 0"
+      comment: "weekly Node.js Current update"
+      command: ${HOME}/.dotfiles/bashrc/helpers/dnb-log --slug cron/node-update --run -- ${HOME}/.dotfiles/bashrc/cronjobs/node-update.sh
