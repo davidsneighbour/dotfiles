@@ -1,7 +1,7 @@
 #!/usr/bin/env -S node --experimental-strip-types
 
-import { spawn } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
 import {
   access,
   constants,
@@ -11,11 +11,11 @@ import {
   rm,
   stat,
   writeFile,
-} from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { basename, dirname, join, relative, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
-import { parse as parseToml } from 'smol-toml';
+} from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { basename, dirname, join, relative, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { parse as parseToml } from "smol-toml";
 
 /**
  * Docker backup orchestrator.
@@ -35,9 +35,9 @@ import { parse as parseToml } from 'smol-toml';
  * This file is designed for Node.js 24+ with native TypeScript execution.
  */
 
-type LogLevel = 'INFO' | 'WARN' | 'ERROR' | 'SUCCESS' | 'DEBUG';
-type RunnerMode = 'compose-copy' | 'command';
-type ScriptType = 'bash' | 'node';
+type LogLevel = "INFO" | "WARN" | "ERROR" | "SUCCESS" | "DEBUG";
+type RunnerMode = "compose-copy" | "command";
+type ScriptType = "bash" | "node";
 
 interface CliOptions {
   root: string;
@@ -56,7 +56,7 @@ interface TaskResult {
   ok: boolean;
   archivePath?: string;
   durationMs: number;
-  type: 'toml' | 'script';
+  type: "toml" | "script";
   error?: string;
 }
 
@@ -72,31 +72,31 @@ interface BackupTomlConfig {
   post_command?: string;
   upload_command?: string;
   stop_timeout_seconds?: number;
-  compression?: 'tar.gz';
+  compression?: "tar.gz";
   ignore_missing_paths?: boolean;
 }
 
 const SCRIPT_CANDIDATES = [
-  'backup.toml',
-  'backup.sh',
-  'backup.ts',
-  'backup.js',
-  'backup.mjs',
-  'backup.cjs',
+  "backup.toml",
+  "backup.sh",
+  "backup.ts",
+  "backup.js",
+  "backup.mjs",
+  "backup.cjs",
 ];
 const SKIP_DIRS = new Set([
-  '.git',
-  'node_modules',
-  '.cache',
-  '.next',
-  'dist',
-  'build',
-  '.idea',
-  '.vscode',
+  ".git",
+  "node_modules",
+  ".cache",
+  ".next",
+  "dist",
+  "build",
+  ".idea",
+  ".vscode",
 ]);
 
 function printHelp(): void {
-  const commandName = basename(process.argv[1] ?? 'backup-runner.ts');
+  const commandName = basename(process.argv[1] ?? "backup-runner.ts");
   console.log(`Usage: node ${commandName} --root <path> --destination <path> [options]
 
 Options:
@@ -128,8 +128,8 @@ Environment passed to child scripts:
 
 function parseArgs(argv: string[]): CliOptions {
   const options: CliOptions = {
-    root: '.',
-    destination: './backups',
+    root: ".",
+    destination: "./backups",
     verbose: false,
     dryRun: false,
     continueOnError: true,
@@ -140,52 +140,52 @@ function parseArgs(argv: string[]): CliOptions {
     const current = argv[index];
 
     switch (current) {
-      case '--root': {
+      case "--root": {
         const value = argv[index + 1];
         if (!value) {
-          throw new Error('Missing value for --root');
+          throw new Error("Missing value for --root");
         }
         options.root = value;
         index += 1;
         break;
       }
-      case '--destination': {
+      case "--destination": {
         const value = argv[index + 1];
         if (!value) {
-          throw new Error('Missing value for --destination');
+          throw new Error("Missing value for --destination");
         }
         options.destination = value;
         index += 1;
         break;
       }
-      case '--after-each-command': {
+      case "--after-each-command": {
         const value = argv[index + 1];
         if (!value) {
-          throw new Error('Missing value for --after-each-command');
+          throw new Error("Missing value for --after-each-command");
         }
         options.afterEachCommand = value;
         index += 1;
         break;
       }
-      case '--after-all-command': {
+      case "--after-all-command": {
         const value = argv[index + 1];
         if (!value) {
-          throw new Error('Missing value for --after-all-command');
+          throw new Error("Missing value for --after-all-command");
         }
         options.afterAllCommand = value;
         index += 1;
         break;
       }
-      case '--dry-run':
+      case "--dry-run":
         options.dryRun = true;
         break;
-      case '--verbose':
+      case "--verbose":
         options.verbose = true;
         break;
-      case '--stop-on-error':
+      case "--stop-on-error":
         options.continueOnError = false;
         break;
-      case '--help':
+      case "--help":
         options.help = true;
         break;
       default:
@@ -197,7 +197,7 @@ function parseArgs(argv: string[]): CliOptions {
 }
 
 function log(level: LogLevel, message: string, verbose = true): void {
-  if (!verbose && level === 'DEBUG') {
+  if (!verbose && level === "DEBUG") {
     return;
   }
   const timestamp = new Date().toISOString();
@@ -229,15 +229,15 @@ async function isExecutable(targetPath: string): Promise<boolean> {
 function safeName(value: string): string {
   return value
     .toLowerCase()
-    .replace(/[^a-z0-9._-]+/g, '-')
-    .replace(/^-+|-+$/g, '');
+    .replace(/[^a-z0-9._-]+/g, "-")
+    .replace(/^-+|-+$/g, "");
 }
 
 function createTimestamp(): string {
   return new Date()
     .toISOString()
-    .replace(/[:]/g, '-')
-    .replace(/\.\d{3}Z$/, 'Z');
+    .replace(/[:]/g, "-")
+    .replace(/\.\d{3}Z$/, "Z");
 }
 
 function interpolate(
@@ -246,7 +246,7 @@ function interpolate(
 ): string {
   return template.replace(
     /\$\{([a-zA-Z0-9_]+)\}/g,
-    (_match, name: string) => variables[name] ?? '',
+    (_match, name: string) => variables[name] ?? "",
   );
 }
 
@@ -256,25 +256,25 @@ async function execCommand(
   options: { dryRun: boolean; verbose: boolean; env?: NodeJS.ProcessEnv },
 ): Promise<void> {
   if (options.dryRun) {
-    log('INFO', `[dry-run] ${cwd}: ${command}`, options.verbose);
+    log("INFO", `[dry-run] ${cwd}: ${command}`, options.verbose);
     return;
   }
 
   await new Promise<void>((resolvePromise, rejectPromise) => {
-    const child = spawn('bash', ['-lc', command], {
+    const child = spawn("bash", ["-lc", command], {
       cwd,
       env: {
         ...process.env,
         ...options.env,
       },
-      stdio: 'inherit',
+      stdio: "inherit",
     });
 
-    child.on('error', (error) => {
+    child.on("error", (error) => {
       rejectPromise(error);
     });
 
-    child.on('close', (code) => {
+    child.on("close", (code) => {
       if (code === 0) {
         resolvePromise();
         return;
@@ -304,7 +304,7 @@ async function findTasks(
       if (entryNames.has(candidate)) {
         results.push(join(currentDirectory, candidate));
         log(
-          'DEBUG',
+          "DEBUG",
           `Found task file: ${join(currentDirectory, candidate)}`,
           verbose,
         );
@@ -321,7 +321,7 @@ async function findTasks(
       }
       const childDirectory = join(currentDirectory, entry.name);
       if (ignoredDirectories.has(resolve(childDirectory))) {
-        log('DEBUG', `Skipping ignored directory: ${childDirectory}`, verbose);
+        log("DEBUG", `Skipping ignored directory: ${childDirectory}`, verbose);
         continue;
       }
       await walk(childDirectory);
@@ -340,7 +340,7 @@ function asConfigRecord(
   data: unknown,
   sourceLabel: string,
 ): Record<string, unknown> {
-  if (typeof data !== 'object' || data === null || Array.isArray(data)) {
+  if (typeof data !== "object" || data === null || Array.isArray(data)) {
     throw new Error(`${sourceLabel} must contain a TOML table`);
   }
 
@@ -356,7 +356,7 @@ function readOptionalBoolean(
   if (value === undefined) {
     return undefined;
   }
-  if (typeof value !== 'boolean') {
+  if (typeof value !== "boolean") {
     throw new Error(
       `${formatConfigField(sourceLabel, fieldName)} must be true or false`,
     );
@@ -373,7 +373,7 @@ function readOptionalNumber(
   if (value === undefined) {
     return undefined;
   }
-  if (typeof value !== 'number') {
+  if (typeof value !== "number") {
     throw new Error(
       `${formatConfigField(sourceLabel, fieldName)} must be a number`,
     );
@@ -390,7 +390,7 @@ function readOptionalString(
   if (value === undefined) {
     return undefined;
   }
-  if (typeof value !== 'string') {
+  if (typeof value !== "string") {
     throw new Error(
       `${formatConfigField(sourceLabel, fieldName)} must be a string`,
     );
@@ -407,7 +407,7 @@ function readOptionalStringArray(
   if (value === undefined) {
     return undefined;
   }
-  if (!Array.isArray(value) || value.some((item) => typeof item !== 'string')) {
+  if (!Array.isArray(value) || value.some((item) => typeof item !== "string")) {
     throw new Error(
       `${formatConfigField(sourceLabel, fieldName)} must be an array of strings`,
     );
@@ -416,22 +416,22 @@ function readOptionalStringArray(
 }
 
 function isRunnerMode(value: string): value is RunnerMode {
-  return value === 'compose-copy' || value === 'command';
+  return value === "compose-copy" || value === "command";
 }
 
-function isCompression(value: string): value is 'tar.gz' {
-  return value === 'tar.gz';
+function isCompression(value: string): value is "tar.gz" {
+  return value === "tar.gz";
 }
 
 function toBackupTomlConfig(
   data: unknown,
-  sourceLabel = 'backup.toml',
+  sourceLabel = "backup.toml",
 ): BackupTomlConfig {
   const configData = asConfigRecord(data, sourceLabel);
-  const mode = readOptionalString(configData, 'mode', sourceLabel);
+  const mode = readOptionalString(configData, "mode", sourceLabel);
   const compression = readOptionalString(
     configData,
-    'compression',
+    "compression",
     sourceLabel,
   );
 
@@ -440,51 +440,49 @@ function toBackupTomlConfig(
   }
 
   if (compression !== undefined && !isCompression(compression)) {
-    throw new Error(`Unsupported compression in ${sourceLabel}: ${compression}`);
+    throw new Error(
+      `Unsupported compression in ${sourceLabel}: ${compression}`,
+    );
   }
 
   const config: BackupTomlConfig = {};
-  const enabled = readOptionalBoolean(configData, 'enabled', sourceLabel);
-  const name = readOptionalString(configData, 'name', sourceLabel);
+  const enabled = readOptionalBoolean(configData, "enabled", sourceLabel);
+  const name = readOptionalString(configData, "name", sourceLabel);
   const serviceRoot = readOptionalString(
     configData,
-    'service_root',
+    "service_root",
     sourceLabel,
   );
   const composeFile = readOptionalString(
     configData,
-    'compose_file',
+    "compose_file",
     sourceLabel,
   );
   const dataPaths = readOptionalStringArray(
     configData,
-    'data_paths',
+    "data_paths",
     sourceLabel,
   );
-  const command = readOptionalString(configData, 'command', sourceLabel);
-  const preCommand = readOptionalString(
-    configData,
-    'pre_command',
-    sourceLabel,
-  );
+  const command = readOptionalString(configData, "command", sourceLabel);
+  const preCommand = readOptionalString(configData, "pre_command", sourceLabel);
   const postCommand = readOptionalString(
     configData,
-    'post_command',
+    "post_command",
     sourceLabel,
   );
   const uploadCommand = readOptionalString(
     configData,
-    'upload_command',
+    "upload_command",
     sourceLabel,
   );
   const stopTimeoutSeconds = readOptionalNumber(
     configData,
-    'stop_timeout_seconds',
+    "stop_timeout_seconds",
     sourceLabel,
   );
   const ignoreMissingPaths = readOptionalBoolean(
     configData,
-    'ignore_missing_paths',
+    "ignore_missing_paths",
     sourceLabel,
   );
 
@@ -533,7 +531,7 @@ function toBackupTomlConfig(
 
 export function parseBackupTomlConfig(
   content: string,
-  sourceLabel = 'backup.toml',
+  sourceLabel = "backup.toml",
 ): BackupTomlConfig {
   try {
     return toBackupTomlConfig(parseToml(content), sourceLabel);
@@ -545,17 +543,17 @@ export function parseBackupTomlConfig(
 
 async function detectComposeCommand(): Promise<string> {
   try {
-    await execCommand('docker compose version >/dev/null 2>&1', process.cwd(), {
+    await execCommand("docker compose version >/dev/null 2>&1", process.cwd(), {
       dryRun: false,
       verbose: false,
     });
-    return 'docker compose';
+    return "docker compose";
   } catch {
-    await execCommand('docker-compose version >/dev/null 2>&1', process.cwd(), {
+    await execCommand("docker-compose version >/dev/null 2>&1", process.cwd(), {
       dryRun: false,
       verbose: false,
     });
-    return 'docker-compose';
+    return "docker-compose";
   }
 }
 
@@ -566,7 +564,7 @@ async function createTarGzFromPaths(
   options: { dryRun: boolean; verbose: boolean },
 ): Promise<void> {
   const quotedArchive = shellQuote(archivePath);
-  const quotedItems = relativePaths.map((item) => shellQuote(item)).join(' ');
+  const quotedItems = relativePaths.map((item) => shellQuote(item)).join(" ");
   const command = `tar -czf ${quotedArchive} ${quotedItems}`;
   await execCommand(command, cwd, options);
 }
@@ -591,7 +589,7 @@ async function executeTomlTask(
 ): Promise<TaskResult> {
   const startedAt = Date.now();
   const taskDirectory = dirname(taskPath);
-  const configContent = await readFile(taskPath, 'utf8');
+  const configContent = await readFile(taskPath, "utf8");
   const config = parseBackupTomlConfig(configContent, taskPath);
   const name = config.name ?? basename(taskDirectory);
   const timestamp = createTimestamp();
@@ -601,7 +599,7 @@ async function executeTomlTask(
   );
   const archiveName = `${safeName(name)}-${timestamp}.tar.gz`;
   const archivePath = join(outputDirectory, archiveName);
-  const serviceRoot = resolve(taskDirectory, config.service_root ?? '.');
+  const serviceRoot = resolve(taskDirectory, config.service_root ?? ".");
   const variables = {
     archive: archivePath,
     folder: taskDirectory,
@@ -613,13 +611,13 @@ async function executeTomlTask(
 
   try {
     if (config.enabled === false) {
-      log('INFO', `Skipping disabled task: ${taskPath}`, options.verbose);
+      log("INFO", `Skipping disabled task: ${taskPath}`, options.verbose);
       return {
         name,
         folder: taskDirectory,
         ok: true,
         durationMs: Date.now() - startedAt,
-        type: 'toml',
+        type: "toml",
       };
     }
 
@@ -633,13 +631,13 @@ async function executeTomlTask(
       );
     }
 
-    if ((config.mode ?? 'compose-copy') === 'compose-copy') {
+    if ((config.mode ?? "compose-copy") === "compose-copy") {
       const composeCommand = await detectComposeCommand();
       const composeFile = resolve(
         serviceRoot,
-        config.compose_file ?? 'docker-compose.yml',
+        config.compose_file ?? "docker-compose.yml",
       );
-      const dataPaths = config.data_paths ?? ['data'];
+      const dataPaths = config.data_paths ?? ["data"];
       const relativePaths: string[] = [];
 
       for (const configuredPath of dataPaths) {
@@ -648,7 +646,7 @@ async function executeTomlTask(
         if (!exists) {
           if (config.ignore_missing_paths) {
             log(
-              'WARN',
+              "WARN",
               `Skipping missing path for ${name}: ${absolutePath}`,
               options.verbose,
             );
@@ -721,7 +719,7 @@ async function executeTomlTask(
       ok: true,
       archivePath,
       durationMs: Date.now() - startedAt,
-      type: 'toml',
+      type: "toml",
     };
   } catch (error) {
     return {
@@ -729,17 +727,17 @@ async function executeTomlTask(
       folder: taskDirectory,
       ok: false,
       durationMs: Date.now() - startedAt,
-      type: 'toml',
+      type: "toml",
       error: error instanceof Error ? error.message : String(error),
     };
   }
 }
 
 function detectScriptType(taskPath: string): ScriptType {
-  if (taskPath.endsWith('.sh')) {
-    return 'bash';
+  if (taskPath.endsWith(".sh")) {
+    return "bash";
   }
-  return 'node';
+  return "node";
 }
 
 async function executeScriptTask(
@@ -757,9 +755,9 @@ async function executeScriptTask(
   );
   const archiveName = `${safeName(name)}-${timestamp}.tar.gz`;
   const archivePath = join(outputDirectory, archiveName);
-  const unique = createHash('sha1')
+  const unique = createHash("sha1")
     .update(`${taskPath}:${timestamp}`)
-    .digest('hex')
+    .digest("hex")
     .slice(0, 12);
   const workDirectory = join(
     tmpdir(),
@@ -770,7 +768,7 @@ async function executeScriptTask(
     await ensureDirectory(outputDirectory);
     await ensureDirectory(workDirectory);
 
-    if (taskPath.endsWith('.sh')) {
+    if (taskPath.endsWith(".sh")) {
       const executable = await isExecutable(taskPath);
       if (!executable && !options.dryRun) {
         throw new Error(`Script is not executable: ${taskPath}`);
@@ -786,12 +784,12 @@ async function executeScriptTask(
       BACKUP_OUTPUT_DIR: outputDirectory,
       BACKUP_WORK_DIR: workDirectory,
       BACKUP_ARCHIVE_PATH: archivePath,
-      BACKUP_VERBOSE: options.verbose ? '1' : '0',
+      BACKUP_VERBOSE: options.verbose ? "1" : "0",
     };
 
     const scriptType = detectScriptType(taskPath);
     const command =
-      scriptType === 'bash'
+      scriptType === "bash"
         ? `${shellQuote(taskPath)}`
         : `node ${shellQuote(taskPath)}`;
     await execCommand(command, taskDirectory, { ...options, env });
@@ -807,7 +805,7 @@ async function executeScriptTask(
       ok: true,
       archivePath,
       durationMs: Date.now() - startedAt,
-      type: 'script',
+      type: "script",
     };
   } catch (error) {
     return {
@@ -815,7 +813,7 @@ async function executeScriptTask(
       folder: taskDirectory,
       ok: false,
       durationMs: Date.now() - startedAt,
-      type: 'script',
+      type: "script",
       error: error instanceof Error ? error.message : String(error),
     };
   } finally {
@@ -853,10 +851,10 @@ async function runAfterCommand(
 
 async function getHostName(): Promise<string> {
   try {
-    const content = await readFile('/etc/hostname', 'utf8');
-    return content.trim() || 'unknown-host';
+    const content = await readFile("/etc/hostname", "utf8");
+    return content.trim() || "unknown-host";
   } catch {
-    return process.env['HOSTNAME'] || 'unknown-host';
+    return process.env["HOSTNAME"] || "unknown-host";
   }
 }
 
@@ -871,16 +869,16 @@ function printSummary(results: TaskResult[]): void {
   const successCount = results.filter((result) => result.ok).length;
   const failureCount = results.length - successCount;
 
-  console.log('');
-  console.log('Backup summary');
+  console.log("");
+  console.log("Backup summary");
   console.log(`  Total tasks:   ${results.length}`);
   console.log(`  Successful:    ${successCount}`);
   console.log(`  Failed:        ${failureCount}`);
 
   for (const result of results) {
-    const state = result.ok ? 'OK' : 'FAIL';
-    const archive = result.archivePath ? ` -> ${result.archivePath}` : '';
-    const error = result.error ? ` (${result.error})` : '';
+    const state = result.ok ? "OK" : "FAIL";
+    const archive = result.archivePath ? ` -> ${result.archivePath}` : "";
+    const error = result.error ? ` (${result.error})` : "";
     console.log(
       `  [${state}] ${result.name} [${result.type}]${archive}${error}`,
     );
@@ -902,23 +900,23 @@ async function main(): Promise<void> {
   await validateRootDirectory(rootDirectory);
   await ensureDirectory(destinationDirectory);
 
-  log('INFO', `Scanning ${rootDirectory} for backup tasks`, options.verbose);
-  log('INFO', `Writing archives to ${destinationDirectory}`, options.verbose);
+  log("INFO", `Scanning ${rootDirectory} for backup tasks`, options.verbose);
+  log("INFO", `Writing archives to ${destinationDirectory}`, options.verbose);
   const tasks = await findTasks(rootDirectory, options.verbose, {
     ignoredDirectories: [destinationDirectory],
   });
 
   if (tasks.length === 0) {
-    log('WARN', 'No backup tasks found.', options.verbose);
+    log("WARN", "No backup tasks found.", options.verbose);
     return;
   }
 
   const results: TaskResult[] = [];
 
   for (const taskPath of tasks) {
-    log('INFO', `Running backup task: ${taskPath}`, options.verbose);
+    log("INFO", `Running backup task: ${taskPath}`, options.verbose);
 
-    const result = taskPath.endsWith('.toml')
+    const result = taskPath.endsWith(".toml")
       ? await executeTomlTask(taskPath, options, hostName)
       : await executeScriptTask(taskPath, options, hostName);
 
@@ -926,7 +924,7 @@ async function main(): Promise<void> {
 
     if (result.ok) {
       log(
-        'SUCCESS',
+        "SUCCESS",
         `Completed ${result.name} in ${result.durationMs} ms`,
         options.verbose,
       );
@@ -940,8 +938,8 @@ async function main(): Promise<void> {
       }
     } else {
       log(
-        'ERROR',
-        `Failed ${result.name}: ${result.error ?? 'unknown error'}`,
+        "ERROR",
+        `Failed ${result.name}: ${result.error ?? "unknown error"}`,
         options.verbose,
       );
       if (!options.continueOnError) {
@@ -958,19 +956,19 @@ async function main(): Promise<void> {
     );
     const archiveList = successfulResults
       .map((result) => result.archivePath)
-      .filter((value): value is string => typeof value === 'string')
-      .join('\n');
+      .filter((value): value is string => typeof value === "string")
+      .join("\n");
 
     if (!options.dryRun) {
       await ensureDirectory(dirname(archiveListPath));
-      await writeFile(archiveListPath, `${archiveList}\n`, 'utf8');
+      await writeFile(archiveListPath, `${archiveList}\n`, "utf8");
     }
 
     const variables = {
       archive: archiveListPath,
       folder: resolve(options.destination),
       host: hostName,
-      name: 'all-backups',
+      name: "all-backups",
       output_dir: resolve(options.destination),
       timestamp: createTimestamp(),
     };
@@ -1001,7 +999,7 @@ function isMainModule(entryScript: string | undefined): boolean {
 if (isMainModule(process.argv[1])) {
   main().catch((error: unknown) => {
     const message = error instanceof Error ? error.message : String(error);
-    log('ERROR', message, true);
+    log("ERROR", message, true);
     process.exitCode = 1;
   });
 }
