@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import { execFile } from "node:child_process";
+import { realpathSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
@@ -243,10 +244,13 @@ async function main(): Promise<void> {
   process.exitCode = 1;
 }
 
+// Node reports the real path in import.meta.url, so resolve symlinks such as
+// ~/.dotfiles in the entry path too.
 const entryScript = process.argv[1];
 const isDirectRun =
   typeof entryScript === "string" &&
-  import.meta.url === pathToFileURL(path.resolve(entryScript)).href;
+  import.meta.url ===
+    pathToFileURL(realpathSync(path.resolve(entryScript))).href;
 
 if (isDirectRun) {
   main().catch((error: unknown) => {

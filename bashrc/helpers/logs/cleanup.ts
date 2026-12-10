@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { spawn } from "node:child_process";
-import { constants as fsConstants } from "node:fs";
+import { constants as fsConstants, realpathSync } from "node:fs";
 import {
   access,
   copyFile,
@@ -1152,10 +1152,13 @@ async function main(options: CliOptions): Promise<void> {
   }
 }
 
+// Node reports the real path in import.meta.url, so resolve symlinks such as
+// ~/.dotfiles in the entry path too.
 const entryScript = process.argv[1];
 const isDirectRun =
   typeof entryScript === "string" &&
-  import.meta.url === pathToFileURL(path.resolve(entryScript)).href;
+  import.meta.url ===
+    pathToFileURL(realpathSync(path.resolve(entryScript))).href;
 
 if (isDirectRun) {
   const options = parseArgs(process.argv);
