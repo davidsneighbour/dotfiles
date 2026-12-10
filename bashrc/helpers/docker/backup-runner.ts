@@ -2,6 +2,7 @@
 
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
+import { realpathSync } from "node:fs";
 import {
   access,
   constants,
@@ -993,7 +994,11 @@ function isMainModule(entryScript: string | undefined): boolean {
     return false;
   }
 
-  return import.meta.url === pathToFileURL(resolve(entryScript)).href;
+  // Node reports the real path in import.meta.url, so resolve symlinks such as
+  // ~/.dotfiles or an installed /usr/local/bin/backup-runner link too.
+  return (
+    import.meta.url === pathToFileURL(realpathSync(resolve(entryScript))).href
+  );
 }
 
 if (isMainModule(process.argv[1])) {
