@@ -9,8 +9,9 @@ import { promisify } from "node:util";
 
 const execFileAsync = promisify(execFile);
 
-// The history is kept beside the script, not in the log directory, because
-// log directories can be cleaned up and the history cannot be recreated.
+// Reports and the history are data, not logs, so they are kept in data/
+// beside the script. Log directories can be cleaned up, and the history
+// cannot be recreated.
 const DATA_DIR = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
   "data",
@@ -92,7 +93,7 @@ Optional environment variables:
   MAILBOX_MONITOR_PROJECT_NAME
   MAILBOX_MONITOR_YELLOW_THRESHOLD
   MAILBOX_MONITOR_RED_THRESHOLD
-  MAILBOX_MONITOR_OUTPUT_DIR
+  MAILBOX_MONITOR_OUTPUT_DIR   (default: data/ beside this script)
   MAILBOX_MONITOR_HISTORY_FILE (default: data/history.jsonl beside this script)
   MAILBOX_MONITOR_TIMEOUT_MS
   DISCORD_WEBHOOK
@@ -148,7 +149,7 @@ function safeRemoteArgument(name, value) {
 
 function getConfig() {
   const outputDir = expandHome(
-    optionalEnv("MAILBOX_MONITOR_OUTPUT_DIR", "~/.logs/mailbox-monitor"),
+    optionalEnv("MAILBOX_MONITOR_OUTPUT_DIR", DATA_DIR),
   );
 
   const domains = optionalEnv("MAILBOX_MONITOR_DOMAINS", "")

@@ -3,9 +3,10 @@
 set -euo pipefail
 
 readonly SCRIPT_NAME="$(basename "$0")"
-readonly DEFAULT_LOG_DIR="${HOME}/.logs"
-readonly DEFAULT_TRACE_FILE="${DEFAULT_LOG_DIR}/bash-startup-trace.log"
-readonly DEFAULT_REPORT_FILE="${DEFAULT_LOG_DIR}/bash-startup-report.tsv"
+# The trace and the report are data, not logs: they go to the current
+# directory unless --trace-file or --report-file selects another path.
+readonly DEFAULT_TRACE_FILE="${PWD}/bash-startup-trace.txt"
+readonly DEFAULT_REPORT_FILE="${PWD}/bash-startup-report.tsv"
 
 print_help() {
   cat <<EOF
@@ -38,8 +39,8 @@ Examples:
 
   ${SCRIPT_NAME} --login
 
-  ${SCRIPT_NAME} --trace-file "\${HOME}/.logs/bash-login-trace.log" \\
-    --report-file "\${HOME}/.logs/bash-login-report.tsv" \\
+  ${SCRIPT_NAME} --trace-file /tmp/bash-login-trace.txt \\
+    --report-file /tmp/bash-login-report.tsv \\
     --login
 
 Output:
@@ -68,7 +69,7 @@ fail() {
   exit 1
 }
 
-ensure_log_dir() {
+ensure_parent_dir() {
   local file_path="${1}"
 
   local directory
@@ -83,7 +84,7 @@ run_trace() {
   local trace_file="${1}"
   local login_mode="${2}"
 
-  ensure_log_dir "${trace_file}"
+  ensure_parent_dir "${trace_file}"
 
   if [[ "${login_mode}" == "yes" ]]; then
     PS4='+ ${EPOCHREALTIME} ${BASH_SOURCE}:${LINENO}: ' \
@@ -98,7 +99,7 @@ generate_report() {
   local trace_file="${1}"
   local report_file="${2}"
 
-  ensure_log_dir "${report_file}"
+  ensure_parent_dir "${report_file}"
 
   awk '
     BEGIN {

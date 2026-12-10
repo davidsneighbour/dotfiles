@@ -3,9 +3,10 @@
 /**
  * Porkbun TypeScript domain info fetcher
  * Fetches metadata, name servers, DNS records, URL forwards, glue records, SSL info.
- * Writes the raw JSON output to ~/.logs/api/porkbun-dump-*.json, logs the run
- * to the shared daily logfile ~/.logs/YYYYMMDD.log (slug api/porkbun), and
- * prints a human-readable summary.
+ * Writes the raw JSON output to porkbun-dump-*.json in the current directory
+ * (or the directory given with --output-dir), logs the run to the shared
+ * daily logfile ~/.logs/YYYYMMDD.log (slug api/porkbun), and prints a
+ * human-readable summary.
  */
 
 /**
@@ -14,12 +15,10 @@
 
 import { mkdir, writeFile } from "node:fs/promises";
 import https from "node:https";
-import os from "node:os";
 import path from "node:path";
 import { dnbLog, dnbLogPath } from "../_lib/dnb-log.ts";
 
 const API_BASE = "https://api.porkbun.com/api/json/v3";
-const LOG_DIR = path.join(os.homedir(), ".logs", "api");
 
 const API_KEY = process.env["PORKBUN_APIKEY"];
 const SECRET_KEY = process.env["PORKBUN_SECKEY"];
@@ -108,6 +107,7 @@ interface DomainInfoDump {
 
 interface CliOptions {
   domain?: string;
+  outputDir: string;
   listDomains: boolean;
   verbose: boolean;
   help: boolean;
@@ -124,19 +124,16 @@ function timestampNow(): string {
   return `${yyyy}${mm}${dd}-${hh}${mi}${ss}`;
 }
 
-async function ensureLogDir(): Promise<void> {
-  await mkdir(LOG_DIR, { recursive: true });
-}
-
 function usage(): string {
   return [
     "Usage:",
-    "  node bashrc/helpers/api/porkbun-api.ts --domain <domain.tld> [--verbose]",
-    "  node bashrc/helpers/api/porkbun-api.ts --list-domains [--verbose]",
+    "  node bashrc/helpers/api/porkbun-api.ts --domain <domain.tld> [--output-dir <dir>] [--verbose]",
+    "  node bashrc/helpers/api/porkbun-api.ts --list-domains [--output-dir <dir>] [--verbose]",
     "",
     "Flags:",
     "  --domain <domain>   Domain to inspect via Porkbun APIs",
     "  --list-domains      List all domains available with API key/secret pair",
+    "  --output-dir <dir>  Directory for the JSON dump (default: current directory)",
     "  --verbose           Enable additional logging output",
     "  --help              Show this help message",
     "",
@@ -148,6 +145,7 @@ function usage(): string {
 
 function parseArgs(args: string[]): CliOptions {
   const options: CliOptions = {
+    outputDir: process.cwd(),
     listDomains: false,
     verbose: false,
     help: false,
@@ -181,6 +179,16 @@ function parseArgs(args: string[]): CliOptions {
         throw new Error("Missing value for --domain.");
       }
       options.domain = value;
+      i += 1;
+      continue;
+    }
+
+    if (arg === "--output-dir") {
+      const value = args[i + 1];
+      if (!value || value.startsWith("--")) {
+        throw new Error("Missing value for --output-dir.");
+      }
+      options.outputDir = path.resolve(value);
       i += 1;
       continue;
     }
@@ -423,12 +431,13 @@ function printDomainList(listAll: ListAllResponse): void {
 }
 
 async function writeRunArtifacts(
+  outputDir: string,
   data: unknown,
 ): Promise<{ logFile: string; jsonDumpFile: string }> {
-  await ensureLogDir();
+  await mkdir(outputDir, { recursive: true });
   const ts = timestampNow();
   const logFile = dnbLogPath();
-  const jsonDumpFile = path.join(LOG_DIR, `porkbun-dump-${ts}.json`);
+  const jsonDumpFile = path.join(outputDir, `porkbun-dump-${ts}.json`);
 
   await writeFile(jsonDumpFile, JSON.stringify(data, null, 2), "utf8");
   dnbLog("api/porkbun", "info", `Wrote JSON dump to ${jsonDumpFile}`);
@@ -469,7 +478,10 @@ async function main(): Promise<void> {
   if (options.listDomains) {
     const listAll = await post<ListAllResponse>("/domain/listAll", credentials);
     printDomainList(listAll);
-    const files = await writeRunArtifacts({ listAll, mode: "list-domains" });
+    const files = await writeRunArtifacts(options.outputDir, {
+      listAll,
+      mode: "list-domains",
+    });
     console.log(`Log file written to ${files.logFile}`);
     console.log(`JSON dump written to ${files.jsonDumpFile}`);
     return;
@@ -486,7 +498,11 @@ async function main(): Promise<void> {
   const info = await gatherDomainInfo(credentials, domain, options.verbose);
   printSummary(domain, info);
 
-  const files = await writeRunArtifacts({ domain, info, mode: "domain-info" });
+  const files = await writeRunArtifacts(options.outputDir, {
+    domain,
+    info,
+    mode: "domain-info",
+  });
   console.log(`Log file written to ${files.logFile}`);
   console.log(`JSON dump written to ${files.jsonDumpFile}`);
 }

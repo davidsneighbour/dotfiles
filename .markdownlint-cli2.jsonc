@@ -20,6 +20,8 @@
     "configs/session/fonts",
     "configs/session/sublime-text/Packages/Dracula Color Scheme",
     "containers",
+    // data/ folders beside tools hold generated reports (Git-ignored)
+    "**/data",
     "logs",
     "protected"
   ]

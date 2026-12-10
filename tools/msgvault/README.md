@@ -143,7 +143,7 @@ Default paths:
 * Source: `~/.msgvault`
 * Target: `DNB_MSGVAULT_CONFIG_BACKUP_DIR` from `tools/msgvault/config.env`, currently `/mnt/storage/Backup/msgvault`
 * Log: the shared daily logfile `~/.logs/YYYYMMDD.log` (slug `msgvault/backup`)
-* Duration log: `~/.logs/msgvault/backup-durations.log`
+* Run times: `tools/msgvault/data/backup-durations.txt` (Git-ignored)
 
 The backup target is configured in the sourceable `config.env` file in this
 folder:
@@ -176,7 +176,7 @@ CLI option notes:
 * --quiet — disable verbose mode even when `DNB_VERBOSE=1`.
 * --help — show help.
 
-Duration tracking: every successful (non-dry-run) run appends one line to `~/.logs/msgvault/backup-durations.log` with the snapshot-creation time and total wrapper run time in seconds (`timestamp=... tag=... create_seconds=... total_seconds=...`), so run times can be analysed later (e.g. capacity planning, spotting a snapshot that suddenly takes much longer than usual). Override the path with `DNB_MSGVAULT_BACKUP_DURATIONS_FILE`.
+Duration tracking: every successful (non-dry-run) run appends one line to `data/backup-durations.txt` beside the script (Git-ignored) with the snapshot-creation time and total wrapper run time in seconds (`timestamp=... tag=... create_seconds=... total_seconds=...`), so run times can be analysed later, for example for capacity planning or to find a snapshot that suddenly takes much longer than usual. Override the path with `DNB_MSGVAULT_BACKUP_DURATIONS_FILE`.
 
 Manual usage examples:
 

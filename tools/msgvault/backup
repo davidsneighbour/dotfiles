@@ -30,9 +30,9 @@ export DNB_LOG_SLUG='msgvault/backup'
 
 DEFAULT_SOURCE="${HOME}/.msgvault"
 DEFAULT_TARGET="${DNB_MSGVAULT_BACKUP_DIR:-${DNB_MSGVAULT_CONFIG_BACKUP_DIR}}"
-LOG_DIR="${HOME}/.logs/msgvault"
 LOG_TO_STDOUT="${DNB_MSGVAULT_LOG_TO_STDOUT:-1}"
-DURATIONS_FILE="${DNB_MSGVAULT_BACKUP_DURATIONS_FILE:-${LOG_DIR}/backup-durations.log}"
+# Run times are data, not logs, so they go to the gitignored data/ folder.
+DURATIONS_FILE="${DNB_MSGVAULT_BACKUP_DURATIONS_FILE:-${SCRIPT_DIR}/data/backup-durations.txt}"
 
 SOURCE="${DEFAULT_SOURCE}"
 TARGET="${DEFAULT_TARGET}"
@@ -142,7 +142,7 @@ record_backup_duration() {
     return 0
   fi
 
-  mkdir -p "${LOG_DIR}"
+  mkdir -p "$(dirname -- "${DURATIONS_FILE}")"
   printf 'timestamp=%s tag=%s create_seconds=%s total_seconds=%s\n' \
     "$(date --iso-8601=seconds)" "${TAG}" "${create_seconds}" "${total_seconds}" >>"${DURATIONS_FILE}"
 }

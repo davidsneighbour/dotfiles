@@ -12,7 +12,7 @@ No browser, login, or 2FA is necessary. Changes to quota limits in the Pair cont
 
 ## Configuration
 
-Keep configuration in a private, gitignored `.env` file with mode `0600`:
+Keep configuration in a private, Git-ignored `.env` file with mode `0600`:
 
 ```bash
 MAILBOX_MONITOR_SSH_TARGET="user@host.pair.com"
@@ -20,7 +20,7 @@ MAILBOX_MONITOR_BOXES_DIR="/usr/boxes/user"
 MAILBOX_MONITOR_SSH_KEY="${HOME}/.ssh/id_ed25519"
 MAILBOX_MONITOR_DOMAINS=""
 MAILBOX_MONITOR_PROJECT_NAME="Customer mailboxes"
-MAILBOX_MONITOR_OUTPUT_DIR="${HOME}/.logs/mailbox-monitor"
+MAILBOX_MONITOR_OUTPUT_DIR=""
 MAILBOX_MONITOR_HISTORY_FILE=""
 MAILBOX_MONITOR_YELLOW_THRESHOLD="80"
 MAILBOX_MONITOR_RED_THRESHOLD="95"
@@ -41,12 +41,6 @@ The monitor has no npm dependencies. It needs Node and the `ssh` client. The wra
 ./run-mailbox-monitor.sh --env-file .env
 ```
 
-Create the log directory before using shell output redirection:
-
-```bash
-install --directory --mode=0700 "${HOME}/.logs/mailbox-monitor"
-```
-
 Example daily run at 07:15 in cron's configured timezone:
 
 ```cron
@@ -57,13 +51,13 @@ If cron runs without your SSH agent, the key file given in `MAILBOX_MONITOR_SSH_
 
 ## Reports and failures
 
-Successful checks write `latest-mailboxes.json`, `latest-alerts.json`, and `latest-summary.md` under the output directory. Yellow starts at 80%, and red starts at 95%, unless configured otherwise. Discord quota alerts are sent only when at least one mailbox meets the yellow threshold.
+Successful checks write `latest-mailboxes.json`, `latest-alerts.json`, and `latest-summary.md` to the output directory. The default is `data/` beside the scripts, the same Git-ignored directory as the history; set `MAILBOX_MONITOR_OUTPUT_DIR` to use another directory. Reports are data, not logs, so they do not go to `~/.logs`. Yellow starts at 80%, and red starts at 95%, unless configured otherwise. Discord quota alerts are sent only when at least one mailbox meets the yellow threshold.
 
 Failed checks exit non-zero and send a Discord failure notification when a webhook is configured. Existing reports can therefore be stale after a failure.
 
 ## Usage history
 
-Each successful check appends one JSON line per mailbox to `data/history.jsonl` beside the scripts (set `MAILBOX_MONITOR_HISTORY_FILE` to use another path). The history is kept here, not in the log directory, because log directories can be cleaned up and the history cannot be recreated. The `data/` directory is gitignored. A line holds `checkedAt`, `mailbox`, `usedKb`, and `limitKb` (`null` when the mailbox has no limit). The monitor only appends to this file. It never reads, rewrites, or prunes it. Failed checks add no lines.
+Each successful check appends one JSON line per mailbox to `data/history.jsonl` beside the scripts (set `MAILBOX_MONITOR_HISTORY_FILE` to use another path). The history is kept here, not in the log directory, because log directories can be cleaned up and the history cannot be recreated. The `data/` directory is Git-ignored. A line holds `checkedAt`, `mailbox`, `usedKb`, and `limitKb` (`null` when the mailbox has no limit). The monitor only appends to this file. It never reads, rewrites, or prunes it. Failed checks add no lines.
 
 The separate `analyse-history.mjs` script reads the history and shows, for each mailbox, the current usage, the change and growth rate over the selected period, and the estimated days until the mailbox is full. It does not connect to the server.
 

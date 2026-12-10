@@ -10,6 +10,8 @@ Parent index: [`../INDEX.md`](../INDEX.md).
 
 Profiles Bash startup with xtrace timestamps and writes a TSV report of slow startup lines.
 
+By default, the raw trace and the report go to `bash-startup-trace.txt` and `bash-startup-report.tsv` in the current directory.
+
 CLI option notes:
 
 * --trace-file FILE — raw Bash xtrace output path.
@@ -23,7 +25,7 @@ Functions/methods defined:
 
 * `print_help`
 * `fail`
-* `ensure_log_dir`
+* `ensure_parent_dir`
 * `run_trace`
 * `generate_report`
 * `print_top_results`
