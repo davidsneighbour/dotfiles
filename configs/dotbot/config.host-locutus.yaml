@@ -111,7 +111,7 @@
     - id: cleanup-logs-hourly
       cron: "0 * * * *"
       comment: "cleanup old logs every hour"
-      command: ${HOME}/.dotfiles/bashrc/helpers/dnb-log --slug cron/cleanup-logs --run -- /bin/bash "${HOME}/.dotfiles/scripts/node-cron.sh" --refresh --exec -- "${HOME}/.dotfiles/bashrc/helpers/logs/cleanup.ts" --config "${HOME}/.dotfiles/bashrc/helpers/logs/config.toml" --verbose
+      command: ${HOME}/.dotfiles/bashrc/helpers/dnb-log --slug cron/cleanup-logs --run -- /bin/bash "${HOME}/.dotfiles/scripts/node-cron.sh" --refresh --exec -- "${HOME}/.dotfiles/bashrc/helpers/logs/cleanup.ts" --config "${HOME}/.dotfiles/bashrc/helpers/logs/config.toml"
     - state: absent
       cron: "@reboot"
       comment: "Checking APS mailboxes"

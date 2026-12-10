@@ -544,6 +544,7 @@ See [`remarkable/DOCUMENTATION.md`](./remarkable/DOCUMENTATION.md).
 No dedicated documentation file; run via `npm run test:shell`.
 
 * `tests/dnb-ui-test.sh`: Contract tests for the terminal UI facade (`dnb_ui_*`), including pseudo-terminal checks; run with `npm run test:ui`.
+* `tests/dnb-log.test.ts` and `tests/log-cleanup.test.ts`: Tests for the Node module of the shared daily logfile and for the log clean-up; run with `npm run test:log-node`.
 * `tests/dotfiles-includes-test.sh`: Sources the `dotfiles` helper and asserts its internal include/config-resolution functions behave correctly.
 
 ### `session-colour-scheme`

@@ -36,10 +36,24 @@ CLI option notes:
 * --allow-protected — also act on `[[location]]` entries marked `protected = true` (otherwise report-only).
 * --help — show help.
 
+Rules:
+
+* `folderslug` selects a folder below the log root; `"."` is the log root
+  itself. The optional `pattern` (`*` and `?` wildcards, default `*`) matches
+  the file name. The longest matching `folderslug` wins; at the same
+  `folderslug`, a rule with a pattern wins.
+* The shared daily logfiles of today (`YYYYMMDD.log` and `YYYYMMDD-NAME.log`
+  in the log root) are never touched, because writers still append to them.
+  Older days are compressed into `YYYYMMDD.logs.tar.xz` in the log root.
+
 Runtime state:
 
 * The cleanup lock file is written below the configured temporary work
   directory, not below the log root.
+* A run that deletes or compresses files, or fails, writes one entry to the
+  shared daily logfile `~/.logs/YYYYMMDD.log` (slug `logs/cleanup`). A run
+  that changes nothing writes no entry, because the clean-up runs every hour.
+* Tests: `bashrc/helpers/tests/log-cleanup.test.ts` (`npm run test:log-node`).
 
 Functions/methods defined:
 
@@ -57,11 +71,15 @@ Functions/methods defined:
 * `validateConfig`
 * `loadConfig`
 * `toFolderSlug`
+* `isMoreSpecific`
 * `resolvePolicy`
+* `isActiveDailyLog`
 * `deriveArchiveDay`
 * `findCandidateFiles`
 * `walk`
 * `writeTaskLog`
+* `flushTaskLog`
+* `errorText`
 * `acquireLock`
 * `releaseLock`
 * `groupCandidatesForCompression`
@@ -82,7 +100,7 @@ Requirements:
 
 ### `logs/config.toml`
 
-Default log cleanup configuration.
+Default log clean-up configuration. It has root rules for the large daily logfiles `YYYYMMDD-msgvault.log` (1 hour) and `YYYYMMDD-polybar.log` (24 hours); other daily logfiles use `[default]` (48 hours).
 
 ### `logs/log-cleanup.config.schema.json`
 

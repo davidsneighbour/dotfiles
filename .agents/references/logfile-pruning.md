@@ -12,7 +12,8 @@ Safety rules:
 * Read AGENTS.md first.
 * Only inspect files under `logs/`.
 * Never delete `*.lock` files.
-* Only delete files whose file name contains an obvious `YYYYMMDD` date. The shared daily logfiles are `logs/YYYYMMDD.log`; older per-script files live in subfolders.
+* Only delete files whose file name contains an obvious `YYYYMMDD` date. The shared daily logfiles are `logs/YYYYMMDD.log` and `logs/YYYYMMDD-NAME.log`, and compressed days are `logs/YYYYMMDD.logs.tar.xz`; older per-script files live in subfolders.
+* Never touch the daily logfiles of today; scripts still append to them.
 * Compare that filename date to CUT_OFF_DATE.
 * Do not delete undated or ambiguous files based on mtime.
 * Before deleting, count candidates and summarise large obvious dated groups as `folder > N date-named files`.

@@ -1,6 +1,26 @@
+# The shared daily logfiles ~/.logs/YYYYMMDD.log sit in the log root and use
+# [default]. Files of today are never touched. Compressed days go to
+# ~/.logs/YYYYMMDD.logs.tar.xz.
 [default]
 action = "compress"
 keep_hours = 48
+
+# About 40 MB a day (msgvault sync output).
+[[rule]]
+folderslug = "."
+pattern = "*-msgvault.log"
+action = "compress"
+keep_hours = 1
+
+# About 12,000 lines a day (Polybar output).
+[[rule]]
+folderslug = "."
+pattern = "*-polybar.log"
+action = "compress"
+keep_hours = 24
+
+# The rules below are for the old per-script folders. They can go when those
+# folders are empty.
 
 [[rule]]
 folderslug = "desktop"

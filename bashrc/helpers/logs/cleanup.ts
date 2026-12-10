@@ -4,7 +4,6 @@ import { spawn } from "node:child_process";
 import { constants as fsConstants } from "node:fs";
 import {
   access,
-  appendFile,
   copyFile,
   mkdir,
   mkdtemp,
@@ -20,6 +19,7 @@ import path from "node:path";
 import process from "node:process";
 import { pathToFileURL } from "node:url";
 import { parse as parseToml } from "smol-toml";
+import { dnbLog } from "../_lib/dnb-log.ts";
 
 type CleanupAction = "delete" | "compress";
 
@@ -30,6 +30,7 @@ interface CleanupPolicy {
 
 interface CleanupRule {
   folderslug: string;
+  pattern: string;
   action: CleanupAction;
   keep_hours: number;
 }
@@ -70,6 +71,11 @@ interface CandidateFile {
   archiveDay: string;
 }
 
+interface TaskLog {
+  lines: string[];
+  warnings: number;
+}
+
 interface RunStats {
   deleted: number;
   compressed: number;
@@ -87,6 +93,8 @@ const DEFAULT_CONFIG_PATH = path.join(
 const DEFAULT_LOG_ROOT = path.join(os.homedir(), ".logs");
 const DEFAULT_TEMP_ROOT = path.join(os.homedir(), ".temp", "logcleanup");
 const HOUR_IN_MS = 60 * 60 * 1000;
+const LOG_SLUG = "logs/cleanup";
+const DAILY_LOG_PATTERN = /^(\d{8})(?:-[^/]+)?\.log$/;
 
 function printHelp(): void {
   console.log(
@@ -97,7 +105,9 @@ Usage:
 Options:
   --config <path>    Path to TOML configuration file.
                      Default: ${DEFAULT_CONFIG_PATH}
-  --log-root <path>  Root log directory (matches *.log files).
+  --log-root <path>  Root log directory (matches *.log files). The shared
+                     daily logfiles of today (YYYYMMDD.log and
+                     YYYYMMDD-NAME.log in the root) are never touched.
                      Default: ${DEFAULT_LOG_ROOT}
   --temp-root <path> Temporary working directory.
                      Default: ${DEFAULT_TEMP_ROOT}
@@ -122,6 +132,15 @@ Config format:
   folderslug = "services/nginx"
   action = "delete"
   keep_hours = 72
+
+  # folderslug "." is the log root. The optional pattern ('*' and '?'
+  # wildcards, default "*") matches the file name. The longest matching
+  # folderslug wins; at the same folderslug a rule with a pattern wins.
+  [[rule]]
+  folderslug = "."
+  pattern = "*-polybar.log"
+  action = "compress"
+  keep_hours = 24
 
   # Additional cleanable locations beyond --log-root. Each location scans its
   # own root for files matching a glob-style pattern ('*' and '?' wildcards).
@@ -246,7 +265,7 @@ function expandHome(inputPath: string): string {
   return inputPath;
 }
 
-function matchesPattern(basename: string, pattern: string): boolean {
+export function matchesPattern(basename: string, pattern: string): boolean {
   if (pattern === "*") {
     return true;
   }
@@ -329,7 +348,7 @@ function isCleanupAction(value: unknown): value is CleanupAction {
   return value === "delete" || value === "compress";
 }
 
-function validateConfig(rawConfig: unknown): CleanupConfig {
+export function validateConfig(rawConfig: unknown): CleanupConfig {
   if (!rawConfig || typeof rawConfig !== "object") {
     throw new Error("Config must be an object");
   }
@@ -367,6 +386,7 @@ function validateConfig(rawConfig: unknown): CleanupConfig {
 
       const ruleObject = item as Record<string, unknown>;
       const folderslug = ruleObject["folderslug"];
+      const rulePattern = ruleObject["pattern"] ?? "*";
       const action = ruleObject["action"];
       const keepHours = ruleObject["keep_hours"];
 
@@ -376,6 +396,16 @@ function validateConfig(rawConfig: unknown): CleanupConfig {
 
       if (folderslug.startsWith("/") || folderslug.includes("..")) {
         throw new Error(`Invalid rule.folderslug: ${folderslug}`);
+      }
+
+      if (
+        typeof rulePattern !== "string" ||
+        rulePattern.trim() === "" ||
+        rulePattern.includes("/")
+      ) {
+        throw new Error(
+          `rule.pattern must be a file name pattern without "/" for rule ${folderslug}`,
+        );
       }
 
       if (!isCleanupAction(action)) {
@@ -391,7 +421,8 @@ function validateConfig(rawConfig: unknown): CleanupConfig {
       }
 
       rules.push({
-        folderslug: folderslug.replace(/^\.?\//, "").replace(/\/+$/, ""),
+        folderslug: folderslug.replace(/^\.?\//, "").replace(/\/+$/, "") || ".",
+        pattern: rulePattern,
         action,
         keep_hours: keepHours,
       });
@@ -491,19 +522,29 @@ function toFolderSlug(relativeDirectory: string): string {
   return relativeDirectory.split(path.sep).join("/");
 }
 
-function resolvePolicy(
+function isMoreSpecific(rule: CleanupRule, current: CleanupRule): boolean {
+  if (rule.folderslug.length !== current.folderslug.length) {
+    return rule.folderslug.length > current.folderslug.length;
+  }
+
+  return rule.pattern !== "*" && current.pattern === "*";
+}
+
+export function resolvePolicy(
   config: CleanupConfig,
   folderSlug: string,
+  basename = "",
 ): CleanupPolicy {
   const rules = config.rule ?? [];
   let bestMatch: CleanupRule | null = null;
 
   for (const rule of rules) {
-    if (
+    const folderMatches =
       folderSlug === rule.folderslug ||
-      folderSlug.startsWith(`${rule.folderslug}/`)
-    ) {
-      if (!bestMatch || rule.folderslug.length > bestMatch.folderslug.length) {
+      (rule.folderslug !== "." && folderSlug.startsWith(`${rule.folderslug}/`));
+
+    if (folderMatches && matchesPattern(basename, rule.pattern)) {
+      if (!bestMatch || isMoreSpecific(rule, bestMatch)) {
         bestMatch = rule;
       }
     }
@@ -533,11 +574,22 @@ function deriveArchiveDay(filename: string, mtimeMs: number): string {
   return `${year}${month}${day}`;
 }
 
+/**
+ * True for a shared daily logfile of today in the log root
+ * (YYYYMMDD.log or YYYYMMDD-NAME.log). Writers still append to it.
+ */
+export function isActiveDailyLog(
+  relativePath: string,
+  currentDay: string,
+): boolean {
+  return DAILY_LOG_PATTERN.exec(relativePath)?.[1] === currentDay;
+}
+
 async function findCandidateFiles(
   scanRoot: string,
   pattern: string,
   maxDepth: number,
-  activeTaskLog: string,
+  activeDay: string | null,
 ): Promise<CandidateFile[]> {
   const result: CandidateFile[] = [];
 
@@ -564,12 +616,13 @@ async function findCandidateFiles(
         continue;
       }
 
-      if (absolutePath === activeTaskLog) {
+      const relativePath = path.relative(scanRoot, absolutePath);
+
+      if (activeDay !== null && isActiveDailyLog(relativePath, activeDay)) {
         continue;
       }
 
       const fileStat = await stat(absolutePath);
-      const relativePath = path.relative(scanRoot, absolutePath);
       const folderRelative = path.dirname(relativePath);
       const folderSlug = toFolderSlug(folderRelative);
 
@@ -589,19 +642,59 @@ async function findCandidateFiles(
   return result;
 }
 
-async function writeTaskLog(
+/**
+ * Collects a line for the run entry in the shared daily logfile and prints
+ * it for --verbose (warnings and errors always).
+ */
+function writeTaskLog(
   message: string,
   verbose: boolean,
-  taskLogPath: string,
+  taskLog: TaskLog,
   level: "INFO" | "WARN" | "ERROR" = "INFO",
-): Promise<void> {
-  const line = `[${new Date().toISOString()}] [${level}] ${message}\n`;
-  await appendFile(taskLogPath, line, "utf8");
+): void {
+  taskLog.lines.push(level === "INFO" ? message : `${level}: ${message}`);
+
+  if (level !== "INFO") {
+    taskLog.warnings += 1;
+  }
 
   if (verbose || level !== "INFO") {
     const stream = level === "ERROR" ? process.stderr : process.stdout;
-    stream.write(line);
+    stream.write(`[${new Date().toISOString()}] [${level}] ${message}\n`);
   }
+}
+
+/**
+ * Writes the collected lines as one entry. A run that changed nothing writes
+ * no entry, because the cleanup runs every hour.
+ */
+function flushTaskLog(
+  taskLog: TaskLog,
+  stats: RunStats,
+  failed: boolean,
+): void {
+  const changed = stats.deleted + stats.compressed > 0;
+
+  if (!failed && !changed) {
+    return;
+  }
+
+  const level = failed ? "error" : taskLog.warnings > 0 ? "warn" : "success";
+
+  try {
+    dnbLog(LOG_SLUG, level, taskLog.lines.join("\n"));
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : String(error);
+    console.error(`${SCRIPT_NAME}: cannot write the daily logfile: ${message}`);
+  }
+}
+
+const reportedErrors = new Set<unknown>();
+
+function errorText(error: unknown): string {
+  return error instanceof Error
+    ? (error.stack ?? error.message)
+    : `Unknown error: ${String(error)}`;
 }
 
 async function acquireLock(lockPath: string): Promise<void> {
@@ -672,16 +765,16 @@ async function ensureUniquePath(
 
 async function deleteFiles(
   files: CandidateFile[],
-  taskLogPath: string,
+  taskLog: TaskLog,
   verbose: boolean,
   dryRun: boolean,
   stats: RunStats,
 ): Promise<void> {
   for (const file of files) {
-    await writeTaskLog(
+    writeTaskLog(
       `${dryRun ? "Would delete" : "Deleting"} ${file.absolutePath}`,
       verbose,
-      taskLogPath,
+      taskLog,
     );
 
     if (!dryRun) {
@@ -695,7 +788,7 @@ async function deleteFiles(
 async function compressGroup(
   files: CandidateFile[],
   tempRoot: string,
-  taskLogPath: string,
+  taskLog: TaskLog,
   verbose: boolean,
   dryRun: boolean,
   stats: RunStats,
@@ -721,10 +814,10 @@ async function compressGroup(
     await ensureDir(payloadDir);
 
     if (await fileExists(archivePath)) {
-      await writeTaskLog(
+      writeTaskLog(
         `Rebuilding existing archive ${archivePath}`,
         verbose,
-        taskLogPath,
+        taskLog,
       );
 
       if (!dryRun) {
@@ -735,11 +828,7 @@ async function compressGroup(
         );
       }
     } else {
-      await writeTaskLog(
-        `Creating new archive ${archivePath}`,
-        verbose,
-        taskLogPath,
-      );
+      writeTaskLog(`Creating new archive ${archivePath}`, verbose, taskLog);
     }
 
     for (const file of files) {
@@ -747,10 +836,10 @@ async function compressGroup(
       const destinationPath = path.join(payloadDir, destinationName);
 
       if (destinationName !== file.basename) {
-        await writeTaskLog(
+        writeTaskLog(
           `Filename collision for ${file.absolutePath}; storing in archive as ${destinationName}`,
           verbose,
-          taskLogPath,
+          taskLog,
           "WARN",
         );
       }
@@ -790,10 +879,10 @@ async function compressGroup(
     stats.compressed += files.length;
     stats.archivesUpdated += 1;
 
-    await writeTaskLog(
+    writeTaskLog(
       `${dryRun ? "Would compress" : "Compressed"} ${files.length} file(s) into ${archivePath}`,
       verbose,
-      taskLogPath,
+      taskLog,
     );
   } finally {
     await rm(temporaryRoot, { recursive: true, force: true });
@@ -805,7 +894,7 @@ async function processCandidates(
   candidates: CandidateFile[],
   resolvePolicyForFile: (file: CandidateFile) => CleanupPolicy,
   now: number,
-  taskLogPath: string,
+  taskLog: TaskLog,
   tempRoot: string,
   verbose: boolean,
   dryRun: boolean,
@@ -851,24 +940,17 @@ async function processCandidates(
     }
   }
 
-  await writeTaskLog(
+  writeTaskLog(
     `[${label}] Decision summary: delete=${String(deleteQueue.length)}, compress=${String(compressQueue.length)}`,
     true,
-    taskLogPath,
+    taskLog,
   );
 
-  await deleteFiles(deleteQueue, taskLogPath, verbose, dryRun, stats);
+  await deleteFiles(deleteQueue, taskLog, verbose, dryRun, stats);
 
   const compressionGroups = groupCandidatesForCompression(compressQueue);
   for (const groupFiles of compressionGroups.values()) {
-    await compressGroup(
-      groupFiles,
-      tempRoot,
-      taskLogPath,
-      verbose,
-      dryRun,
-      stats,
-    );
+    await compressGroup(groupFiles, tempRoot, taskLog, verbose, dryRun, stats);
   }
 }
 
@@ -913,10 +995,9 @@ async function main(options: CliOptions): Promise<void> {
   await ensureDir(options.tempRoot);
 
   const currentDay = formatCurrentDay(new Date());
-  const taskLogPath = path.join(options.logRoot, `cleanup-${currentDay}.log`);
+  const taskLog: TaskLog = { lines: [], warnings: 0 };
   const lockPath = path.join(options.tempRoot, ".cleanup-logs.lock");
 
-  consoleVerbose(`[startup] taskLogPath=${taskLogPath}`, options.verbose);
   consoleVerbose(`[startup] lockPath=${lockPath}`, options.verbose);
 
   await acquireLock(lockPath);
@@ -928,8 +1009,14 @@ async function main(options: CliOptions): Promise<void> {
     archivesUpdated: 0,
   };
 
+  let failed = false;
+
   try {
-    await writeTaskLog("Starting cleanup run", options.verbose, taskLogPath);
+    writeTaskLog(
+      `Starting cleanup run${options.dryRun ? " (dry run)" : ""}`,
+      options.verbose,
+      taskLog,
+    );
 
     await access(options.configPath, fsConstants.R_OK);
     const config = await loadConfig(options.configPath);
@@ -956,13 +1043,13 @@ async function main(options: CliOptions): Promise<void> {
       options.logRoot,
       "*.log",
       2,
-      taskLogPath,
+      currentDay,
     );
 
-    await writeTaskLog(
+    writeTaskLog(
       `[logs] Found ${String(logCandidates.length)} candidate log file(s) under ${options.logRoot}`,
       true,
-      taskLogPath,
+      taskLog,
     );
 
     if (options.verbose) {
@@ -981,9 +1068,9 @@ async function main(options: CliOptions): Promise<void> {
     await processCandidates(
       "logs",
       logCandidates,
-      (file) => resolvePolicy(config, file.folderSlug),
+      (file) => resolvePolicy(config, file.folderSlug, file.basename),
       now,
-      taskLogPath,
+      taskLog,
       options.tempRoot,
       options.verbose,
       options.dryRun,
@@ -994,10 +1081,10 @@ async function main(options: CliOptions): Promise<void> {
       const locationRoot = expandHome(location.root);
 
       if (!(await fileExists(locationRoot))) {
-        await writeTaskLog(
+        writeTaskLog(
           `[location:${location.name}] Root not found, skipping: ${locationRoot}`,
           options.verbose,
-          taskLogPath,
+          taskLog,
           "WARN",
         );
         continue;
@@ -1007,22 +1094,22 @@ async function main(options: CliOptions): Promise<void> {
         locationRoot,
         location.pattern,
         location.max_depth,
-        taskLogPath,
+        null,
       );
 
-      await writeTaskLog(
+      writeTaskLog(
         `[location:${location.name}] Found ${String(locationCandidates.length)} candidate file(s) matching '${location.pattern}' under ${locationRoot}`,
         true,
-        taskLogPath,
+        taskLog,
       );
 
       if (location.protected && !options.allowProtected) {
         stats.skipped += locationCandidates.length;
 
-        await writeTaskLog(
+        writeTaskLog(
           `[location:${location.name}] Protected location; reporting only (pass --allow-protected to act on it)`,
           true,
-          taskLogPath,
+          taskLog,
         );
 
         if (options.verbose) {
@@ -1041,7 +1128,7 @@ async function main(options: CliOptions): Promise<void> {
         locationCandidates,
         () => ({ action: location.action, keep_hours: location.keep_hours }),
         now,
-        taskLogPath,
+        taskLog,
         options.tempRoot,
         options.verbose,
         options.dryRun,
@@ -1049,13 +1136,19 @@ async function main(options: CliOptions): Promise<void> {
       );
     }
 
-    await writeTaskLog(
+    writeTaskLog(
       `Finished cleanup run: deleted=${String(stats.deleted)}, compressed=${String(stats.compressed)}, archivesUpdated=${String(stats.archivesUpdated)}, skipped=${String(stats.skipped)}`,
       options.verbose,
-      taskLogPath,
+      taskLog,
     );
+  } catch (error: unknown) {
+    failed = true;
+    writeTaskLog(errorText(error), false, taskLog, "ERROR");
+    reportedErrors.add(error);
+    throw error;
   } finally {
     await releaseLock(lockPath);
+    flushTaskLog(taskLog, stats, failed);
   }
 }
 
@@ -1067,25 +1160,17 @@ const isDirectRun =
 if (isDirectRun) {
   const options = parseArgs(process.argv);
 
-  main(options).catch(async (error: unknown) => {
-    const currentDay = formatCurrentDay(new Date());
-    const fallbackLogPath = path.join(
-      DEFAULT_LOG_ROOT,
-      `cleanup-${currentDay}.log`,
-    );
+  main(options).catch((error: unknown) => {
+    // Errors before the lock (for example a running cleanup) have no entry yet.
+    if (!reportedErrors.has(error)) {
+      const message = errorText(error);
+      console.error(message);
 
-    try {
-      await ensureDir(DEFAULT_LOG_ROOT);
-
-      const message =
-        error instanceof Error
-          ? (error.stack ?? error.message)
-          : `Unknown error: ${String(error)}`;
-
-      await writeTaskLog(message, true, fallbackLogPath, "ERROR");
-    } catch (loggingError: unknown) {
-      console.error("Failed to write fallback log:", loggingError);
-      console.error(error);
+      try {
+        dnbLog(LOG_SLUG, "error", message);
+      } catch (loggingError: unknown) {
+        console.error("Failed to write the daily logfile:", loggingError);
+      }
     }
 
     process.exitCode = 1;

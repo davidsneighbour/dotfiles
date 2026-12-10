@@ -53,6 +53,13 @@
           "minLength": 1,
           "pattern": "^(?!/)(?!.*\\.\\.)[^\\\\]+$"
         },
+        "pattern": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^/]+$",
+          "default": "*",
+          "description": "File name pattern with '*' and '?' wildcards."
+        },
         "action": {
           "$ref": "#/$defs/action"
         },
