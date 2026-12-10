@@ -1,5 +1,28 @@
 # Changelog
 
+## [2.46.1](https://github.com/davidsneighbour/dotfiles/compare/v2.46.0...v2.46.1) (2026-12-10)
+
+### Fix
+
+* **bashrc:** run the log clean-up when it is started through a symlink ([8855802](https://github.com/davidsneighbour/dotfiles/commit/88558022e0abc8747b0763d56b391d0700a24505)), references [#654](https://github.com/davidsneighbour/dotfiles/issues/654)
+* **docker:** run backup-runner when it is started through a symlink ([6a2af14](https://github.com/davidsneighbour/dotfiles/commit/6a2af14f558a681f8cbadedb06f080e70c3fc680)), references [#654](https://github.com/davidsneighbour/dotfiles/issues/654)
+
+### Refactor
+
+* **bashrc:** give Polybar and msgvault sync their own daily logfile ([478170e](https://github.com/davidsneighbour/dotfiles/commit/478170e9f74783f3bb372ecead721525546fef62)), references [#654](https://github.com/davidsneighbour/dotfiles/issues/654)
+* **bashrc:** move Node and TypeScript writers to the shared daily logfile ([ce6bec9](https://github.com/davidsneighbour/dotfiles/commit/ce6bec99fb5e27af1d37092a3e2992687676a89a)), references [#654](https://github.com/davidsneighbour/dotfiles/issues/654)
+* **bashrc:** move standalone log writers to the shared daily logfile ([bac4e16](https://github.com/davidsneighbour/dotfiles/commit/bac4e1605dc8ccd3f377adb91a7bef7fbc2ccf8a)), references [#654](https://github.com/davidsneighbour/dotfiles/issues/654)
+* **bashrc:** prune and lint the shared daily logfiles ([461e7d7](https://github.com/davidsneighbour/dotfiles/commit/461e7d779eeac2eedac7e0caa41f62e0d41691a5)), references [#654](https://github.com/davidsneighbour/dotfiles/issues/654)
+* **dotbot:** run cron jobs through dnb-log ([cc6a740](https://github.com/davidsneighbour/dotfiles/commit/cc6a740d29ec9cca6758682f2b066714bdc631f7)), references [#654](https://github.com/davidsneighbour/dotfiles/issues/654)
+
+### Style
+
+* **docker:** format backup-runner.ts with Biome ([78f13a6](https://github.com/davidsneighbour/dotfiles/commit/78f13a60d4ba3a15afaac1edcb21163e72488e09))
+
+### Chore
+
+* **agents:** track the cinematic-film skill ([cfe4494](https://github.com/davidsneighbour/dotfiles/commit/cfe4494bd0f1c391c3bd76ad5cecca21544beb92))
+
 ## [2.46.0](https://github.com/davidsneighbour/dotfiles/compare/v2.45.0...v2.46.0) (2026-12-08)
 
 ### Feat
