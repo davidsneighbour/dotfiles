@@ -158,7 +158,11 @@
       "basic-ftp": "6.2.4"
     },
     "katex": "0.18.11",
+    "css-what": "8.1.0",
     "nodemon": {
+      "minimatch": "11.0.10"
+    },
+    "npm-package-json-lint": {
       "minimatch": "11.0.10"
     }
   }
