@@ -1,12 +1,15 @@
 import { spawn } from "node:child_process";
-import { once } from "node:events";
-import { createWriteStream, mkdirSync } from "node:fs";
-import { homedir } from "node:os";
-import { join, resolve } from "node:path";
-import { finished } from "node:stream/promises";
+import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import {
+  type DnbLogOptions,
+  dnbLog,
+  dnbLogPath,
+} from "../../../bashrc/helpers/_lib/dnb-log.ts";
 import { safeError } from "./collector.ts";
+
+const LOG_SLUG = "git-collection";
 
 const help = `Daily Git collection
 Usage: node tools/git-collection/src/daily.ts [flags]
@@ -15,7 +18,7 @@ Usage: node tools/git-collection/src/daily.ts [flags]
   --output PATH     Also enrich files and refresh reports in this owned directory
   --verbose         Also print update summaries
   --help            Show this help
-Logs: ~/.logs/git-collection/YYYYMMDD-HHMMSS.log (UTC)
+Log: ~/.logs/YYYYMMDD.log (slug git-collection; one entry for each stage)
 No network requests or Git fetches are made.`;
 
 export async function runDaily(
@@ -25,64 +28,48 @@ export async function runDaily(
     output?: string;
     verbose?: boolean;
   },
-  userDirectory = homedir(),
+  logOptions: DnbLogOptions = {},
 ): Promise<{ code: number; logPath: string }> {
-  const directory = join(userDirectory, ".logs/git-collection");
-  mkdirSync(directory, { recursive: true, mode: 0o700 });
-  const stamp = new Date()
-    .toISOString()
-    .replace(/[-:]/g, "")
-    .replace("T", "-")
-    .slice(0, 15);
-  const logPath = join(directory, `${stamp}.log`);
-  const log = createWriteStream(logPath, { flags: "a", mode: 0o600 });
-  const logDone = finished(log);
-  // Awaited below; attach immediately to avoid an early unhandled rejection.
-  void logDone.catch(() => undefined);
-  try {
-    await once(log, "open");
-    const commands = [["scan", "--all"]];
-    if (options.output) {
-      commands.push(["enrich", "--files"]);
-      commands.push(["reports", "--output", resolve(options.output)]);
-    }
-    let code = 0;
-    for (const command of commands) {
-      const args = [
-        fileURLToPath(new URL("./cli.ts", import.meta.url)),
-        ...command,
-      ];
-      if (command[0] === "scan" && options.config)
-        args.push("--config", resolve(options.config));
-      if (options.database) args.push("--database", resolve(options.database));
-      log.write(`Running ${command[0]}\n`);
-      const child = spawn(process.execPath, args, {
-        stdio: ["ignore", "pipe", "pipe"],
-      });
-      const stopChild = () => {
-        child.kill("SIGTERM");
-      };
-      log.on("error", stopChild);
-      child.stdout.on("data", (chunk: Buffer) => {
-        log.write(chunk);
-        if (options.verbose) process.stdout.write(chunk);
-      });
-      child.stderr.on("data", (chunk: Buffer) => log.write(chunk));
-      try {
-        code = await new Promise<number>((resolveExit, reject) => {
-          child.once("error", reject);
-          child.once("close", (exitCode) => resolveExit(exitCode ?? 1));
-        });
-      } finally {
-        log.off("error", stopChild);
-      }
-      if (code !== 0) break;
-    }
-    return { code, logPath };
-  } finally {
-    log.end();
-    await logDone;
+  const logPath = dnbLogPath(logOptions);
+  // Fails before any work when the logfile cannot be written.
+  dnbLog(LOG_SLUG, "info", "Daily Git collection started", logOptions);
+  const commands = [["scan", "--all"]];
+  if (options.output) {
+    commands.push(["enrich", "--files"]);
+    commands.push(["reports", "--output", resolve(options.output)]);
   }
+  let code = 0;
+  for (const command of commands) {
+    const args = [
+      fileURLToPath(new URL("./cli.ts", import.meta.url)),
+      ...command,
+    ];
+    if (command[0] === "scan" && options.config)
+      args.push("--config", resolve(options.config));
+    if (options.database) args.push("--database", resolve(options.database));
+    const child = spawn(process.execPath, args, {
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    // stdout and stderr in arrival order; written as one entry per stage.
+    const output: Buffer[] = [];
+    child.stdout.on("data", (chunk: Buffer) => {
+      output.push(chunk);
+      if (options.verbose) process.stdout.write(chunk);
+    });
+    child.stderr.on("data", (chunk: Buffer) => output.push(chunk));
+    code = await new Promise<number>((resolveExit, reject) => {
+      child.once("error", reject);
+      child.once("close", (exitCode) => resolveExit(exitCode ?? 1));
+    });
+    dnbLog(
+      LOG_SLUG,
+      code === 0 ? "success" : "error",
+      `$ ${command.join(" ")} (exit ${String(code)})\n${Buffer.concat(output).toString("utf8")}`,
+      logOptions,
+    );
+    if (code !== 0) break;
+  }
+  return { code, logPath };
 }
 
 if (

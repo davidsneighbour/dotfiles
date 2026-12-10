@@ -1,4 +1,5 @@
 <!-- markdownlint-disable relative-links -->
+<!-- vale DNBWriting.Microsoft-Dashes = NO -->
 
 # Bashrc/helpers index
 
@@ -92,6 +93,10 @@ Alphabetic index of every file and every function/method detected in `bashrc/hel
 * `die` (function, `github-token`) — documented in [./DOCUMENTATION.md](./DOCUMENTATION.md)
 * `die` (function, `packages/create.sh`) — documented in [./packages/DOCUMENTATION.md](./packages/DOCUMENTATION.md)
 * `die` (function, `web-mirror.sh`) — documented in [./DOCUMENTATION.md](./DOCUMENTATION.md)
+* `dnb-log` (file, `dnb-log`) — documented in [./DOCUMENTATION.md](./DOCUMENTATION.md)
+* `dnb-log.ts` (file, `_lib/dnb-log.ts`) — documented in [./_lib/DOCUMENTATION.md](./_lib/DOCUMENTATION.md)
+* `dnbLog` (function, `_lib/dnb-log.ts`) — documented in [./_lib/DOCUMENTATION.md](./_lib/DOCUMENTATION.md)
+* `dnbLogPath` (function, `_lib/dnb-log.ts`) — documented in [./_lib/DOCUMENTATION.md](./_lib/DOCUMENTATION.md)
 * `dotfiles` (file, `dotfiles`) — documented in [./DOCUMENTATION.md](./DOCUMENTATION.md)
 * `downloadFromRemarkable` (function, `remarkable/transfer.ts`) — documented in [./remarkable/DOCUMENTATION.md](./remarkable/DOCUMENTATION.md)
 * `ensure_config_files` (function, `packages/create.sh`) — documented in [./packages/DOCUMENTATION.md](./packages/DOCUMENTATION.md)
@@ -293,6 +298,7 @@ Alphabetic index of every file and every function/method detected in `bashrc/hel
 * `print_error` (function, `packages/create.sh`) — documented in [./packages/DOCUMENTATION.md](./packages/DOCUMENTATION.md)
 * `print_error` (function, `synch-devspace.sh`) — documented in [./DOCUMENTATION.md](./DOCUMENTATION.md)
 * `print_help` (function, `bash/startup-profiler.sh`) — documented in [./bash/DOCUMENTATION.md](./bash/DOCUMENTATION.md)
+* `print_help` (function, `dnb-log`) — documented in [./DOCUMENTATION.md](./DOCUMENTATION.md)
 * `print_help` (function, `dotfiles`) — documented in [./DOCUMENTATION.md](./DOCUMENTATION.md)
 * `print_help` (function, `gh/git-sync.sh`) — documented in [./gh/DOCUMENTATION.md](./gh/DOCUMENTATION.md)
 * `print_help` (function, `web-mirror.sh`) — documented in [./DOCUMENTATION.md](./DOCUMENTATION.md)

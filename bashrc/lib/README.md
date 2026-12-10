@@ -76,7 +76,7 @@ printf 'Log: %s\n' "$(dnb_log_init)"
 * `DNB_LOG_DIR` (folder) and `DNB_LOG_FILE` (file) override the location, for tests.
 * `DNB_LOG_SUFFIX=NAME` writes to `~/.logs/YYYYMMDD-NAME.log` instead, with the same format and locking. Use it only for sources with too much output for the shared file: `polybar` (Polybar, about 12,000 lines a day) and `msgvault` (msgvault sync, about 40 MB a day).
 * `dnb_log_capture_start [--slug SLUG] LEVEL TITLE` copies all later output of the current shell, and `dnb_log_capture_stop` writes the copy as one entry. The shell startup trace uses it (`bashrc/.bashrc` and `bashrc/.profile`, with `DNB_VERBOSE` above 1).
-* For cron jobs, pipes, and other languages, use [`dnb-log`](../helpers/dnb-log) (`--message`, `--stdin`, `--run -- COMMAND`, `--path`).
+* For cron jobs, pipes, and other languages, use [`dnb-log`](../helpers/dnb-log) (`--message`, `--stdin`, `--run -- COMMAND`, `--path`). Node and TypeScript code imports `dnbLog` and `dnbLogPath` from [`bashrc/helpers/_lib/dnb-log.ts`](../helpers/_lib/dnb-log.ts), which calls `dnb-log`.
 
 ## Add errors and warnings to polybar issue plugin
 

@@ -15,9 +15,7 @@
 import { spawnSync } from "node:child_process";
 import {
   accessSync,
-  appendFileSync,
   constants as fsConstants,
-  mkdirSync,
   readFileSync,
   realpathSync,
 } from "node:fs";
@@ -26,6 +24,10 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { parse as parseToml } from "smol-toml";
+import {
+  type DnbLogLevel,
+  dnbLog,
+} from "../../../bashrc/helpers/_lib/dnb-log.ts";
 
 const SCRIPT_PATH = fileURLToPath(import.meta.url);
 const SCRIPT_DIR = path.dirname(SCRIPT_PATH);
@@ -90,57 +92,42 @@ export class ConfigError extends Error {}
 class UsageError extends Error {}
 
 let verbose = false;
-let sessionLogFile: string | null = null;
+let logEnabled = false;
+const LOG_SLUG = "browser-starter";
 
 // ---------------------------------------------------------------------------
 // Output and logging
 // ---------------------------------------------------------------------------
 
-function timestamp(date: Date = new Date()): string {
-  const pad = (value: number): string => String(value).padStart(2, "0");
-  return `${String(date.getFullYear())}${pad(date.getMonth() + 1)}${pad(date.getDate())}-${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`;
-}
-
-/** Start ~/.logs/browser-starter/YYYYMMDD-HHMMSS.log for this run. */
+/** Log the steps of this run to the shared daily logfile ~/.logs/YYYYMMDD.log. */
 function startLog(): void {
-  const directory = path.join(os.homedir(), ".logs", "browser-starter");
-  try {
-    mkdirSync(directory, { recursive: true });
-    sessionLogFile = path.join(directory, `${timestamp()}.log`);
-  } catch (error) {
-    process.stderr.write(
-      `${COMMAND_NAME}: warning: cannot create ${directory}: ${(error as Error).message}\n`,
-    );
-  }
+  logEnabled = true;
 }
 
-function writeLog(level: string, message: string): void {
-  if (sessionLogFile === null) {
+function writeLog(level: DnbLogLevel, message: string): void {
+  if (!logEnabled) {
     return;
   }
   try {
-    appendFileSync(
-      sessionLogFile,
-      `${new Date().toISOString()} ${level} ${message}\n`,
-    );
+    dnbLog(LOG_SLUG, level, message);
   } catch (error) {
-    // A broken log file must not stop the starter; say so once on stderr.
+    // A broken logfile must not stop the starter; say so once on stderr.
     process.stderr.write(
-      `${COMMAND_NAME}: warning: cannot write ${sessionLogFile}: ${(error as Error).message}\n`,
+      `${COMMAND_NAME}: warning: cannot write the logfile: ${(error as Error).message}\n`,
     );
-    sessionLogFile = null;
+    logEnabled = false;
   }
 }
 
 function debug(message: string): void {
-  writeLog("debug", message);
+  writeLog("info", message);
   if (verbose) {
     process.stderr.write(`${COMMAND_NAME}: ${message}\n`);
   }
 }
 
 function warn(message: string): void {
-  writeLog("warning", message);
+  writeLog("warn", message);
   process.stderr.write(`${COMMAND_NAME}: warning: ${message}\n`);
 }
 
@@ -726,7 +713,7 @@ Options:
 Files:
   Configuration   ${path.relative(REPO_ROOT, DEFAULT_CONFIG_FILE)}
   Rofi            ${path.relative(REPO_ROOT, ROFI_CONFIG)}
-  Logs            ~/.logs/browser-starter/YYYYMMDD-HHMMSS.log (one file for each --menu or --launch)
+  Log             ~/.logs/YYYYMMDD.log (slug browser-starter; each step of --menu and --launch)
 
 Examples:
   ${COMMAND_NAME} --list-profiles

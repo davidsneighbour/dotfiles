@@ -194,7 +194,7 @@ Signal windows with class `signal` receive the Lucide messages-square workspace 
 
 * The menu uses the shared `configs/session/rofi/config.rasi`, so it has the same theme, header image, centred position, and 15-second timeout as the other Rofi menus. `Ctrl+Shift+Alt+B` again or `Escape` closes it. While it is open, Rofi holds the keyboard, so i3 does not start a second menu. In the Rofi arguments this key is `Control+Alt+B`, because Rofi reads `Shift+b` as `B`; `Control+Shift+Alt+b` never matches.
 * Each start gets its own workspace: the controller runs `workspaces.py launch-command --icon <profile icon> -- google-chrome-stable --profile-directory=<folder>`, which creates the next dynamic workspace (10+) with the profile icon, switches to it, and starts Chrome there. Chrome is one process for all profiles, and the new window opens on the workspace that has focus when it appears.
-* Logs: `~/.logs/browser-starter/YYYYMMDD-HHMMSS.log`, one file for each run that logs something. Errors also show as a dunst notification.
+* Logs: the shared daily logfile `~/.logs/YYYYMMDD.log` (slug `browser-starter`). Errors also show as a dunst notification.
 * Validate without opening a window: `configs/session/browser-starter/browser-starter.ts --check` and `npm run test:browser-starter`.
 
 Full description: [`configs/session/browser-starter/README.md`](configs/session/browser-starter/README.md).
@@ -294,7 +294,6 @@ shellcheck  dev-only             (lints the session scripts)
 ```text
 ~/.logs/YYYYMMDD.log          Shared daily logfile of all scripts
 ~/.logs/YYYYMMDD-polybar.log  Polybar (configs/session/polybar/launch.sh)
-~/.logs/browser-starter/  Browser starter menu (configs/session/browser-starter/)
 ~/.xsession-errors    General X session stderr
 ```
 

@@ -10,6 +10,8 @@ Parent index: [`../INDEX.md`](../INDEX.md).
 
 Porkbun API inspector. Lists domains or gathers metadata, nameservers, DNS, forwards, glue, and SSL information for one domain.
 
+The raw JSON goes to `~/.logs/api/porkbun-dump-*.json`. The run is logged to `~/.logs/YYYYMMDD.log` with the slug `api/porkbun`.
+
 CLI option notes:
 
 * --domain DOMAIN — inspect one domain.

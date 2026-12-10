@@ -8,6 +8,7 @@ All log-producing code writes to the one shared logfile per day, `~/.logs/YYYYMM
 
 * Bash: source `bashrc/lib/00-core/dnb-core-log.bash`, set `DNB_LOG_SLUG` (`area` or `area/name`, for example `cron/repo-update`), and use `dnb_log` for messages and `dnb_log_stdin` for captured command output. Never append to the logfile with `>>`, `tee -a`, or `2>>`: only the library and `dnb-log` lock the file.
 * Cron jobs, pipes, and other languages: use `bashrc/helpers/dnb-log` (`--message`, `--stdin`, or `--run -- COMMAND`).
+* Node and TypeScript: import `dnbLog` and `dnbLogPath` from `bashrc/helpers/_lib/dnb-log.ts`. Each entry starts a short Bash process, so write captured output as one block, not one entry per line.
 * Show the logfile path with `dnb_log_init` (Bash) or `dnb-log --path`.
 * Exception for very large output: `DNB_LOG_SUFFIX=NAME` writes to `~/.logs/YYYYMMDD-NAME.log` with the same format and locking. Only Polybar (`polybar`) and msgvault sync (`msgvault`) use it; ask before you add another suffix.
 * Tests set `DNB_LOG_DIR` or `DNB_LOG_FILE` to a temporary location.

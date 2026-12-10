@@ -62,7 +62,7 @@ Verified on 4 October 2026: the locutus Dotbot profile defines stable IDs `git-c
 ### Next actions
 
 1. Manual collection is ready: use the commands in [README.md](README.md) with `config.local.json` and `state/catalogue.sqlite`.
-2. The wider scope is approved and configured. Review the expanded reports and observe consecutive daily executions in `~/.logs/git-collection/`. Optional file enrichment continues in bounded batches.
+2. The wider scope is approved and configured. Review the expanded reports and observe consecutive daily executions in `~/.logs/YYYYMMDD.log` (slug `git-collection`). Optional file enrichment continues in bounded batches.
 3. If Obsidian reports are wanted, the user supplies an owned vault subfolder and authorises that destination. Generated local reports already exist inside this folder and can be regenerated safely.
 
 ### Milestone 1 — specification and data model

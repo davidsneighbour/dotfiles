@@ -68,7 +68,7 @@ Posthaste can use this script as its optional browser launcher with `--browser "
 
 ## Logs and errors
 
-Each run with `--menu` or `--launch` writes `~/.logs/browser-starter/YYYYMMDD-HHMMSS.log` when it has something to log. Configuration errors and failed starts also show a desktop notification, because the key binding has no terminal.
+Each run with `--menu` or `--launch` logs its steps to the shared daily logfile `~/.logs/YYYYMMDD.log` (slug `browser-starter`). Configuration errors and failed starts also show a desktop notification, because the key binding has no terminal.
 
 ## Validation
 

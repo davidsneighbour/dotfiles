@@ -12,7 +12,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { collect } from "../src/collector.ts";
@@ -379,6 +379,9 @@ test("CLI validates flags and emits usable status, search, discovery, and snapsh
 
 test("daily runner logs consecutive scans, reports failures, and rejects unavailable log directories", async () => {
   const root = mkdtempSync(join(tmpdir(), "git-collection-daily-"));
+  const logOptions = {
+    env: { ...process.env, DNB_LOG_DIR: join(root, ".logs") },
+  };
   try {
     const repository = join(root, "repo");
     createRepository(repository);
@@ -386,34 +389,42 @@ test("daily runner logs consecutive scans, reports failures, and rejects unavail
     writeFileSync(config, JSON.stringify({ roots: [repository], maxDepth: 0 }));
     const database = join(root, "catalogue.sqlite");
     const output = join(root, "reports");
-    const first = await runDaily({ config, database, output }, root);
+    const first = await runDaily({ config, database, output }, logOptions);
     assert.equal(first.code, 0);
-    assert.match(readFileSync(first.logPath, "utf8"), /Running reports/);
-    assert.equal(
-      first.logPath.startsWith(join(root, ".logs/git-collection/")),
-      true,
-    );
-    assert.match(first.logPath.split("/").at(-1) ?? "", /^\d{8}-\d{6}\.log$/);
-    assert.match(readFileSync(first.logPath, "utf8"), /"commitsAdded": 1/);
-    assert.equal(statSync(first.logPath).mode & 0o777, 0o600);
-    const second = await runDaily({ config, database }, root);
+    assert.equal(dirname(first.logPath), join(root, ".logs"));
+    assert.match(basename(first.logPath), /^\d{8}\.log$/);
+    const firstLog = readFileSync(first.logPath, "utf8");
+    assert.match(firstLog, /success \[git-collection\] \$ reports --output /);
+    assert.match(firstLog, /"commitsAdded": 1/);
+    const second = await runDaily({ config, database }, logOptions);
     assert.equal(second.code, 0);
     assert.match(
       readFileSync(second.logPath, "utf8"),
       /"repositoriesChanged": 0/,
     );
-    const third = await runDaily({ config, database }, root);
+    const third = await runDaily({ config, database }, logOptions);
     assert.equal(third.code, 0);
     const failed = await runDaily(
       { config: join(root, "missing.json"), database },
-      root,
+      logOptions,
     );
     assert.equal(failed.code, 1);
-    assert.match(readFileSync(failed.logPath, "utf8"), /missing.json/);
+    const failedLog = readFileSync(failed.logPath, "utf8");
+    assert.match(
+      failedLog,
+      /error {3}\[git-collection\] \$ scan --all \(exit 1\)/,
+    );
+    assert.match(failedLog, /missing.json/);
     const blocked = join(root, "blocked");
-    mkdirSync(join(blocked, ".logs"), { recursive: true });
-    writeFileSync(join(blocked, ".logs", "git-collection"), "Not a directory");
-    await assert.rejects(runDaily({ config, database }, blocked), /EEXIST/);
+    mkdirSync(blocked, { recursive: true });
+    writeFileSync(join(blocked, ".logs"), "Not a directory");
+    await assert.rejects(
+      runDaily(
+        { config, database },
+        { env: { ...process.env, DNB_LOG_DIR: join(blocked, ".logs") } },
+      ),
+      /cannot create/,
+    );
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

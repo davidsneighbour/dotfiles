@@ -28,6 +28,20 @@ Bash helpers are standalone helper commands unless noted otherwise. Several Type
 
 ## Top-level helper files
 
+### `dnb-log`
+
+Writes entries to the shared daily logfile `~/.logs/YYYYMMDD.log` (format `Dec06 06:25:48 success [slug] text`; a multi-line text becomes a block between two lines of 80 `#` characters). It uses `dnb_log` from `bashrc/lib/00-core/dnb-core-log.bash`, so the format and the `flock` are the same as in Bash scripts. Cron jobs, pipes, and the Node module [`_lib/dnb-log.ts`](./_lib/DOCUMENTATION.md) use it.
+
+CLI option notes:
+
+* --message TEXT writes one entry. --stdin [--title TEXT] reads standard input as one block. --run -- COMMAND runs a command, logs its output, and exits with its status. --path prints the path of today's logfile.
+* --slug SLUG (default `DNB_LOG_SLUG`), --level LEVEL, --verbose, --quiet.
+* `DNB_LOG_DIR`, `DNB_LOG_FILE`, and `DNB_LOG_SUFFIX` change the target file.
+
+Functions/methods defined:
+
+* `print_help`
+
 ### `dotfiles`
 
 Dotbot wrapper that runs a selected `configs/dotbot/config*.yaml` profile via the brew-installed `dotbot` binary.

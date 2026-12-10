@@ -3,17 +3,20 @@
 /**
  * Porkbun TypeScript domain info fetcher
  * Fetches metadata, name servers, DNS records, URL forwards, glue records, SSL info.
- * Logs raw JSON output to file and prints a human-readable summary.
+ * Writes the raw JSON output to ~/.logs/api/porkbun-dump-*.json, logs the run
+ * to the shared daily logfile ~/.logs/YYYYMMDD.log (slug api/porkbun), and
+ * prints a human-readable summary.
  */
 
 /**
  * @see https://porkbun.com/api/json/v3/documentation
  */
 
-import { appendFile, mkdir, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import https from "node:https";
 import os from "node:os";
 import path from "node:path";
+import { dnbLog, dnbLogPath } from "../_lib/dnb-log.ts";
 
 const API_BASE = "https://api.porkbun.com/api/json/v3";
 const LOG_DIR = path.join(os.homedir(), ".logs", "api");
@@ -424,15 +427,11 @@ async function writeRunArtifacts(
 ): Promise<{ logFile: string; jsonDumpFile: string }> {
   await ensureLogDir();
   const ts = timestampNow();
-  const logFile = path.join(LOG_DIR, `porkbun-${ts}.log`);
+  const logFile = dnbLogPath();
   const jsonDumpFile = path.join(LOG_DIR, `porkbun-dump-${ts}.json`);
 
   await writeFile(jsonDumpFile, JSON.stringify(data, null, 2), "utf8");
-  await appendFile(
-    logFile,
-    `[${new Date().toISOString()}] Wrote JSON dump to ${jsonDumpFile}\n`,
-    "utf8",
-  );
+  dnbLog("api/porkbun", "info", `Wrote JSON dump to ${jsonDumpFile}`);
 
   return { logFile, jsonDumpFile };
 }

@@ -44,4 +44,4 @@ Discovery JSON defaults to `~/.config/git-collection/config.json`. It requires n
 
 Backup and rebuild require explicit new destination files. SQLite's backup API creates consistent snapshots, which are verified before being published without replacing an existing file. A rebuild publishes only a fully scanned and verified replacement. Snapshot restoration preserves retained metadata; rebuilding from refs cannot restore unreachable or pruned history.
 
-The daily runner writes UTC-named logs under `~/.logs/git-collection/`. Reports use an explicit owned output directory and a manifest for stale-file removal. The implementation has not installed discovery configuration, a daily schedule, or Obsidian integration outside this folder.
+The daily runner logs to the shared daily logfile `~/.logs/YYYYMMDD.log` (slug `git-collection`). Reports use an explicit owned output directory and a manifest for stale-file removal. The implementation has not installed discovery configuration, a daily schedule, or Obsidian integration outside this folder.

@@ -63,7 +63,7 @@ node tools/git-collection/src/cli.ts reindex --database tools/git-collection/sta
 
 ## Daily operation
 
-The daily runner uses the same collector, records summaries, and writes UTC-named logs under `~/.logs/git-collection/YYYYMMDD-HHMMSS.log`. Successful execution is quiet unless `--verbose` is supplied. Failure prints the log path and returns a non-zero exit code. Rerun the same command after fixing the cause reported in the log:
+The daily runner uses the same collector, records summaries, and writes one entry for each stage (`scan`, `enrich`, `reports`) with its output to the shared daily logfile `~/.logs/YYYYMMDD.log` (slug `git-collection`). It stops before any work when the logfile cannot be written. Successful execution is quiet unless `--verbose` is supplied. Failure prints the log path and returns a non-zero exit code. Rerun the same command after fixing the cause reported in the log:
 
 ```bash
 node tools/git-collection/src/daily.ts --config tools/git-collection/config.local.json --database tools/git-collection/state/catalogue.sqlite --verbose
