@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.46.2](https://github.com/davidsneighbour/dotfiles/compare/v2.46.1...v2.46.2) (2026-12-10)
+
+### Refactor
+
+* **bashrc:** move data files out of the log folder ([a854cd0](https://github.com/davidsneighbour/dotfiles/commit/a854cd0ea190bc5ad8f6fbc44440a3ce41296692)), references [#654](https://github.com/davidsneighbour/dotfiles/issues/654)
+
+### Build
+
+* **deps:** override css-what and minimatch for security fixes ([9af065c](https://github.com/davidsneighbour/dotfiles/commit/9af065ccad2e30c1ae8fe7315c6fde8706995d98)), references [#337](https://github.com/davidsneighbour/dotfiles/issues/337) [#334](https://github.com/davidsneighbour/dotfiles/issues/334)
+
 ## [2.46.1](https://github.com/davidsneighbour/dotfiles/compare/v2.46.0...v2.46.1) (2026-12-10)
 
 ### Fix
