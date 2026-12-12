@@ -88,7 +88,6 @@ User-triggered programs:
 | --- | --- | --- |
 | Rofi launcher | bare `Super_L` release, `$mod+Shift+d`, `$mod+d` | `rofi -show drun -config configs/session/i3/rofi.rasi` (see "Rofi") |
 | Terminal | `$mod+Return` | `$terminal` (`terminator`) |
-| Browser starter | `Ctrl+Shift+Alt+B` | `configs/session/browser-starter/browser-starter.ts --menu` (see "Browser starter") |
 
 ## Keybinding architecture
 
@@ -191,16 +190,9 @@ Signal windows with class `signal` receive the Lucide messages-square workspace 
 * `launch.sh` runs `pkill -u "$UID" -x polybar` before it starts the bar, so `i3-msg restart` never leaves duplicate bars. This kills every Polybar process of the user on every display; do not run a second Polybar instance (for example in Xephyr) at the same time.
 * Safe non-rendering checks: `polybar -c configs/session/polybar/config.ini --list-monitors`, `polybar -c configs/session/polybar/config.ini -d modules-left i3bar`, and `polybar -c configs/session/polybar/config.ini -d modules-right i3bar`. The `-d` commands only dump configured values and exit. Use `configs/session/polybar/launch.sh` inside the i3 session to start or restart the real bar.
 
-## Browser starter
+## Browser menu
 
-`Ctrl+Shift+Alt+B` runs `configs/session/browser-starter/browser-starter.ts --menu`. It shows a Rofi menu with one row for each Chrome profile in `configs/session/browser-starter/browser-starter.toml`. Keys `1` to `9` and `0` start row 1 to 10 at once; arrow keys, typing, the mouse, and `Enter` also work. A row runs `google-chrome-stable --profile-directory=<folder>` with Chrome's normal user data folder (`~/.config/google-chrome`), so it uses the existing profiles; Chrome creates a missing profile folder on first start.
-
-* The menu uses the shared `configs/session/rofi/config.rasi`, so it has the same theme, header image, centred position, and 15-second timeout as the other Rofi menus. `Ctrl+Shift+Alt+B` again or `Escape` closes it. While it is open, Rofi holds the keyboard, so i3 does not start a second menu. In the Rofi arguments this key is `Control+Alt+B`, because Rofi reads `Shift+b` as `B`; `Control+Shift+Alt+b` never matches.
-* Each start gets its own workspace: the controller runs `workspaces.py launch-command --icon <profile icon> -- google-chrome-stable --profile-directory=<folder>`, which creates the next dynamic workspace (10+) with the profile icon, switches to it, and starts Chrome there. Chrome is one process for all profiles, and the new window opens on the workspace that has focus when it appears.
-* Logs: the shared daily logfile `~/.logs/YYYYMMDD.log` (slug `browser-starter`). Errors also show as a dunst notification.
-* Validate without opening a window: `configs/session/browser-starter/browser-starter.ts --check` and `npm run test:browser-starter`.
-
-Full description: [`configs/session/browser-starter/README.md`](configs/session/browser-starter/README.md).
+The GNOME shortcut `Ctrl+Shift+Alt+B` opens `configs/workspace/rofi/browsers.py`, which lists existing local Chrome profiles and opens a new window for the selected profile.
 
 ## Background
 
@@ -375,4 +367,3 @@ The Polybar integration enables `status --remind` and polls every 60 seconds for
 
 On locutus, the host Dotbot profile links `tools/accounting/send-to-accounting` to `~/.local/bin/send-to-accounting` and `~/.local/share/nautilus/scripts/Send to accounting`, without replacing existing entries. Thunar’s managed `uca.xml` passes `%F` to the command. Copies use the local execution month; each file reports its full target path through dunst, with an asynchronous Open folder action when supported. See [the accounting guide](tools/accounting/README.md) for safe test roots and limitations.
 
-The browser starter also accepts `--browser LABEL --url URL` for a non-interactive launch by exact configured label. `--launch DIRECTORY` remains supported, with an optional URL. See [the browser starter guide](configs/session/browser-starter/README.md).
