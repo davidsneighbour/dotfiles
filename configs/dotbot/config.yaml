@@ -47,6 +47,7 @@
     ~/.git-templates: configs/workspace/git/.git-templates
     ~/.config/gh: configs/workspace/git/gh
     ~/.config/github-label-manager: configs/workspace/git/github-label-manager
+    ~/.config/eza/theme.yml: configs/workspace/eza/theme.yml
 
     ~/.config/vale/.vale.ini: configs/workspace/vale.ini
     ~/.local/share/vale/styles/config/vocabularies/Local: configs/workspace/vale/vocabularies/Local
