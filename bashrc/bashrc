@@ -184,9 +184,10 @@ unset FILE
 export STARSHIP_CACHE="${HOME}/.cache/starship"
 export STARSHIP_CONFIG="${HOME}/.config/starship.toml"
 
-# Check if we are running the first time or being reloaded
-if [[ -z "${BASHRC_LOADED}" ]]; then
-  export BASHRC_LOADED=true
+# Initialise once per shell, even when a parent exported the old marker.
+if [[ "${BASHRC_LOADED_PID:-}" != "${BASHPID}" ]]; then
+  BASHRC_LOADED_PID="${BASHPID}"
+  export -n BASHRC_LOADED_PID
   if command -v starship >/dev/null 2>&1; then
     eval "$(starship init bash)"
   elif [[ -n "${DNB_VERBOSE}" ]]; then
