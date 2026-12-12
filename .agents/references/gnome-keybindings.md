@@ -8,6 +8,8 @@ Ctrl+Shift+W is registered as `<Primary><Shift>w` at `/org/gnome/settings-daemon
 
 The picker uses Rofi through the X11 compatibility layer with `-normal-window`, `-steal-focus`, and `-click-to-exit`. Its theme is in `configs/workspace/rofi/`. A selection opens VS Code with `--new-window`.
 
+Ctrl+Shift+Alt+B opens the Chrome profile picker in `configs/workspace/rofi/browsers.py`. It lists existing local Chrome profiles and opens the selected profile in a new window on the current workspace. Dotbot registers the shortcut.
+
 ## Inspect and verify
 
 List registered custom shortcuts:

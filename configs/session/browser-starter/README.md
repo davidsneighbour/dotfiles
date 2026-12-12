@@ -1,5 +1,8 @@
 # Browser starter
 
+> [!IMPORTANT]
+> This describes the old i3 browser starter. The GNOME shortcut uses `configs/workspace/rofi/browsers.py` and reads the Chrome profiles on the current workstation.
+
 `Ctrl+Shift+Alt+B` opens a Rofi menu with one row for each Chrome profile. Press `1` to `9` or `0` to start row 1 to 10 at once, or select a row with the arrow keys, by typing part of its name, or with the mouse, and press `Enter`. The profile opens in a new Chrome window on its own, new i3 workspace, with the profile icon as the workspace icon. `Ctrl+Shift+Alt+B` again, `Escape`, or 15 seconds without input closes the menu.
 
 ## Files
