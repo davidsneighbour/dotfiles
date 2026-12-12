@@ -1,11 +1,14 @@
 <!-- markdownlint-disable-next-line title-case-style -->
 # SESSION.md
 
-Authoritative technical reference for how the graphical desktop session on this workstation is assembled and started. This is operational documentation for agents and maintainers, not a user-facing guide — see `README.md` for that.
+> [!IMPORTANT]
+> This file describes the **old i3 desktop setup** and is mostly outdated. The workstation now uses **GNOME on Wayland**. Treat the i3 details below as historical reference, and verify current behaviour before using them.
+
+This is an operational reference for the previous graphical desktop session. See `README.md` for the user-facing guide.
 
 Read this file (and `AGENTS.md`) before changing anything that affects i3, Polybar, Rofi, X11/Xorg, LightDM/session selection, startup scripts, environment setup, wallpaper/background, notifications, compositor, monitors, input sharing, workspace behaviour, window assignment, screen locking, suspend/logout controls, or related session services. **Any such change must update this file in the same change.**
 
-The desktop session is i3. XFCE is installed on the host but is not configured by this repository; all graphical desktop features target i3.
+The previous desktop session used i3. XFCE was installed on that host but was not configured by this repository.
 
 ## Display manager and available sessions
 
