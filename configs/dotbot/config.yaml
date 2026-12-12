@@ -40,6 +40,10 @@
 
     ~/.face.icon: configs/workspace/face.icon
     ~/.face: configs/workspace/face.icon
+    ~/.hidden: configs/workspace/.hidden
+    ~/.pam_environment: configs/workspace/.pam_environment
+    ~/.config/user-dirs.dirs: configs/workspace/user-dirs.dirs
+    ~/.config/dmarcery.toml: configs/workspace/dmarcery.toml
 
     ~/.gitignore: configs/workspace/git/global.gitignore
     ~/.gitmessage: configs/workspace/git/.gitmessage

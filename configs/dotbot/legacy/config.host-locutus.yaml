@@ -20,7 +20,7 @@
     # `nvm install`. Only locutus gets the global toolset.
     ~/.nvm/default-packages: configs/session/npm/default-packages
     # dmarc CLI configuration; the CLI itself is linked further below.
-    ~/.config/dmarcery.toml: configs/session/dmarcery.toml
+    ~/.config/dmarcery.toml: configs/workspace/dmarcery.toml
 
 # Preserve existing files and links at these paths; conflicts require review.
 - link:
@@ -99,10 +99,10 @@
       command: ${HOME}/.dotfiles/bashrc/cronjobs/synch_downloads.sh
     - state: absent
       cron: 5 */6 * * *
-      command: ${HOME}/.dotfiles/bashrc/cronjobs/git_updates.sh --config ${HOME}/.dotfiles/configs/session/repository_updates.toml --verbose >> "$HOME/.logs/cron/repo-update-$(date +\%Y\%m\%d-\%H\%M\%S).log" 2>&1
+      command: ${HOME}/.dotfiles/bashrc/cronjobs/git_updates.sh --config ${HOME}/.dotfiles/configs/workspace/repository_updates.toml --verbose >> "$HOME/.logs/cron/repo-update-$(date +\%Y\%m\%d-\%H\%M\%S).log" 2>&1
     - id: repo-update
       cron: 5 */6 * * *
-      command: ${HOME}/.dotfiles/bashrc/helpers/dnb-log --slug cron/repo-update --run -- ${HOME}/.dotfiles/bashrc/cronjobs/git_updates.sh --config ${HOME}/.dotfiles/configs/session/repository_updates.toml --verbose
+      command: ${HOME}/.dotfiles/bashrc/helpers/dnb-log --slug cron/repo-update --run -- ${HOME}/.dotfiles/bashrc/cronjobs/git_updates.sh --config ${HOME}/.dotfiles/configs/workspace/repository_updates.toml --verbose
 
     - state: absent
       cron: "0 * * * *"

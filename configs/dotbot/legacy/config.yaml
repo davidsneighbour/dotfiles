@@ -41,7 +41,7 @@
     # system setup
     ~/.face.icon: configs/session/face.icon
     ~/.face: configs/session/face.icon
-    ~/.config/user-dirs.dirs: configs/session/user-dirs.dirs
+    ~/.config/user-dirs.dirs: configs/workspace/user-dirs.dirs
 
     # i3 session
     ~/.config/dunst: configs/session/dunst
@@ -58,8 +58,8 @@
     ~/.nvmrc: .nvmrc
     ~/.editorconfig: .editorconfig
     ~/.fixpackrc: .fixpackrc
-    ~/.hidden: configs/session/.hidden
-    ~/.pam_environment: configs/session/.pam_environment
+    ~/.hidden: configs/workspace/.hidden
+    ~/.pam_environment: configs/workspace/.pam_environment
     ~/.config/sublime-merge: configs/session/sublime-merge
     ~/.config/sublime-text: configs/session/sublime-text
     ~/.config/filezilla: configs/session/filezilla
