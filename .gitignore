@@ -16,7 +16,8 @@ __pycache__/
 bashrc/helpers/linker.sh
 /logs
 
-.claude/skills
+.claude/skills/*
+!.claude/skills/vocab-manager
 /protected/
 
 # Created by https://www.toptal.com/developers/gitignore/api/node,intellij+all,phpstorm+all,macos
