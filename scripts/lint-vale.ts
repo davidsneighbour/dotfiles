@@ -234,7 +234,7 @@ async function main(): Promise<void> {
   }
 
   console.error(
-    `\n${String(newFindings.length)} Vale error(s) on changed lines. Fix them, or add accepted words to configs/session/vale/vocabularies/Local/accept.txt.`,
+    `\n${String(newFindings.length)} Vale error(s) on changed lines. Fix them, or add accepted words to configs/workspace/vale/vocabularies/Local/accept.txt.`,
   );
   process.exitCode = 1;
 }

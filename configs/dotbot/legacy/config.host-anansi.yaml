@@ -1,0 +1,18 @@
+---
+- defaults:
+    link:
+      create: true
+      force: false
+      relink: false
+
+- link:
+    ~/.face.icon: configs/workspace/face.icon
+    ~/.face: configs/workspace/face.icon
+    ~/.gitignore: configs/workspace/git/global.gitignore
+    ~/.gitmessage: configs/workspace/git/.gitmessage
+    ~/.gitconfig: configs/workspace/git/.gitconfig
+    ~/.git-templates: configs/workspace/git/.git-templates
+    ~/.config/gh: configs/workspace/git/gh
+    ~/.config/github-label-manager: configs/workspace/git/github-label-manager
+    ~/.config/vale/.vale.ini: configs/workspace/vale.ini
+    ~/.local/share/vale/styles/config/vocabularies/Local: configs/workspace/vale/vocabularies/Local

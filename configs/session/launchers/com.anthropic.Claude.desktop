@@ -3,21 +3,20 @@ Name=Claude
 Comment=Desktop application for Claude.ai
 GenericName=AI Assistant
 Keywords=AI;Chat;Assistant;Claude;Code;LLM;
-Exec=/home/patrick/.dotfiles/configs/session/i3/workspaces/workspaces.py launch --application claude
+Exec=claude-desktop %U
 Icon=claude-desktop
 Type=Application
 StartupNotify=true
 # Matches the Wayland app_id / X11 WM_CLASS Chromium derives from
 # package.json desktopName, so docks group windows under this entry.
 StartupWMClass=com.anthropic.Claude
-# second-instance just focuses mainWindow; suppress GNOME's default "New Window" item
+# Suppress GNOME's default "New Window" item: it would only focus the main window
 SingleMainWindow=true
 Categories=Utility;Development;
 MimeType=x-scheme-handler/claude;application/vnd.anthropic.mcpb;application/vnd.anthropic.skill;
 TryExec=claude-desktop
-Actions=NewChat;NewCode;ContinueLast;NeedsInput;
-# No X-Claude-Generated=true marker: without it, the Claude desktop app treats
-# this file as user-owned and does not overwrite it at start.
+Actions=NewChat;NewCode;new-window;ContinueLast;NeedsInput;
+X-Claude-Generated=true
 
 [Desktop Action NewChat]
 Name=New Chat
@@ -26,6 +25,10 @@ Exec=claude-desktop "claude://claude.ai/new?surface=chat&source=desktop_action"
 [Desktop Action NewCode]
 Name=New Claude Code Session
 Exec=claude-desktop "claude://code/new?source=desktop_action"
+
+[Desktop Action new-window]
+Name=New Window
+Exec=claude-desktop "claude://code/new?window=new&source=desktop_action"
 
 [Desktop Action ContinueLast]
 Name=Continue Last Claude Code Session

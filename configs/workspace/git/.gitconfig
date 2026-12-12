@@ -306,6 +306,6 @@ usePathWalk = true
 # conditional includes based on the remote URL
 # GitHub overrides Gitlab if both match
 [includeIf "gitdir:/home/patrick/github.com/"]
-path = /home/patrick/.dotfiles/configs/git/github.gitconfig
+path = /home/patrick/.dotfiles/configs/workspace/git/github.gitconfig
 [includeIf "gitdir:/home/patrick/gitlab.com/"]
-path = /home/patrick/.dotfiles/configs/git/gitlab.gitconfig
+path = /home/patrick/.dotfiles/configs/workspace/git/gitlab.gitconfig

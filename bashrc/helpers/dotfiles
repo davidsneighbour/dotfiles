@@ -73,17 +73,23 @@ ensure_dotbot_ready() {
   fi
 }
 
-# Refuse to run when a regular file replaced one of the AI config links. The
-# AI profile links with force: false, so Dotbot would also stop at that file;
-# this check stops earlier and explains how to merge the file into the
-# repository copy. A missing or wrong link is fine here: Dotbot fixes it.
+# Report regular files at AI config link paths before running Dotbot.
+# Allow replacement when the active AI profile explicitly enables force.
 ensure_ai_config_links_safe() {
   local checkup="${REPO_ROOT}/tools/system-checkup/system-checkup"
   local output=''
   local rc=0
+  local config_path=''
 
   output="$("${checkup}" --check 40-ai-config-links 2>&1)" || rc="${?}"
   if [[ "${rc}" -eq 3 ]]; then
+    for config_path in "$@"; do
+      if [[ "${config_path}" == "${CONFIGS_DIR}/config.ai.yaml" ]] &&
+        awk '/^- defaults:/{defaults=1; next} defaults && /^- /{exit 1} defaults && /^    link:/{link=1; next} link && /^      force: true[[:space:]]*$/{found=1; exit} END{if (!found) exit 1}' "${config_path}"; then
+        dnb_log warning "AI config files include regular files that the forced AI profile can replace."
+        return 0
+      fi
+    done
     dnb_log error "AI config files are no longer links; merge them before running Dotbot:"
     printf '%s\n' "${output}" >&2
     exit 1
@@ -280,8 +286,6 @@ run_dotbot_with_config() {
   fi
 
   ensure_dotbot_ready
-  ensure_ai_config_links_safe
-
   export HOSTNAME
   HOSTNAME="$(hostname)"
 
@@ -289,6 +293,7 @@ run_dotbot_with_config() {
   if ! resolve_included_config_paths "${config_path}" config_paths; then
     exit 1
   fi
+  ensure_ai_config_links_safe "${config_paths[@]}"
 
   dnb_log info "Running dotbot with config: ${config_paths[*]}"
 

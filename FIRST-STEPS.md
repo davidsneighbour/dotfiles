@@ -1,0 +1,74 @@
+# First steps on a new workstation
+
+This list records the setup used on anansi during the Ubuntu and Wayland migration. Add manual steps and corrections as the setup progresses.
+
+The previous Patrick profile is now at `/home/patrick/backup`. Its former location was `/home/patrick.pre-wayland`.
+
+1. Install Ubuntu, create the user account, and make the dotfiles repository available. Keep the previous home directory and private data available for recovery. See [MIGRATION.md](MIGRATION.md) for this migration's details.
+2. Restore the private dotfiles repository to `protected/` and check that its required files are available. It contains private configuration and keys.
+3. `sudo apt update && sudo apt upgrade && sudo apt autoremove`
+4. `sudo apt install curl gnupg gimp inkscape net-tools build-essential eza deskflow rofi git gnome-shell-extension-prefs  gnome-shell-extension-manager gnome-tweaks`
+5. install Google Chrome (via google.com/chrome), ChatGPT (via chatgpt.com/download), Claude (via claude.com/download), Enpass via enpass.com/download - if required, run `sudo apt install -f` to fix things
+6. re-run update && upgrade && autoremove
+7. `sudo apt modernize-sources`
+8. run all four and login/configure once
+9. Install Homebrew `/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"`
+10. Add the Sass and Dart taps, trust the required formulae, and install the tools.
+
+   ```bash
+   brew tap sass/sass
+   brew tap dart-lang/dart
+   brew trust --formula sass/sass/sass dart-lang/dart/dart
+   brew install bat biome dotbot fzf git-delta glow gmailctl gum llmfit lychee osv-scanner sass/sass/sass shellcheck snitch typos-cli vale yamllint zizmor
+   ```
+
+ 1. Install nvm and Node.js, and make Node and npm available in the terminal. Anansi uses Node 26.
+    `curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash`
+ 2. Run `bashrc/helpers/dotfiles` from the repository. The current configuration runs the main, protected, and AI profiles in that order. It can replace existing files and directories. The AI profile also restores and links tracked third-party skills.
+ 3. Run `bashrc/helpers/skillz` to link skills from the local skillwerk repository for Claude, Codex, and other agents.
+ 4. Install the Codex CLI for the active Node version with `npm install -g @openai/codex@latest`. Check it with `codex --version`.
+ 5. `vale sync`
+ 6. Install Docker Engine from Docker's apt repository. See [Install using the apt repository](https://docs.docker.com/engine/install/ubuntu/#install-using-the-repository) and [Linux post-installation steps](https://docs.docker.com/engine/install/linux-postinstall/). Ubuntu 26.10 is supported; the repository suite is `stonking`.
+
+    ```bash
+    # remove conflicting distribution packages
+    sudo apt remove $(dpkg --get-selections docker.io docker-compose docker-compose-v2 docker-doc docker-buildx podman-docker containerd runc | cut -f1)
+    sudo apt autoremove
+
+    # add Docker's GPG key and repository
+    sudo apt update
+    sudo apt install ca-certificates curl
+    sudo install -m 0755 -d /etc/apt/keyrings
+    sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+    sudo chmod a+r /etc/apt/keyrings/docker.asc
+    sudo tee /etc/apt/sources.list.d/docker.sources <<EOF
+    Types: deb
+    URIs: https://download.docker.com/linux/ubuntu
+    Suites: $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}")
+    Components: stable
+    Architectures: $(dpkg --print-architecture)
+    Signed-By: /etc/apt/keyrings/docker.asc
+    EOF
+    sudo apt update
+
+    # install Docker Engine
+    sudo apt install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+
+    # use Docker without sudo (the group can already exist)
+    sudo groupadd docker
+    sudo usermod -aG docker $USER
+    newgrp docker
+    docker run hello-world
+
+    # start Docker on boot (on anansi, both services were already enabled)
+    sudo systemctl enable docker.service
+    sudo systemctl enable containerd.service
+    ```
+
+    Membership in the `docker` group gives root-level access. Log out and in again so that all sessions get the group, not only the `newgrp` shell. If Docker reports `permission denied` for `~/.docker/config.json` after earlier `sudo docker` commands, run `sudo chown "$USER":"$USER" "$HOME/.docker" -R` and `sudo chmod g+rwx "$HOME/.docker" -R`.
+
+    Optional: anansi also has Docker Desktop. It was installed from a downloaded package with `sudo dpkg -i ~/Downloads/docker-desktop-amd64.deb`, followed by `sudo apt install -f` to install missing dependencies.
+
+See [TODO.md](TODO.md) for work still to review. The todo file is local and ignored by Git.
+
+## Manual notes

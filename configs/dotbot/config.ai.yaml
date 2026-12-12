@@ -8,16 +8,12 @@
 # third-party agent skills. Your own skills are not linked here: `skillz`
 # links them (see bashrc/helpers/skillz).
 #
-# force: false for every link. relink: true still repairs a missing or wrong
-# link, but a real file or folder at a link path makes Dotbot stop with an
-# error. With force: true, Dotbot deletes it (shutil.rmtree for a folder), and
-# folders such as ~/.hermes or ~/.ollama can hold gigabytes of local data.
 
 - defaults:
     link:
       create: true
       relink: true
-      force: false
+      force: true
 
 - clean: ["~"]
 
@@ -28,14 +24,6 @@
       path: ${HOME}/github.com/davidsneighbour/dotfiles-protected/ai-configs/claude/settings.json
     ~/.codex/config.toml:
       path: ${HOME}/github.com/davidsneighbour/dotfiles-protected/ai-configs/codex/config.toml
-    ~/.copilot:
-      path: ${HOME}/github.com/davidsneighbour/dotfiles-protected/ai-configs/copilot
-    ~/.gemini:
-      path: ${HOME}/github.com/davidsneighbour/dotfiles-protected/ai-configs/gemini
-    ~/.hermes:
-      path: ${HOME}/github.com/davidsneighbour/dotfiles-protected/ai-configs/hermes
-    ~/.ollama:
-      path: ${HOME}/github.com/davidsneighbour/dotfiles-protected/ai-configs/ollama
     # assistant setup
     ~/.claude/CLAUDE.md:
       path: configs/agents/global-agents-instructions.md
