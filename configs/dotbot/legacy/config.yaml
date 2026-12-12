@@ -53,8 +53,6 @@
     ~/.local/share/applications: configs/session/launchers
 
     # Dedicated Chrome web apps
-    ~/.local/bin/chrome-app: bashrc/helpers/chrome-app
-    ~/.config/chrome-apps/apps: configs/session/chrome-apps/apps
 
     # configs
     ~/.nvmrc: .nvmrc
