@@ -53,3 +53,9 @@
 
     # fonts (before config.protected.yaml, which links its fonts into ~/.fonts/)
     ~/.fonts: configs/fonts
+
+- shell:
+    - description: Register the GNOME VS Code workspace shortcut
+      command: /usr/bin/python3 configs/workspace/rofi/workspaces.py --install-shortcut
+      stdout: true
+      stderr: true
