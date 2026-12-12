@@ -23,9 +23,9 @@ The single source for terminal colours is [`bashrc/lib/00-core/dnb-core-ui-theme
 | Logging | `dnb_log` level colours use the semantic roles automatically. |
 | Glow, bat, delta | Generated assets in `configs/theme/dnb-terminal/`. Run `npm run build:terminal-theme` after palette changes. |
 | Polybar | `${colours.<name>}` from [`configs/session/polybar/configs/01-colours.ini`](../configs/session/polybar/configs/01-colours.ini). |
-| Rofi | `@dnb-<name>` from [`configs/session/rofi/theme.rasi`](../configs/session/rofi/theme.rasi). |
+| Rofi | `@dnb-<name>` from [`configs/workspace/rofi/theme.rasi`](../configs/workspace/rofi/theme.rasi). |
 | i3 root background | `xsetroot` in [`configs/session/i3/configs/session-starts.conf`](../configs/session/i3/configs/session-starts.conf). |
-| Starship | Palette names (`cyan`, `purple`, …) from `[palettes.nosferatu]` in [`configs/session/starship/starship.toml`](../configs/session/starship/starship.toml). |
+| Starship | Palette names (`cyan`, `purple`, …) from `[palettes.nosferatu]` in [`configs/workspace/starship/starship.toml`](../configs/workspace/starship/starship.toml). |
 | i3lock | Variables in the theme block of [`configs/session/i3/lock.sh`](../configs/session/i3/lock.sh). |
 
 Not on this palette: the Sublime Text Dracula package is a vendored upstream theme.
