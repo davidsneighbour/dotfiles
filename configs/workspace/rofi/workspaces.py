@@ -15,20 +15,21 @@ def gsettings(*args):
     return subprocess.run(['gsettings', *args], check=True, text=True, capture_output=True).stdout.strip()
 
 
-def install_shortcut():
+def install_shortcut(name="VS Code workspaces", command=None, binding="<Primary><Shift>w", slug="dotfiles-vscode-workspaces"):
     value = gsettings('get', SCHEMA, 'custom-keybindings')
     paths = ast.literal_eval(value.removeprefix('@as '))
-    command = str(Path(__file__).resolve())
+    command = command or str(Path(__file__).resolve())
     for path in paths:
         schema = f'{CUSTOM}:{path}'
         existing = ast.literal_eval(gsettings('get', schema, 'binding'))
         old_command = ast.literal_eval(gsettings('get', schema, 'command'))
         normalised = existing.lower().replace('<control>', '<primary>')
-        if normalised in ('<primary><shift>w', '<shift><primary>w') and old_command != command:
-            raise RuntimeError('Ctrl+Shift+W is already assigned to another custom shortcut')
-    path = BASE + 'dotfiles-vscode-workspaces/'
+        modifiers = lambda value: sorted(value.replace('<control>', '<primary>').replace('>', '').split('<'))
+        if modifiers(normalised) == modifiers(binding.lower()) and old_command != command:
+            raise RuntimeError(f'{binding} is already assigned to another custom shortcut')
+    path = BASE + slug + '/'
     schema = f'{CUSTOM}:{path}'
-    for key, value in [('name', 'VS Code workspaces'), ('command', command), ('binding', '<Primary><Shift>w')]:
+    for key, value in [('name', name), ('command', command), ('binding', binding)]:
         gsettings('set', schema, key, value)
     if path not in paths:
         paths.append(path)

@@ -59,3 +59,7 @@
       command: /usr/bin/python3 configs/workspace/rofi/workspaces.py --install-shortcut
       stdout: true
       stderr: true
+    - description: Register the GNOME Chrome profile shortcut
+      command: /usr/bin/python3 configs/workspace/rofi/browsers.py --install-shortcut
+      stdout: true
+      stderr: true
