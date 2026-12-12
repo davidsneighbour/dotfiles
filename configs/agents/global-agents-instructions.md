@@ -13,6 +13,10 @@
 * Do not duplicate functionality unnecessarily.
 * Prefer small, maintainable changes.
 
+## Personal names
+
+* `F.W.M.` and `FWM` refer to `Friedrich Wilhelm Murnau`, Patrick's Dot in ChatGPT.
+
 ## Project root convention
 
 Directories directly below `/home/patrick/github.com/davidsneighbour/` are individual project/repository roots.
