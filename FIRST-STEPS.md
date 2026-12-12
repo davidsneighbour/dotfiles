@@ -69,6 +69,8 @@ The previous Patrick profile is now at `/home/patrick/backup`. Its former locati
 
     Optional: anansi also has Docker Desktop. It was installed from a downloaded package with `sudo dpkg -i ~/Downloads/docker-desktop-amd64.deb`, followed by `sudo apt install -f` to install missing dependencies.
 
+ 7. Install Dropbox (completed).
+
 See [TODO.md](TODO.md) for work still to review. The todo file is local and ignored by Git.
 
 ## Manual notes
