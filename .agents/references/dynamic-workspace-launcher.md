@@ -8,9 +8,7 @@ Read this before adding or changing a `dynamic.*` entry in
 `command_launch`/`load_dynamic_applications` in
 `configs/session/i3/workspaces/workspaces.py`, or before wiring a new
 `.desktop` launcher (`configs/session/launchers/*.desktop`) or i3 `bindsym`
-to open a program into its own workspace. Read
-[`i3-keybindings.instructions.md`](../instructions/session/i3-keybindings.instructions.md) too if
-the trigger is a `bindsym`/`exec` line rather than a `.desktop` file.
+to open a program into its own workspace. This is historical i3 guidance.
 
 This mechanism is shared by the VS Code project picker and fixed launchers (see `SESSION.md`'s Rofi section): `workspaces.py launch` switches to a new i3
 workspace numbered 10+ (see `next_dynamic_workspace_number`), labels it
@@ -116,10 +114,7 @@ Two shapes, pick the one that matches how the program should be started:
 * **An i3 `bindsym`** that should offer a picker first (like
   `Ctrl+Shift+W`) — go through `configs/session/rofi/workspaces.sh
   --dynamic-workspace <name>` instead of calling `workspaces.py launch`
-  directly, and follow
-  [`i3-keybindings.instructions.md`](../instructions/session/i3-keybindings.instructions.md)'s
-  quoting rules (wrap the whole invocation in `sh -c '...'` once any env
-  vars or flags are involved — see Mistake 1 there).
+  directly, and check i3 command quoting when arguments or environment variables are involved.
 
 ## Step 4 — validate before treating it as done
 
@@ -132,11 +127,10 @@ python3 configs/session/i3/workspaces/workspaces.py launch --help
 Do not actually fire `launch --application <name>` as a side-effecting
 test unless you intend to open the real program in a real new workspace —
 it has visible effects (creates a new i3 workspace, starts the process).
-If you do need to verify the binding itself (the `bindsym`/`.desktop`
-path, not just the YAML), follow [the runtime verification procedure](i3-keybindings.md).
+Verify the binding in an i3 session if the historical configuration is used again.
 
 ## Step 5 — update docs
 
 * Add the new dynamic launcher to `SESSION.md`'s Rofi/workspace section
   alongside the existing `code` description.
-* If the trigger is a new `bindsym`, update the authoritative table in `docs/i3-keybindings.md` too (required by [the binding rules](../instructions/session/i3-keybindings.instructions.md)).
+* If the trigger is a new `bindsym`, update the authoritative table in `docs/i3-keybindings.md` too.

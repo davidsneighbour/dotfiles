@@ -44,7 +44,7 @@ check_i3_config() {
   fi
   # i3 -C exits 0 on some errors, so its output counts as well. It does not
   # check the commands inside bindings (see
-  # .agents/instructions/session/i3-keybindings.instructions.md).
+  # historical i3 keybinding configuration).
   # Even validation writes an i3 error log. Isolate it from the live session's
   # runtime directory, which may be read-only in a sandbox. The subshell owns
   # cleanup and keeps the caller's environment and traps unchanged.

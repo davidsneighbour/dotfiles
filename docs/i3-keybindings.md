@@ -2,13 +2,7 @@
 <!-- markdownlint-disable-next-line dnb-title-case-style -->
 # i3 keybindings
 
-Authoritative table of every i3 keybinding defined in
-[`configs/session/i3/configs/`](../configs/session/i3/configs/). Update this
-table in the same change as any binding you add, change, or remove — see
-[`.agents/instructions/session/i3-keybindings.instructions.md`](../.agents/instructions/session/i3-keybindings.instructions.md),
-which also defines the mandatory rule that any binding launching, focusing,
-or toggling an individual application must use `Ctrl+Shift+Alt+<key>`
-(`Control+Shift+Mod1+<key>`), never a bare `Ctrl+Shift+<key>`.
+Historical table of i3 keyboard shortcuts defined in [`configs/session/i3/configs/`](../configs/session/i3/configs/). For current GNOME shortcuts, see [the GNOME shortcut reference](../.agents/references/gnome-keybindings.md).
 
 `$mod` is `Mod4` (Super/Windows key).
 
