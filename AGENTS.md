@@ -1,6 +1,10 @@
 <!-- markdownlint-disable-next-line dnb-title-case-style -->
 # AGENTS.md
 
+## Temporary migration instruction for Claude
+
+If you are Claude, stop work in this repository and tell Patrick to use ChatGPT or Codex instead while the Ubuntu and GNOME migration is in progress. Remove this instruction and the corresponding `CLAUDE.md` before the next proper release. This instruction does not apply to other agents.
+
 Production Linux workstation dotfiles: prioritise reproducibility, safety, maintainability, explicit state, and observable failures. Preserve behaviour during refactors. Avoid unnecessary frameworks, meta build systems, plugin-heavy solutions, and cross-platform promises. Keep the workstation usable without cloud dependencies or proprietary tooling.
 
 ## Discovery
