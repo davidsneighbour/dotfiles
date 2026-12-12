@@ -63,7 +63,8 @@ def main():
     entries = projects(Path.home())
     if not entries:
         raise RuntimeError('No projects found in ~/github.com or ~/gitlab.com')
-    result = subprocess.run(['rofi', '-x11', '-dmenu', '-i', '-format', 'i', '-p', 'Select project'], input='\n'.join(label for label, _ in entries) + '\n', text=True, capture_output=True)
+    theme = Path(__file__).resolve().with_name('theme.rasi')
+    result = subprocess.run(['rofi', '-x11', '-normal-window', '-steal-focus', '-click-to-exit', '-theme', str(theme), '-dmenu', '-i', '-format', 'i', '-p', 'Select project'], input='\n'.join(label for label, _ in entries) + '\n', text=True, capture_output=True)
     if result.returncode == 1:
         return 0
     if result.returncode != 0:
