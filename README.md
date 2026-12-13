@@ -43,8 +43,7 @@ See [environment variables and recovery](docs/environment-variables.md) for Varl
 
 ## Desktop session
 
-See [SESSION.md](SESSION.md) for the authoritative reference on how the
-i3/Polybar/Rofi desktop session is assembled and started.
+The workstation uses GNOME on Wayland. See [GNOME keyboard shortcuts](.agents/references/gnome-keybindings.md) for the workspace and browser pickers.
 
 ## LICENSE
 
@@ -64,4 +63,4 @@ See [help-driven completion](bashrc/partials/_completions/README.md) for the man
 
 ## Accounting receipts
 
-[Send to accounting](tools/accounting/README.md) copies local files from Thunar, Nautilus, or the CLI into the current accounting month and reports the destination through dunst.
+[Send to accounting](tools/accounting/README.md) copies local files from Thunar, Nautilus, or the CLI into the current accounting month and reports the destination through desktop notifications.

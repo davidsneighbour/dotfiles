@@ -4,7 +4,7 @@ This list records the setup used on anansi during the Ubuntu and Wayland migrati
 
 The previous Patrick profile is now at `/home/patrick/backup`. Its former location was `/home/patrick.pre-wayland`.
 
-1. Install Ubuntu, create the user account, and make the dotfiles repository available. Keep the previous home directory and private data available for recovery. See [MIGRATION.md](MIGRATION.md) for this migration's details.
+1. Install Ubuntu, create the user account, and make the dotfiles repository available. Keep the previous home directory and private data available for recovery.
 2. Restore the private dotfiles repository to `protected/` and check that its required files are available. It contains private configuration and keys.
 3. `sudo apt update && sudo apt upgrade && sudo apt autoremove`
 4. `sudo apt install curl gnupg gimp inkscape net-tools build-essential eza deskflow rofi git gnome-shell-extension-prefs  gnome-shell-extension-manager gnome-tweaks`
@@ -69,7 +69,18 @@ The previous Patrick profile is now at `/home/patrick/backup`. Its former locati
 
     Optional: anansi also has Docker Desktop. It was installed from a downloaded package with `sudo dpkg -i ~/Downloads/docker-desktop-amd64.deb`, followed by `sudo apt install -f` to install missing dependencies.
 
- 7. Install Dropbox (completed).
+ 7. Install Dropbox `sudo apt install nautilus-dropbox`.
+ 8. Install Sublime Text and Merge
+
+    ```bash
+    wget -qO - https://download.sublimetext.com/sublimehq-pub.gpg | sudo tee /etc/apt/keyrings/sublimehq-pub.asc > /dev/null
+    echo -e 'Types: deb\nURIs: https://download.sublimetext.com/\nSuites: apt/stable/\nSigned-By: /etc/apt/keyrings/sublimehq-pub.asc' | sudo tee /etc/apt/sources.list.d/sublime-text.sources
+    sudo apt update && sudo apt install sublime-text sublime-merge
+    ```
+
+ 9. setup storage drive via fstab
+ 10. install Obsidian (via *.deb file [https://obsidian.md/download](https://obsidian.md/download))
+ 11. `https://github.com/astrada/google-drive-ocamlfuse` - `sudo add-apt-repository ppa:alessandro-strada/ppa && sudo apt update && sudo apt install google-drive-ocamlfuse`
 
 See [TODO.md](TODO.md) for work still to review. The todo file is local and ignored by Git.
 

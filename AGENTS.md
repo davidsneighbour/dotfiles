@@ -1,10 +1,6 @@
 <!-- markdownlint-disable-next-line dnb-title-case-style -->
 # AGENTS.md
 
-## Temporary migration instruction for Claude
-
-If you are Claude, stop work in this repository and tell Patrick to use ChatGPT or Codex instead while the Ubuntu and GNOME migration is in progress. Remove this instruction and the corresponding `CLAUDE.md` before the next proper release. This instruction does not apply to other agents.
-
 Production Linux workstation dotfiles: prioritise reproducibility, safety, maintainability, explicit state, and observable failures. Preserve behaviour during refactors. Avoid unnecessary frameworks, meta build systems, plugin-heavy solutions, and cross-platform promises. Keep the workstation usable without cloud dependencies or proprietary tooling.
 
 ## Discovery
@@ -21,7 +17,7 @@ This is the canonical entry point. Read matching `.agents/instructions/` files b
 * For any Tailscale-related work, including Tailnet connectivity, remote access, and service exposure, read [.agents/references/tailscale.md](.agents/references/tailscale.md).
 * To change the repository header image, or when `.github/images/mainrepo.jpg` changes, use the internal skill [.agents/skills/dnb-repoimage/SKILL.md](.agents/skills/dnb-repoimage/SKILL.md).
 * To add a word to the Vale vocabulary or clean it up, use [.agents/skills/vocab-manager/SKILL.md](.agents/skills/vocab-manager/SKILL.md).
-* Before any graphical desktop work, read [SESSION.md](SESSION.md); update it when documented behaviour changes. Target GNOME on Wayland. Treat the i3 details in SESSION.md as historical.
+* For graphical desktop work, target GNOME on Wayland and update relevant documentation when behaviour changes.
 
 ## Shared rules
 

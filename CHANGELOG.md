@@ -19,7 +19,6 @@
 
 ### Refactor
 
-* **bashrc:** give Polybar and msgvault sync their own daily logfile ([478170e](https://github.com/davidsneighbour/dotfiles/commit/478170e9f74783f3bb372ecead721525546fef62)), references [#654](https://github.com/davidsneighbour/dotfiles/issues/654)
 * **bashrc:** move Node and TypeScript writers to the shared daily logfile ([ce6bec9](https://github.com/davidsneighbour/dotfiles/commit/ce6bec99fb5e27af1d37092a3e2992687676a89a)), references [#654](https://github.com/davidsneighbour/dotfiles/issues/654)
 * **bashrc:** move standalone log writers to the shared daily logfile ([bac4e16](https://github.com/davidsneighbour/dotfiles/commit/bac4e1605dc8ccd3f377adb91a7bef7fbc2ccf8a)), references [#654](https://github.com/davidsneighbour/dotfiles/issues/654)
 * **bashrc:** prune and lint the shared daily logfiles ([461e7d7](https://github.com/davidsneighbour/dotfiles/commit/461e7d779eeac2eedac7e0caa41f62e0d41691a5)), references [#654](https://github.com/davidsneighbour/dotfiles/issues/654)
@@ -254,8 +253,6 @@
 
 ### Fix
 
-* **i3:** correct Claude workspace prefix ([bfa9331](https://github.com/davidsneighbour/dotfiles/commit/bfa93310fcf8810dab61c8967f8a07f1c0b65aaa))
-* **i3:** restore Claude robot workspace icon ([6288dee](https://github.com/davidsneighbour/dotfiles/commit/6288dee879d44b83d005c038d809ebfb15c04aec))
 
 ### Build
 
@@ -329,7 +326,6 @@
 ### Fix
 
 * **ai:** update humanizer skill hash in skills lockfile ([2e2208d](https://github.com/davidsneighbour/dotfiles/commit/2e2208dfcfd7ca59c554e1e0ceb4137313b0d546))
-* **session:** use the documented green in polybar colours ([e6e56a1](https://github.com/davidsneighbour/dotfiles/commit/e6e56a1960d8100d4494b8039373ef038ff4481e)), references [#7C8C6A](https://github.com/davidsneighbour/dotfiles/issues/7C8C6A) [#9BAF84](https://github.com/davidsneighbour/dotfiles/issues/9BAF84)
 
 ### Docs
 
@@ -347,7 +343,6 @@
 * add DO_NOT_TRACK env variable ([523a76a](https://github.com/davidsneighbour/dotfiles/commit/523a76ac8ddf84de492e9b9ee530df3554bd796c))
 * **ai:** update global skills ([1452020](https://github.com/davidsneighbour/dotfiles/commit/1452020f4b1c977a2aab0585996cf169ae257337))
 * **session:** scale lock screen image to cover each screen ([fe35a6c](https://github.com/davidsneighbour/dotfiles/commit/fe35a6c18e912f131f39da958818fb5fdd3b2d27))
-* **session:** use the JPEG lock screen image as LightDM background ([36e7df8](https://github.com/davidsneighbour/dotfiles/commit/36e7df88fa1b7e43a2bcf2e256b3f2a17373755e))
 * update lockscreen and background wallpaper ([a015f3a](https://github.com/davidsneighbour/dotfiles/commit/a015f3a2aded1f90ed6d916f3af4f305460eaa05))
 
 ### Chore
@@ -439,7 +434,6 @@
 
 ### Fix
 
-* **tools:** isolate i3 validation runtime ([01ef31c](https://github.com/davidsneighbour/dotfiles/commit/01ef31c957dcd02090e598b5a9a91e01beef84d5))
 
 ## [2.32.0](https://github.com/davidsneighbour/dotfiles/compare/v2.31.2...v2.32.0) (2026-11-04)
 
@@ -449,7 +443,6 @@
 
 ### Fix
 
-* **session:** use i3lock-color for the themed lock screen ([6757b1f](https://github.com/davidsneighbour/dotfiles/commit/6757b1f47aa44058fd9988e397c34dd5c5b22b43))
 
 ### Refactor
 
@@ -471,7 +464,6 @@
 
 ### Fix
 
-* **polybar:** greener green ([28e24f4](https://github.com/davidsneighbour/dotfiles/commit/28e24f42697477cc81d9ca188dfac1655a33dbf5))
 * purge atuin docs ([50b86ee](https://github.com/davidsneighbour/dotfiles/commit/50b86eee26b7c22192d31c8f8f87cab3c5c89435))
 * **session:** detach browser during gdrive reauth ([c665c83](https://github.com/davidsneighbour/dotfiles/commit/c665c8350a6c5a63a45f92e0fbff0229f7526033))
 
@@ -504,7 +496,6 @@
 ### Build
 
 * **containers:** pin hal2025 images by digest and let Renovate update them ([eeb0fae](https://github.com/davidsneighbour/dotfiles/commit/eeb0fae1b8460fbf28de51c40f4fc84d37f52a7f))
-* **containers:** update locutus images to latest versions ([5313562](https://github.com/davidsneighbour/dotfiles/commit/5313562f450db97e771d91913e10802dfdaf3675))
 
 ### Chore
 
@@ -570,7 +561,6 @@
 
 ### Style
 
-* **polybar:** pad status indicators ([86dc037](https://github.com/davidsneighbour/dotfiles/commit/86dc03762ceec86e05a5efbd58dad4f3d9226853))
 
 ## [2.28.2](https://github.com/davidsneighbour/dotfiles/compare/v2.28.1...v2.28.2) (2026-10-25)
 
@@ -597,7 +587,6 @@
 
 ### Refactor
 
-* **configs:** move remaining configs/system into configs/session ([bc9ffd9](https://github.com/davidsneighbour/dotfiles/commit/bc9ffd975fabe4c76fb2268289f33e38894b20f5))
 
 ### Build
 
@@ -656,7 +645,6 @@
 
 ### Build
 
-* **containers:** update locutus images to latest versions ([9b2ae51](https://github.com/davidsneighbour/dotfiles/commit/9b2ae51e25144e434522fece6ac4a8b19473f601))
 
 ### Chore
 
@@ -693,13 +681,10 @@
 
 ### Feat
 
-* **i3:** toggle Myna dictation with Ctrl+Shift+Alt+Q ([d20ad54](https://github.com/davidsneighbour/dotfiles/commit/d20ad547b0e0dcea627b7f90160f39e8fccd3a23))
 
 ### Fix
 
 * **containers:** remove readeck ([0c322de](https://github.com/davidsneighbour/dotfiles/commit/0c322de96a33a7e73a9420b025cf7517e960abf3))
-* **i3:** float Chrome dropdown and popup menus without borders ([d1b7fc3](https://github.com/davidsneighbour/dotfiles/commit/d1b7fc3a0c267d30c90c63b81434fcf626ccda68))
-* **session:** start a graphical authentication agent in i3 ([856cf9a](https://github.com/davidsneighbour/dotfiles/commit/856cf9a174adbbd39dbe189d1c34b7a5224a6f3b))
 
 ### Style
 
@@ -707,18 +692,13 @@
 
 ### Chore
 
-* **i3:** add content review layout for Independence Yacht Charter ([b578771](https://github.com/davidsneighbour/dotfiles/commit/b57877195a4bf2fecaa7c857d9d71124086e35dd))
 
 ## [2.22.0](https://github.com/davidsneighbour/dotfiles/compare/v2.21.0...v2.22.0) (2026-10-14)
 
 ### Feat
 
-* **i3:** add workspace layout save and restore ([9793608](https://github.com/davidsneighbour/dotfiles/commit/9793608ade9da91280eb36ccffcbb71f69b085de))
-* **i3:** move focused window to next workspace with Ctrl+Super+Right ([f179fc0](https://github.com/davidsneighbour/dotfiles/commit/f179fc0d09e9a8c5eb79f7272b9473898222b759))
 * lucide font downloader ([76de8a6](https://github.com/davidsneighbour/dotfiles/commit/76de8a608a3c32e6239cc77fdec9d1550275cfe4))
 * **packages:** add read-only APT package inspection tool ([7995ca4](https://github.com/davidsneighbour/dotfiles/commit/7995ca4595604f96abc68855ad6bd54324c74879))
-* **polybar:** update Clockify icons and use standard icon size ([11e8a54](https://github.com/davidsneighbour/dotfiles/commit/11e8a5411824df8a86f5b05ac164cfdb8cdd5877))
-* **session:** add system checkup with Polybar alert ([3c75342](https://github.com/davidsneighbour/dotfiles/commit/3c75342bfd3494ff5d7860c66a23b79ae2ae7afd))
 * **session:** move session health checks into system checkup ([aed95cd](https://github.com/davidsneighbour/dotfiles/commit/aed95cd9fb9dffee25a3ccca5ff31056a9ad3f84))
 
 ### Fix
@@ -727,7 +707,6 @@
 * commit without linting contents of lucide font package ([747ad54](https://github.com/davidsneighbour/dotfiles/commit/747ad54921a80114317f400ff1cb87f8feaa7ff9))
 * open new window on subl call ([8a9b1f7](https://github.com/davidsneighbour/dotfiles/commit/8a9b1f794360d883f29e243b4ccc3cc4db5173d0))
 * remove obsolete interface restart ([44f3a4e](https://github.com/davidsneighbour/dotfiles/commit/44f3a4e85e499954fd7822a8a6f0eaa2a46dc6d1))
-* **session:** start xss-lock only from the i3 session ([b3c3f83](https://github.com/davidsneighbour/dotfiles/commit/b3c3f83caefc0dbee0959b567ef1b6bbf50063df))
 * **session:** stop stale gdrive auth process blocking reauth ([725c158](https://github.com/davidsneighbour/dotfiles/commit/725c158a0c651aaf78d0c1da7ee93b2256baea1c))
 * **subl:** update sublime edit configuration ([9891430](https://github.com/davidsneighbour/dotfiles/commit/98914301ccb30a24beca579e976f2dc93da933d3))
 * **workspaces:** cookieclicker icon ([6e4d233](https://github.com/davidsneighbour/dotfiles/commit/6e4d2330be18c0a900ce0cf26a1bd238c86dff30))
@@ -775,7 +754,6 @@
 
 ### Fix
 
-* **i3:** adapt to new vscode class name ([a89caf5](https://github.com/davidsneighbour/dotfiles/commit/a89caf5dde0fd8974ce6dd44c21e29bb4d2f4035))
 
 ## [2.19.0](https://github.com/davidsneighbour/dotfiles/compare/v2.18.0...v2.19.0) (2026-10-03)
 
@@ -796,7 +774,6 @@
 ### Chore
 
 * **deps:** update dependency vite to v8.3.1 ([#583](https://github.com/davidsneighbour/dotfiles/issues/583)) ([9726e8c](https://github.com/davidsneighbour/dotfiles/commit/9726e8c15b80024e4dcb8c94001327b1f0b01aba))
-* **session:** move i3lock files into i3 config directory ([e2445e8](https://github.com/davidsneighbour/dotfiles/commit/e2445e8280a187126b701c400d07c8fda243151a))
 
 ## [2.18.0](https://github.com/davidsneighbour/dotfiles/compare/v2.17.0...v2.18.0) (2026-10-02)
 
@@ -840,7 +817,6 @@
 
 ### Fix
 
-* **msgvault:** show sync failures in polybar and ignore retired account ([cfe0b3e](https://github.com/davidsneighbour/dotfiles/commit/cfe0b3e9e999eab82cb3b32a9b5a9c5a48e20be5))
 
 ## [2.16.2](https://github.com/davidsneighbour/dotfiles/compare/v2.16.1...v2.16.2) (2026-09-29)
 
@@ -858,7 +834,6 @@
 
 ### Feat
 
-* **i3:** start programs from the launcher on a new workspace ([8fc98e2](https://github.com/davidsneighbour/dotfiles/commit/8fc98e2c5a41987382e95a19f3d90247dedbfec5))
 * **session:** manage notification daemon config with dotbot ([7edb17c](https://github.com/davidsneighbour/dotfiles/commit/7edb17c6731fd7356657a098c4ca82e1f8e7f877))
 
 ### Fix
@@ -871,8 +846,6 @@
 
 ### Docs
 
-* **i3:** document notification daemon and remove terminal transparency ([56d7238](https://github.com/davidsneighbour/dotfiles/commit/56d7238993752a5793ceb5caee2dc42c504f971c))
-* **i3:** remove compositor references ([fb81829](https://github.com/davidsneighbour/dotfiles/commit/fb8182966e4a0468a4009689c60fd83f942e50ce))
 
 ### Build
 
@@ -895,12 +868,9 @@
 ### Feat
 
 * **clockify:** add project/title typeahead, end-now button, and tag picker ([5b411ee](https://github.com/davidsneighbour/dotfiles/commit/5b411ee524f6598cc0591a2eb48eb83ca72da03e))
-* **i3:** bind Ctrl+Space to trigger the Kando pie menu ([df83871](https://github.com/davidsneighbour/dotfiles/commit/df83871e37d0f5f43f2a956b0c12a873a1f3b6dd))
 
 ### Fix
 
-* **i3:** quote the Kando exec payload correctly ([5dbeacb](https://github.com/davidsneighbour/dotfiles/commit/5dbeacbae325e2fdfe9a6624430a9cb790293733))
-* **i3:** require Ctrl+Shift+Alt for program-launch bindings ([28359a3](https://github.com/davidsneighbour/dotfiles/commit/28359a30b496152ee6c3ebf5214127e29b62d976))
 * **launchers:** consolidate launchers ([2e421f9](https://github.com/davidsneighbour/dotfiles/commit/2e421f973f75f7cb4de72f2eebfe41c7636dcf18))
 * **msgvault:** export PATH in backup script for cron runs ([6da449d](https://github.com/davidsneighbour/dotfiles/commit/6da449dc35a5c8156d42acea17e1dcd36e6a3ef3))
 
@@ -931,8 +901,6 @@
 ### Fix
 
 * **clockify:** exit form --restart immediately instead of blocking ([202f401](https://github.com/davidsneighbour/dotfiles/commit/202f401ea527965c2049a50cfca845c07c10dafc))
-* **i3:** show VS Code workspace name instead of "code" in alt-tab switcher ([36a0525](https://github.com/davidsneighbour/dotfiles/commit/36a052534132e754eb51deba558f404d76fcd642))
-* **i3:** use a darker red for alt-tab switcher window labels ([c4251fd](https://github.com/davidsneighbour/dotfiles/commit/c4251fd1685a7e53abd82fb31b48f02837a8fbe7))
 
 ### Refactor
 
@@ -952,7 +920,6 @@
 * **clockify:** add quick-fill start date links to the local form ([1605c6e](https://github.com/davidsneighbour/dotfiles/commit/1605c6e04d169f0bede8c70501451f0d16a12a9b)), closes [#579](https://github.com/davidsneighbour/dotfiles/issues/579)
 * **clockify:** check the running timer eagerly when the form server starts ([f40db3a](https://github.com/davidsneighbour/dotfiles/commit/f40db3a7e1e04013609c6a9faca927ce51a67e52))
 * **clockify:** rebuild local form with shadcn/ui and a Dracula dark theme ([cb9ecdf](https://github.com/davidsneighbour/dotfiles/commit/cb9ecdfc7c3f40933aba0ead636133d500a3e61a)), closes [#576](https://github.com/davidsneighbour/dotfiles/issues/576)
-* **clockify:** right-click Polybar icon opens the Clockify tracker overview ([b3e263a](https://github.com/davidsneighbour/dotfiles/commit/b3e263ad74cb2c74e60802dbe598cdba70e1b80c)), closes [#580](https://github.com/davidsneighbour/dotfiles/issues/580)
 * **clockify:** tag entries opened or closed via the form with via:form ([ff7c1dc](https://github.com/davidsneighbour/dotfiles/commit/ff7c1dc6ffb4c82660c908181e625c291ca0804d))
 
 ### Fix
@@ -960,7 +927,6 @@
 * **clockify:** add a close button to the local form ([66bad1a](https://github.com/davidsneighbour/dotfiles/commit/66bad1a96695b3f0362a92736ff092330cc01247)), closes [#575](https://github.com/davidsneighbour/dotfiles/issues/575)
 * **clockify:** escape inline JSON in the local form page ([60af727](https://github.com/davidsneighbour/dotfiles/commit/60af727f758f575b980ce963cc3fa2b21fab995a))
 * **clockify:** lay out start and end date fields 50/50 in the local form ([8f8f953](https://github.com/davidsneighbour/dotfiles/commit/8f8f95372ee755ef93f5b03e84728e37aab53cf0)), closes [#577](https://github.com/davidsneighbour/dotfiles/issues/577)
-* **clockify:** sync polybar-clockify colours with the Dracula Pro palette ([0a27293](https://github.com/davidsneighbour/dotfiles/commit/0a272938fb4330d8985ff9903a3252dd24415ba1)), closes [#574](https://github.com/davidsneighbour/dotfiles/issues/574)
 * remove stray scratch file ([b3daae1](https://github.com/davidsneighbour/dotfiles/commit/b3daae1e5476632447e4ccbebe4fc0286d68df2a))
 * **rofi:** share one theme between the power menu and other rofi surfaces ([1047b29](https://github.com/davidsneighbour/dotfiles/commit/1047b295efe7bc6600c9d32f3e6284e366b516a5)), references [window/#mainbox](https://github.com/davidsneighbour/dotfiles/issues/mainbox) [#header](https://github.com/davidsneighbour/dotfiles/issues/header)
 
@@ -978,7 +944,6 @@
 
 * **applications:** add Hermes desktop launcher ([16db422](https://github.com/davidsneighbour/dotfiles/commit/16db422c19b46cfed7d023ff71d614b26748cf85))
 * **clockify:** add workstation tracking integration ([7c99a64](https://github.com/davidsneighbour/dotfiles/commit/7c99a64c5ac55fdedd8689dd17865852018b00d3))
-* **i3:** promote the focused window to a temporary icon workspace ([7f23223](https://github.com/davidsneighbour/dotfiles/commit/7f23223cece2ab0e686ee013ef70e7668a920738))
 
 ### Fix
 
@@ -1008,16 +973,11 @@
 
 * add font system ([0d1e8bd](https://github.com/davidsneighbour/dotfiles/commit/0d1e8bdfb2b9614896392f8566de10a6feac037f))
 * add launchers to session setup and set up launchers splitting ([47e23fb](https://github.com/davidsneighbour/dotfiles/commit/47e23fb354586faf52e03659fc2cf594351bea6e))
-* **i3:** allow target-less dynamic workspace launches ([ce27c45](https://github.com/davidsneighbour/dotfiles/commit/ce27c4510b3dd8eaf63f8fce9d2c486df8eb9a8a))
-* **session:** apply settled typography to i3, rofi, and polybar ([ad7d8f4](https://github.com/davidsneighbour/dotfiles/commit/ad7d8f4694eb40801959f9e7e7b6b5479e425062))
-* **terminal:** add persistent i3 scratchpad terminal ([d0d0ed2](https://github.com/davidsneighbour/dotfiles/commit/d0d0ed24ad22ba5d1c466395807f50ec3e981596))
 * **thunar:** add config to sessions setup ([a29d890](https://github.com/davidsneighbour/dotfiles/commit/a29d890517104450a0f373263f630d19ebf53c23))
 
 ### Fix
 
 * **barrier:** move barrier configuration into session setup ([a9e82ce](https://github.com/davidsneighbour/dotfiles/commit/a9e82cee4e161bfabcaf4577c0b7879d5eeb6bd3))
-* **i3:** hide scratchpad windows from the alt-tab rofi switcher ([4860074](https://github.com/davidsneighbour/dotfiles/commit/4860074f8ccd8b55f99c1acd367de0df3f283bbf))
-* **i3:** update lock session to restart polybar after sleep ([2a0ee3f](https://github.com/davidsneighbour/dotfiles/commit/2a0ee3f4eaf8df830dfddc66095cf77b126d603f))
 * **thunar:** capitalise Thunar in accelerator map header comment ([212f0a5](https://github.com/davidsneighbour/dotfiles/commit/212f0a5b1fdf23c80c29382dcdf0a4ede696ecc9))
 
 ### Docs
@@ -1036,17 +996,14 @@
 
 ### Feat
 
-* **filemanager:** add canonical two-pane Thunar workspace for i3 ([f6d9d07](https://github.com/davidsneighbour/dotfiles/commit/f6d9d077508bde4aa3b8aeda748d190d76af06bb))
 
 ### Fix
 
-* **filemanager:** fix i3 exec syntax for Ctrl+Shift+Alt+F binding ([1924ac0](https://github.com/davidsneighbour/dotfiles/commit/1924ac0481f639c2c7e5660781f9f6f23e090d1b))
 * **filemanager:** stop i3_cmd warnings leaking into captured con ids ([71c5169](https://github.com/davidsneighbour/dotfiles/commit/71c5169e887650614172476df39d6b965cc3c877))
 
 ### Docs
 
 * **ai:** restructure agent instructions and fix markdownlint repo-wide ([9e21cc5](https://github.com/davidsneighbour/dotfiles/commit/9e21cc5526b73007ae6e4ace00a332fd591a9871))
-* **i3:** add instructions for verifying i3 keybindings/workspace commands ([668b42a](https://github.com/davidsneighbour/dotfiles/commit/668b42a20a9d2bf1c9bd8c855ce1370a8dee0e82))
 
 ### Chore
 
@@ -1084,7 +1041,6 @@
 
 * add check for requirements and fix README.md in argon one config ([9c676ac](https://github.com/davidsneighbour/dotfiles/commit/9c676ac50a6124149b24f644cc61f82bb8a418af))
 * generate skill dotbot config in cache ([f1c0206](https://github.com/davidsneighbour/dotfiles/commit/f1c0206ba9ab879d089ad4c3fddcde4331980e11))
-* restart polybar after i3lock ([46197fe](https://github.com/davidsneighbour/dotfiles/commit/46197fe6372281e7ddd76d0af3c014ef762e644e))
 
 ### Build
 
@@ -1095,25 +1051,19 @@
 
 ### Fix
 
-* **polybar:** order in pulseaudio module ([961a62e](https://github.com/davidsneighbour/dotfiles/commit/961a62e9711f175c6accdd7dede3908abbc1b407))
 
 ## [2.7.0](https://github.com/davidsneighbour/dotfiles/compare/v2.6.0...v2.7.0) (2026-09-04)
 
 ### Feat
 
-* add LightDM greeter configuration and background image ([9c90354](https://github.com/davidsneighbour/dotfiles/commit/9c903547b22e7c2f9fecce26272f3126b203615b))
 
 ## [2.6.0](https://github.com/davidsneighbour/dotfiles/compare/v2.5.1...v2.6.0) (2026-09-04)
 
 ### Feat
 
-* add window inspector tool for i3 window-rule discovery ([443db2f](https://github.com/davidsneighbour/dotfiles/commit/443db2f3ab637f68d0000c6b3c962d986791b844))
-* run Enpass in the i3 scratchpad instead of a normal workspace ([32369ff](https://github.com/davidsneighbour/dotfiles/commit/32369ffaf63bda6395448d26479f29303e141337))
 
 ### Fix
 
-* add rules and desktop comments to i3 config ([97f635f](https://github.com/davidsneighbour/dotfiles/commit/97f635f2f88ec07aad76e52cd6173364c5a44f0d))
-* resort polybar layout ([b905aec](https://github.com/davidsneighbour/dotfiles/commit/b905aec836bfa9f951b1aa65570dd6eb18d18bf2))
 
 ### Refactor
 
@@ -1121,7 +1071,6 @@
 
 ### Chore
 
-* remove accidental polybar module file ([a3dfcc1](https://github.com/davidsneighbour/dotfiles/commit/a3dfcc1ea687e49d4af56e744be3f2252c772ef2))
 * resize window-inspector floating window to 700x540 ([5ed3cb5](https://github.com/davidsneighbour/dotfiles/commit/5ed3cb5cf18baf77be65887feb7a548a868fac01))
 
 ## [2.5.1](https://github.com/davidsneighbour/dotfiles/compare/v2.5.0...v2.5.1) (2026-09-04)
@@ -1138,7 +1087,6 @@
 
 ### Instructions
 
-* mark XFCE as legacy session ([c0fd1a9](https://github.com/davidsneighbour/dotfiles/commit/c0fd1a9338b229259c98d6ae80fdce7b10d49c8e))
 
 ### Chore
 
@@ -1148,13 +1096,11 @@
 
 ### Config
 
-* **i3:** move workspace config under i3 ([f823f6d](https://github.com/davidsneighbour/dotfiles/commit/f823f6df0fe210ac077090aeb24e2c0370548ccc))
 
 ## [2.4.0](https://github.com/davidsneighbour/dotfiles/compare/v2.3.1...v2.4.0) (2026-09-04)
 
 ### Feat
 
-* **session:** add dynamic i3 workspaces ([3c3939c](https://github.com/davidsneighbour/dotfiles/commit/3c3939c91600217e19f83531691a1536c31c8058))
 * **session:** use icon workspace labels ([4ba73ec](https://github.com/davidsneighbour/dotfiles/commit/4ba73ecdfa182772d535806612e9826e1879b7f6))
 
 ### Fix
@@ -1171,7 +1117,6 @@
 
 ### Fix
 
-* **i3:** correct Dracula background colour and start xfsettingsd ([39700a7](https://github.com/davidsneighbour/dotfiles/commit/39700a7b47a08a6169d89c46b62d5abe220b34b9))
 * remove actions helper and its config ([1ac1505](https://github.com/davidsneighbour/dotfiles/commit/1ac150552539aa18ae37666bcc14012dfb67d36a))
 * remove bashrc/helpers/theme wallpaper scripts ([1c0cee8](https://github.com/davidsneighbour/dotfiles/commit/1c0cee89fb9438b40f02a028375e2116fcf7da24))
 * remove color-steps theme script ([ad542b1](https://github.com/davidsneighbour/dotfiles/commit/ad542b103790e69d089db327072e78e142202e5a))
@@ -1186,9 +1131,6 @@
 
 * **autostart:** remove XDG autostart pool and its actions.sh commands ([7aef239](https://github.com/davidsneighbour/dotfiles/commit/7aef2391071cae99630a3d183002474796a03d5b))
 * **devilspie2:** remove Devilspie2 setup ([3f2652e](https://github.com/davidsneighbour/dotfiles/commit/3f2652e990a0e859432e61d470e0be73b296c6a6))
-* **i3:** remove legacy workspace helpers ([e44253c](https://github.com/davidsneighbour/dotfiles/commit/e44253c3459f6b4914f591849a718f5ea4dcb796))
-* **rofi:** make Rofi i3-only, wire Alt+Tab window switcher ([7ec4a9b](https://github.com/davidsneighbour/dotfiles/commit/7ec4a9bb78217700700b505cee1e5c4aa30451b6))
-* **xfce:** remove dotfiles-managed XFCE xfconf settings ([f4d9c05](https://github.com/davidsneighbour/dotfiles/commit/f4d9c0502b856fdcfe3382b1a465079f1ea66cc3))
 
 ### Build
 
@@ -1202,13 +1144,11 @@
 
 ### Fix
 
-* **i3:** update i3 and i3lock to dracula theme ([eb969b7](https://github.com/davidsneighbour/dotfiles/commit/eb969b7303edb8cb9ac2dbbbf3d112954a2db6d8))
 
 ## [2.2.1](https://github.com/davidsneighbour/dotfiles/compare/v2.2.0...v2.2.1) (2026-09-01)
 
 ### Fix
 
-* remove polybar symlink from dotbot config ([043798b](https://github.com/davidsneighbour/dotfiles/commit/043798bd16a64bdd266ec029c40def22b748ec6e))
 
 ## [2.2.0](https://github.com/davidsneighbour/dotfiles/compare/v2.1.0...v2.2.0) (2026-09-01)
 
@@ -1232,17 +1172,12 @@
 
 ### Feat
 
-* **polybar:** add camera/mic privacy indicator script ([c8745b4](https://github.com/davidsneighbour/dotfiles/commit/c8745b4e15707531fb1ae06d8a09c11584ee16e8))
-* **session:** split i3 config into includes and lock the screen via xss-lock ([a397592](https://github.com/davidsneighbour/dotfiles/commit/a39759274e91320380ec4700b3669e38c8dc1305))
 
 ### Fix
 
-* add keystore startup registration to i3 session ([253185e](https://github.com/davidsneighbour/dotfiles/commit/253185e5dc4b506a1f0ccfc0764ce6ba9090dd37))
 * **launchers:** register Chrome as a handler for about: and unknown scheme links ([da8f7a4](https://github.com/davidsneighbour/dotfiles/commit/da8f7a4985a68b6294d4de228d92048c30dbc944))
 * **rofi:** adapt power menu image to 2:1 aspect ratio ([43e8d07](https://github.com/davidsneighbour/dotfiles/commit/43e8d0766422c751f25356ef7075fd67b0012109))
 * **rofi:** remove obsolete theme image ([6107667](https://github.com/davidsneighbour/dotfiles/commit/6107667872074e684bab2458a5a97b61968ddc78))
-* **session:** make the polybar power menu and Enpass work under i3 ([606f1c3](https://github.com/davidsneighbour/dotfiles/commit/606f1c384637cd1325dd04a426e6588cd6fb7081))
-* **session:** route i3 exit through the Rofi power menu ([fc8cd14](https://github.com/davidsneighbour/dotfiles/commit/fc8cd1477b6886a8753e5566750d5fa152ffd75b))
 
 ### Docs
 
@@ -1251,22 +1186,17 @@
 
 ### Style
 
-* **polybar:** remove module padding for icon-only labels ([c4767c5](https://github.com/davidsneighbour/dotfiles/commit/c4767c5c2d01c019e41d12bba53e9f99cbd42c0e))
-* **polybar:** switch status modules to icon-only labels ([6734b5f](https://github.com/davidsneighbour/dotfiles/commit/6734b5f8385ebaa1ec7cb49f87dec3e50cdbbe33))
 
 ### Chore
 
-* move out old polybar configuration ([ce81da3](https://github.com/davidsneighbour/dotfiles/commit/ce81da39264a71a2d7350c9d6908541e67dec1f4))
 
 ## [2.0.0](https://github.com/davidsneighbour/dotfiles/compare/v1.0.0...v2.0.0) (2026-08-31)
 
 ### Feat
 
-* **session:** add i3 starter desktop session ([4437d77](https://github.com/davidsneighbour/dotfiles/commit/4437d776c9a72141dacef246a835d9e2d3fcd7cc)), closes [#567](https://github.com/davidsneighbour/dotfiles/issues/567)
 
 ### Fix
 
-* **session:** close i3 rework gaps against the original spec ([02bdecf](https://github.com/davidsneighbour/dotfiles/commit/02bdecffbd5042d7725efa45f3942fb6084de44c)), references [#567](https://github.com/davidsneighbour/dotfiles/issues/567)
 
 ### Docs
 
