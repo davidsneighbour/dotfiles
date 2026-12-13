@@ -2,15 +2,15 @@
 
 set -uo pipefail
 
-export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:${HOME}/.local/bin"
+export PATH="/home/linuxbrew/.linuxbrew/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:${HOME}/.local/bin"
 
 SCRIPT_NAME="$(basename "${0}")"
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+SCRIPT_DIR="$(CDPATH= cd -- "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 DOTFILES_DIR="${DNB_DOTFILES_DIR:-$(cd "${SCRIPT_DIR}/../.." && pwd -P)}"
 DNB_MSGVAULT_CONFIG_FILE="${DNB_MSGVAULT_CONFIG_FILE:-${SCRIPT_DIR}/config.env}"
 # This marker records when the last run started.
 STATE_FILE="${DNB_MSGVAULT_STATE_FILE:-${XDG_STATE_HOME:-${HOME}/.local/state}/msgvault/last-run}"
-MSGVAULT_BIN="${HOME}/.local/bin/msgvault"
+MSGVAULT_BIN="${DNB_MSGVAULT_BIN:-$(command -v msgvault || :)}"
 QUIET="false"
 VERBOSE="false"
 
@@ -31,6 +31,7 @@ Options:
   --help     Show this help.
 
 Environment:
+  DNB_MSGVAULT_BIN                 Executable override (default: msgvault from PATH).
   DNB_MSGVAULT_CONFIG_FILE         Helper config (default: ${SCRIPT_DIR}/config.env).
   DNB_MSGVAULT_STATE_FILE          Last-run marker
                                    (default: ${STATE_FILE}).

@@ -2,6 +2,29 @@
 
 This folder contains msgvault helper commands used by scheduled and manual maintenance.
 
+## Scheduled and manual sync
+
+The main Dotbot profile includes [`cron.yaml`](cron.yaml). It restores sync every two minutes and backup every three hours, using the existing helpers and daily logs. To apply only these jobs, preserving other cron entries, run from the repository root:
+
+```bash
+dotbot -d "${HOME}/.dotfiles" -c tools/msgvault/cron.yaml
+crontab -l
+```
+
+The archive, configuration, and account tokens must be available in `~/.msgvault`. The scheduled helpers include `/home/linuxbrew/.linuxbrew/bin` in `PATH`.
+
+For a manual sync from any directory, run:
+
+```bash
+msgvault sync
+```
+
+Use `msgvault sync --verbose` for more detail. To save the transcript in the dotfiles daily log and update its last-run marker, use:
+
+```bash
+"${HOME}/.dotfiles/tools/msgvault/manual-sync.sh"
+```
+
 ## Concurrency
 
 A msgvault background daemon ([daemon migration guide](https://www.msgvault.io/docs/guides/daemon-migration/)) is the single writer to the archive; CLI commands talk to it over HTTP instead of opening the SQLite database directly. Concurrent mutating operations (sync, import, embeddings) queue inside the daemon and print a `Waiting: ...` message rather than racing on the database, so `sync.sh` and `manual-sync.sh` do not use a lock file of their own. Read-only commands still run immediately, even while a write is queued. `msgvault daemon status` shows whether the daemon is running.
@@ -40,7 +63,7 @@ Default paths:
 
 * Log: `~/.logs/YYYYMMDD-msgvault.log` (slugs `msgvault/sync` and `msgvault/manual-sync`)
 * Last-run marker: `~/.local/state/msgvault/last-run` (override with `DNB_MSGVAULT_STATE_FILE`)
-* msgvault binary: `~/.local/bin/msgvault`
+* msgvault binary: resolved from `PATH`, including `/home/linuxbrew/.linuxbrew/bin` for scheduled runs; override sync helpers with `DNB_MSGVAULT_BIN`.
 
 CLI option notes:
 
@@ -68,11 +91,11 @@ Requirements:
 
 ## `manual-sync.sh`
 
-Runs a visible manual `msgvault sync --verbose` from a terminal. Its messages and the sync transcript go to `~/.logs/YYYYMMDD-msgvault.log` (slug `msgvault/manual-sync`), and it updates the last-run marker. The msgvault daemon puts concurrent runs (for example, a manual run during the scheduled cron sync) in a queue; the script has no lock of its own. See [Concurrency](#concurrency) below.
+Runs a visible manual `msgvault sync --verbose` from a terminal. Its messages and the sync transcript go to `~/.logs/YYYYMMDD-msgvault.log` (slug `msgvault/manual-sync`), and it updates the last-run marker. The msgvault daemon puts concurrent runs (for example, a manual run during the scheduled cron sync) in a queue; the script has no lock of its own. See [Concurrency](#concurrency).
 
 CLI option notes:
 
-* --msgvault-bin PATH — msgvault executable path; default is `~/.local/bin/msgvault`.
+* `--msgvault-bin PATH`: msgvault executable path; default is `msgvault` from `PATH`.
 * --pause-on-exit — wait for Enter before exiting, useful from terminal launchers.
 * --verbose — print extra progress messages.
 * --help — show help.

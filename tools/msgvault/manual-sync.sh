@@ -3,9 +3,9 @@
 set -Eeuo pipefail
 
 SCRIPT_NAME="$(basename "${BASH_SOURCE[0]}")"
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+SCRIPT_DIR="$(CDPATH= cd -- "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 DOTFILES_DIR="${DNB_DOTFILES_DIR:-$(cd "${SCRIPT_DIR}/../.." && pwd -P)}"
-MSGVAULT_BIN="${DNB_MSGVAULT_BIN:-${HOME}/.local/bin/msgvault}"
+MSGVAULT_BIN="${DNB_MSGVAULT_BIN:-$(command -v msgvault || :)}"
 # This marker records when the last run started.
 STATE_FILE="${DNB_MSGVAULT_STATE_FILE:-${XDG_STATE_HOME:-${HOME}/.local/state}/msgvault/last-run}"
 PAUSE_ON_EXIT="0"
@@ -24,7 +24,7 @@ Messages and the sync transcript go to the msgvault daily logfile
 ~/.logs/YYYYMMDD-msgvault.log (slug msgvault/manual-sync).
 
 Options:
-  --msgvault-bin <path>  msgvault executable path (default: ~/.local/bin/msgvault).
+  --msgvault-bin <path>  msgvault executable path (default: msgvault from PATH).
   --pause-on-exit       Wait for Enter before exiting, useful in a terminal.
   --verbose             Print extra progress messages.
   --help                Show this help.

@@ -12,5 +12,6 @@
 
 config.yaml:
   # - ${HOME}/github.com/davidsneighbour/example-project/dotbot.yaml
+  - ${HOME}/.dotfiles/tools/msgvault/cron.yaml
   - config.protected.yaml
   - config.ai.yaml

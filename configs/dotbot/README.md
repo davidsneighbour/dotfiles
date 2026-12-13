@@ -13,4 +13,6 @@ The primary configuration runs first, followed by each configured include. The w
 
 Links in the default profiles use Dotbot's `create`, `relink`, and `force` options. Review destination files before running the setup on another system. The AI profile restores the skills in `configs/agents/skills-lock.json`; see [agent configuration](../agents/README.md).
 
+The main profile also includes the [msgvault cron profile](../../tools/msgvault/cron.yaml), which restores mailbox sync every two minutes and backup every three hours.
+
 The local cron plugin supports managed entries with stable IDs. Validate changes with `npm run test:dotbot-crontab`; this test does not alter the installed cron jobs.

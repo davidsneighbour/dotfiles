@@ -1,0 +1,15 @@
+---
+# Restore only msgvault jobs; preserve unrelated cron entries.
+- plugins:
+    - configs/dotbot/plugins/crontab.py
+
+- crontab:
+    - id: msgvault-sync
+      cron: "*/2 * * * *"
+      comment: load emails every 2 minutes
+      command: ${HOME}/.dotfiles/tools/msgvault/sync.sh
+    - id: msgvault-backup
+      cron: "0 */3 * * *"
+      comment: msgvault backup every 3 hours
+      command: >-
+        DNB_MSGVAULT_LOG_TO_STDOUT=0 ${HOME}/.dotfiles/bashrc/helpers/dnb-log --slug msgvault/backup --run -- ${HOME}/.dotfiles/tools/msgvault/backup --source "${HOME}/.msgvault"
