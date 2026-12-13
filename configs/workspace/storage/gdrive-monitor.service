@@ -1,0 +1,7 @@
+[Unit]
+Description=Mount and check Google Drive accounts
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.dotfiles/configs/workspace/storage/gdrive-monitor.sh

@@ -71,7 +71,7 @@ check_mount_responds() {
 }
 
 # Check a google-drive-ocamlfuse account: mounted at ~/GoogleDrive/<label>
-# (the layout of configs/session/storage/gdrive-mounts.sh) and responsive.
+# (the layout of configs/workspace/storage/gdrive-mounts.sh) and responsive.
 #
 # Usage: check_gdrive_label <label>
 check_gdrive_label() {
@@ -79,7 +79,7 @@ check_gdrive_label() {
   local mountpoint="${HOME}/GoogleDrive/${label}"
 
   if ! check_mount_responds "${mountpoint}" "fuse.google-drive-ocamlfuse"; then
-    printf 'Fix: ~/.dotfiles/configs/session/storage/gdrive-mounts.sh --label %s --verbose (it clears a stale mount; add --reauth if the sign-in expired)\n' "${label}"
+    printf 'Fix: gdrive-mount --label %s --verbose (add --reauth if sign-in expired)\n' "${label}"
     return 1
   fi
   return 0

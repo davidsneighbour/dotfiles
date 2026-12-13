@@ -4,7 +4,7 @@
 
 A **PATH wrapper** is a small executable Bash script in a directory listed in Bash's `PATH`. In this repository, wrappers live in `bin/`, which the workstation already includes in `PATH`. Bash finds the wrapper by its command name; the wrapper finds and runs the actual script elsewhere in the repository. The caller does not need to know the target script's location or change directory.
 
-Request this with: **Create a PATH wrapper for `<script>` as `<command>`.** For example: "Create a PATH wrapper for `configs/session/storage/gdrive-mounts.sh` as `gdrive-mount`." The existing [`bin/gdrive-mount`](../../bin/gdrive-mount) is an example.
+Request this with: **Create a PATH wrapper for `<script>` as `<command>`.** For example: "Create a PATH wrapper for `configs/workspace/storage/gdrive-mounts.sh` as `gdrive-mount`." The existing [`bin/gdrive-mount`](../../bin/gdrive-mount) is an example.
 
 ## Procedure
 

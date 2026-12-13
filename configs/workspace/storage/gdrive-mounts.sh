@@ -2,7 +2,7 @@
 #
 # Mount Google Drive accounts with google-drive-ocamlfuse and report failures.
 #
-# Started without arguments from i3 (configs/session/i3/configs/session-starts.conf).
+# Can be started manually or by the workstation's mount monitor.
 # google-drive-ocamlfuse runs in the background and writes its errors only to
 # its own output, so a failed mount was silent. This script now waits for each
 # mount, and shows a desktop notification when a mount fails. When Google
