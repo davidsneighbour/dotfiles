@@ -30,8 +30,8 @@ configs/session/thunar/     -> ~/.config/Thunar      (Dotbot link)
 configs/session/launchers/  -> ~/.local/share/applications (Dotbot link)
 configs/session/polybar/    -> (not linked; launch.sh is called by repo path from i3)
 configs/fonts/              -> ~/.fonts              (Dotbot link; the desktop set is
-                                                      configs/session/fonts/, exposed as
-                                                      ~/.fonts/dotfiles)
+                                                      configs/fonts/System/, exposed as
+                                                      ~/.fonts/System)
 ```
 
 Dotbot config: `configs/dotbot/config.yaml`, run via the `dotfiles` wrapper (`bashrc/helpers/dotfiles`; see `configs/dotbot/README.md`). `~/.config/polybar/` is a plain local folder that holds runtime data such as `issues.toml` for the msgvault module; it is not a link into this repository.
@@ -49,7 +49,7 @@ LightDM
         │   └── window rules (configs/session/i3/configs/rules.conf)
         ├── Rofi (configs/session/rofi/, configs/session/i3/rofi.rasi)
         ├── Polybar (configs/session/polybar/, started by launch.sh)
-        ├── fonts (configs/session/fonts/, exposed at ~/.fonts/dotfiles)
+        ├── fonts (configs/fonts/System/, exposed at ~/.fonts/System)
         ├── background (xsetroot solid colour, then feh wallpaper)
         ├── notifications (dunst, D-Bus-activated — see "Notifications")
         └── screen lock (xss-lock systemd user unit → lock.sh)
