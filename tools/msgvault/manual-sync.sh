@@ -6,7 +6,7 @@ SCRIPT_NAME="$(basename "${BASH_SOURCE[0]}")"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 DOTFILES_DIR="${DNB_DOTFILES_DIR:-$(cd "${SCRIPT_DIR}/../.." && pwd -P)}"
 MSGVAULT_BIN="${DNB_MSGVAULT_BIN:-${HOME}/.local/bin/msgvault}"
-# indicator.sh reads the age of this file to show when the last run was.
+# This marker records when the last run started.
 STATE_FILE="${DNB_MSGVAULT_STATE_FILE:-${XDG_STATE_HOME:-${HOME}/.local/state}/msgvault/last-run}"
 PAUSE_ON_EXIT="0"
 VERBOSE="0"
@@ -25,7 +25,7 @@ Messages and the sync transcript go to the msgvault daily logfile
 
 Options:
   --msgvault-bin <path>  msgvault executable path (default: ~/.local/bin/msgvault).
-  --pause-on-exit       Wait for Enter before exiting, useful from Polybar terminals.
+  --pause-on-exit       Wait for Enter before exiting, useful in a terminal.
   --verbose             Print extra progress messages.
   --help                Show this help.
 USAGE
@@ -88,7 +88,7 @@ init_logging() {
   dnb_log_init >/dev/null
 }
 
-# Update the modification time of STATE_FILE, which indicator.sh reads.
+# Update the modification time of STATE_FILE, for the last sync.
 mark_run() {
   if ! mkdir -p "$(dirname "${STATE_FILE}")" || ! touch "${STATE_FILE}"; then
     dnb_log warn "cannot update the last-run marker ${STATE_FILE}"

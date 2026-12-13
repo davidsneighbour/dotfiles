@@ -8,12 +8,9 @@ SCRIPT_NAME="$(basename "${0}")"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 DOTFILES_DIR="${DNB_DOTFILES_DIR:-$(cd "${SCRIPT_DIR}/../.." && pwd -P)}"
 DNB_MSGVAULT_CONFIG_FILE="${DNB_MSGVAULT_CONFIG_FILE:-${SCRIPT_DIR}/config.env}"
-ISSUES_LIB="${DOTFILES_DIR}/bashrc/lib/45-workspace/dnb-issues.bash"
-# indicator.sh reads the age of this file to show when the last run was.
+# This marker records when the last run started.
 STATE_FILE="${DNB_MSGVAULT_STATE_FILE:-${XDG_STATE_HOME:-${HOME}/.local/state}/msgvault/last-run}"
 MSGVAULT_BIN="${HOME}/.local/bin/msgvault"
-POLYBAR_ISSUES_FILE="${DNB_POLYBAR_ISSUES_FILE:-${HOME}/.config/polybar/issues.toml}"
-POLYBAR_ISSUE_ID="${DNB_MSGVAULT_POLYBAR_ISSUE_ID:-msgvault-sync}"
 QUIET="false"
 VERBOSE="false"
 
@@ -34,10 +31,8 @@ Options:
   --help     Show this help.
 
 Environment:
-  DNB_POLYBAR_ISSUES_FILE          Polybar issues file.
-  DNB_MSGVAULT_POLYBAR_ISSUE_ID    Polybar issue id.
   DNB_MSGVAULT_CONFIG_FILE         Helper config (default: ${SCRIPT_DIR}/config.env).
-  DNB_MSGVAULT_STATE_FILE          Last-run marker for indicator.sh
+  DNB_MSGVAULT_STATE_FILE          Last-run marker
                                    (default: ${STATE_FILE}).
   DNB_MSGVAULT_IGNORED_ACCOUNTS    Space-separated retired accounts whose
                                    "no OAuth token" skip line is not logged.
@@ -97,14 +92,9 @@ if [[ -f "${DNB_MSGVAULT_CONFIG_FILE}" ]]; then
   source "${DNB_MSGVAULT_CONFIG_FILE}"
 fi
 
-if [[ -f "${ISSUES_LIB}" ]]; then
-  # shellcheck source=/dev/null
-  source "${ISSUES_LIB}"
-fi
-
 # dnb_msgvault_mark_run
 #
-# Update the modification time of STATE_FILE, which indicator.sh reads.
+# Update the modification time of STATE_FILE, for the last sync.
 dnb_msgvault_mark_run() {
   if ! mkdir -p "$(dirname "${STATE_FILE}")" || ! touch "${STATE_FILE}"; then
     dnb_log warn "cannot update the last-run marker ${STATE_FILE}"
@@ -131,62 +121,6 @@ dnb_msgvault_abort() {
   dnb_msgvault_write_output warn "\$ msgvault sync --verbose (interrupted, exit ${exit_code})"
   dnb_msgvault_mark_run
   exit "${exit_code}"
-}
-
-# dnb_msgvault_report_failure
-#
-# Add a Polybar issue for a msgvault cronjob failure.
-#
-# Parameters:
-#   $1 - Failure reason.
-#
-# Behaviour:
-#   Calls dnb_msgvault_add_polybar_issue if the helper function is available.
-#   Logs a warning when the issue cannot be written.
-#
-# Example:
-#   dnb_msgvault_report_failure "msgvault sync failed"
-dnb_msgvault_report_failure() {
-  local failure_reason="${1:-unknown msgvault failure}"
-
-  if ! declare -F dnb_msgvault_add_polybar_issue >/dev/null 2>&1; then
-    dnb_log warn "dnb_msgvault_add_polybar_issue is not available"
-    return 0
-  fi
-
-  if dnb_msgvault_add_polybar_issue \
-    --reason "${failure_reason}" \
-    --log-file "$(dnb_log_file)" \
-    --issue-id "${POLYBAR_ISSUE_ID}" \
-    --issues-file "${POLYBAR_ISSUES_FILE}"; then
-    dnb_log info "Polybar issue ${POLYBAR_ISSUE_ID} added to ${POLYBAR_ISSUES_FILE}"
-  else
-    dnb_log warn "failed to add polybar issue for msgvault failure"
-  fi
-}
-
-# dnb_msgvault_clear_failure
-#
-# Remove the msgvault Polybar issue after a successful sync, so the indicator
-# stops showing red once the problem is fixed.
-#
-# Behaviour:
-#   Calls dnb_polybar_issue_remove if the helper function is available.
-#   Logs a warning when the issue cannot be removed.
-#
-# Example:
-#   dnb_msgvault_clear_failure
-dnb_msgvault_clear_failure() {
-  if ! declare -F dnb_polybar_issue_remove >/dev/null 2>&1; then
-    dnb_log warn "dnb_polybar_issue_remove is not available"
-    return 0
-  fi
-
-  if ! dnb_polybar_issue_remove \
-    --id "${POLYBAR_ISSUE_ID}" \
-    --file "${POLYBAR_ISSUES_FILE}"; then
-    dnb_log warn "failed to remove polybar issue for msgvault"
-  fi
 }
 
 # dnb_msgvault_filter_output
@@ -223,14 +157,12 @@ dnb_msgvault_mark_run
 if [[ ! -x "${MSGVAULT_BIN}" ]]; then
   failure_reason="msgvault binary not found or not executable: ${MSGVAULT_BIN}"
   dnb_log error "${failure_reason}"
-  dnb_msgvault_report_failure "${failure_reason}"
   exit 1
 fi
 
 if ! OUTPUT_FILE="$(mktemp "${TMPDIR:-/tmp}/msgvault-sync.XXXXXX")"; then
   failure_reason="cannot create a temporary file for the sync output"
   dnb_log error "${failure_reason}"
-  dnb_msgvault_report_failure "${failure_reason}"
   exit 1
 fi
 
@@ -242,10 +174,8 @@ duration="$((SECONDS - started))"
 if [[ "${sync_exit_code}" -ne 0 ]]; then
   dnb_msgvault_write_output error "\$ msgvault sync --verbose (exit ${sync_exit_code}, ${duration}s)"
   dnb_msgvault_mark_run
-  dnb_msgvault_report_failure "msgvault sync failed with exit code ${sync_exit_code}"
   exit "${sync_exit_code}"
 fi
 
 dnb_msgvault_write_output success "\$ msgvault sync --verbose (exit 0, ${duration}s)"
 dnb_msgvault_mark_run
-dnb_msgvault_clear_failure

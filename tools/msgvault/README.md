@@ -1,6 +1,6 @@
 # Tools/msgvault
 
-This folder contains standalone msgvault helper commands used by cron, Polybar, and manual maintenance.
+This folder contains msgvault helper commands used by scheduled and manual maintenance.
 
 ## Concurrency
 
@@ -8,7 +8,7 @@ A msgvault background daemon ([daemon migration guide](https://www.msgvault.io/d
 
 ## Re-authorise an account
 
-msgvault accesses Gmail with an OAuth token, not with the account password. Google revokes these tokens when the account password changes, and when access is removed in [Google account permissions](https://myaccount.google.com/permissions). After that, every sync fails for that account with this error, and the Polybar icon turns red:
+msgvault accesses Gmail with an OAuth token, not with the account password. Google revokes these tokens when the account password changes, and when access is removed in [Google account permissions](https://myaccount.google.com/permissions). After that, every sync fails for that account with this error, and the error is logged:
 
 ```text
 pkollitsch@gmail.com: sync failed: get profile: unauthorized (401): token may be invalid
@@ -28,13 +28,11 @@ Then confirm that the sync works again:
 tools/msgvault/manual-sync.sh --verbose
 ```
 
-The next successful `sync.sh` run removes the `msgvault-sync` Polybar issue, and the icon goes back to green.
+Confirm that subsequent scheduled runs succeed by checking the log.
 
 ## `sync.sh`
 
-Runs `msgvault sync --verbose`, writes the output of each run as one entry to the msgvault daily logfile `~/.logs/YYYYMMDD-msgvault.log` (slug `msgvault/sync`), and records a Polybar issue when sync fails. The output is about 40 MB a day, so it does not go to the shared `~/.logs/YYYYMMDD.log`. Each run also updates the last-run marker `~/.local/state/msgvault/last-run`, which `indicator.sh` reads. Backups are managed separately by `backup` so the sync cronjob does not mirror config files or OAuth tokens.
-
-Polybar status: when sync fails, `sync.sh` adds the `msgvault-sync` issue to `~/.config/polybar/issues.toml` (via `dnb_msgvault_add_polybar_issue` from `bashrc/lib/45-workspace/dnb-issues.bash`), and `indicator.sh` shows the icon in red. The next successful sync removes the issue again (via `dnb_polybar_issue_remove`), so the icon goes back to green.
+Runs `msgvault sync --verbose`, writes the output of each run as one entry to the msgvault daily logfile `~/.logs/YYYYMMDD-msgvault.log` (slug `msgvault/sync`), and logs failures. The output is about 40 MB a day, so it does not go to the shared `~/.logs/YYYYMMDD.log`. Each run also updates the last-run marker `~/.local/state/msgvault/last-run`. Backups are managed separately by `backup` so the sync cronjob does not mirror config files or OAuth tokens.
 
 Retired accounts: msgvault keeps old accounts in the archive and logs `Skipping <account> (no OAuth token ...)` for them on every run. Accounts listed in `DNB_MSGVAULT_IGNORED_ACCOUNTS` in `config.env` (space-separated) are filtered from the sync log. Currently this is `patrick@davids-neighbour.com`, which was replaced by `patrick@davidsneighbour.dev`.
 
@@ -50,7 +48,7 @@ CLI option notes:
 * --quiet — disable helper diagnostics even when `DNB_VERBOSE=1`.
 * --help — show help.
 
-The `locutus` sync cron entry is managed in `configs/dotbot/config.host-locutus.yaml`:
+Example scheduled sync:
 
 ```cron
 */2 * * * * ${HOME}/.dotfiles/tools/msgvault/sync.sh
@@ -62,45 +60,15 @@ Functions/methods defined:
 * `parse_arguments`
 * `dnb_msgvault_log`
 * `dnb_msgvault_abort`
-* `dnb_msgvault_report_failure`
-* `dnb_msgvault_clear_failure`
 * `dnb_msgvault_filter_output`
 
 Requirements:
 
-* Bash, `msgvault`, configured log directory, and `bashrc/lib/45-workspace/dnb-issues.bash` for `dnb_msgvault_add_polybar_issue` and `dnb_polybar_issue_remove`.
-
-## `indicator.sh`
-
-Prints the msgvault status indicator text consumed by Polybar. It checks Polybar issue state and the age of the last-run marker `~/.local/state/msgvault/last-run`, and optionally appends an unread count.
-
-CLI option notes:
-
-* --issues-file PATH — TOML issues file to read; default is `~/.config/polybar/issues.toml`.
-* --settings-file PATH — Polybar colour settings file.
-* --unread-file PATH — optional plain-text unread count file.
-* `--state-file PATH`: last-run marker; default is `~/.local/state/msgvault/last-run`.
-* `--log-dir PATH`: ignored; accepted so a running Polybar with an older configuration keeps working.
-* --healthy-window-minutes NUMBER — freshness window in minutes; default is 5.
-* --show-unread — append unread count when available.
-* --verbose — print debug messages to stderr.
-* --help — show help.
-
-Functions/methods defined:
-
-* `usage`
-* `log_debug`
-* `get_colour`
-* `get_unread_count`
-* `seconds_since_last_run`
-
-Requirements:
-
-* Bash, Python 3 with `tomllib` when issue parsing is available, and readable Polybar colour settings.
+* Bash, `msgvault`, and a configured log directory.
 
 ## `manual-sync.sh`
 
-Runs a visible manual `msgvault sync --verbose` for launchers such as Polybar click actions. Its messages and the sync transcript go to `~/.logs/YYYYMMDD-msgvault.log` (slug `msgvault/manual-sync`), and it updates the last-run marker. The msgvault daemon puts concurrent runs (for example, a manual run during the scheduled cron sync) in a queue; the script has no lock of its own. See [Concurrency](#concurrency) below.
+Runs a visible manual `msgvault sync --verbose` from a terminal. Its messages and the sync transcript go to `~/.logs/YYYYMMDD-msgvault.log` (slug `msgvault/manual-sync`), and it updates the last-run marker. The msgvault daemon puts concurrent runs (for example, a manual run during the scheduled cron sync) in a queue; the script has no lock of its own. See [Concurrency](#concurrency) below.
 
 CLI option notes:
 
@@ -124,15 +92,6 @@ Functions/methods defined:
 Requirements:
 
 * Bash, `msgvault`, and the repository logging libraries under `bashrc/lib/00-core/`.
-
-## Polybar caller
-
-The Polybar module in `configs/session/polybar/configs/07-module-msgvault.ini` calls these helper commands directly:
-
-```ini
-exec = ${HOME}/.dotfiles/tools/msgvault/indicator.sh --issues-file ~/.config/polybar/issues.toml --healthy-window-minutes 5 --show-unread
-click-left = xfce4-terminal --title "msgvault sync" --command "${HOME}/.dotfiles/tools/msgvault/manual-sync.sh --pause-on-exit --verbose"
-```
 
 ## `backup`
 
@@ -199,7 +158,7 @@ msgvault --home "${HOME}/.msgvault" backup restore \
 msgvault --home /tmp/msgvault-restore-test stats
 ```
 
-The `locutus` backup cron entry (every 3 hours) is managed in `configs/dotbot/config.host-locutus.yaml`:
+Example scheduled backup (every three hours):
 
 ```cron
 0 */3 * * * DNB_MSGVAULT_LOG_TO_STDOUT=0 ${HOME}/.dotfiles/bashrc/helpers/dnb-log --slug msgvault/backup --run -- ${HOME}/.dotfiles/tools/msgvault/backup --source "${HOME}/.msgvault"
