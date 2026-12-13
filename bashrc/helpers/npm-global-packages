@@ -1,0 +1,83 @@
+#!/bin/bash
+
+set -euo pipefail
+
+print_help() {
+  cat <<'EOF'
+Usage: npm-global-packages [options]
+
+Description:
+  Install or update the packages in the old default package list for the
+  currently active Node version. Review the list before installing it.
+
+Options:
+  --install    Install or update the listed packages globally
+  --dry-run    Print the install command without running it
+  --verbose    Show the package list
+  --quiet      Disable verbose output
+  --help       Show this help
+
+Examples:
+  npm-global-packages --dry-run
+  npm-global-packages --install
+EOF
+}
+
+for argument in "$@"; do
+  if [[ "${argument}" == --help ]]; then
+    print_help
+    exit 0
+  fi
+done
+
+if [[ "$#" -eq 0 ]]; then
+  print_help
+  exit 0
+fi
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" >/dev/null && pwd)"
+for library in dnb-core-colors dnb-core-log dnb-core-ui-theme dnb-core-ui; do
+  # shellcheck disable=SC1090
+  source "${SCRIPT_DIR}/../lib/00-core/${library}.bash"
+done
+export DNB_LOG_SLUG='npm/global-packages'
+
+install=false
+dry_run=false
+verbose=false
+quiet=false
+installer_args=()
+while [[ "$#" -gt 0 ]]; do
+  case "${1}" in
+    --install) install=true ;;
+    --dry-run) dry_run=true; installer_args+=(--dry-run) ;;
+    --verbose) verbose=true ;;
+    --quiet) quiet=true ;;
+    *) dnb_ui_error "Unknown option: ${1}"; print_help >&2; exit 2 ;;
+  esac
+  shift
+done
+
+if [[ "${quiet}" == true ]]; then
+  installer_args+=(--quiet)
+elif [[ "${verbose}" == true ]]; then
+  installer_args+=(--verbose)
+fi
+
+if [[ "${install}" != true && "${dry_run}" != true ]]; then
+  dnb_ui_error 'Use --dry-run to review the list or --install to install it.'
+  print_help >&2
+  exit 2
+fi
+
+installer="${SCRIPT_DIR}/../../configs/session/npm/install-default-packages.ts"
+if [[ ! -f "${installer}" ]]; then
+  dnb_ui_error "Package installer not found: ${installer}"
+  exit 1
+fi
+if ! command -v node >/dev/null 2>&1; then
+  dnb_ui_error 'Node.js is not available. Select an installed Node version first.'
+  exit 1
+fi
+
+exec node --experimental-strip-types "${installer}" "${installer_args[@]}"
