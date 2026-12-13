@@ -181,7 +181,7 @@ type NudgeState = {
 };
 
 // Locally known tracking state. Updated by local entry changes and by
-// online running checks; read by the Polybar status and the reminder.
+// online running checks; read by status and the reminder.
 type TrackingState = {
   running: ClockifyTimeEntry | null;
   lastEntryEnd: string | null;
@@ -351,12 +351,6 @@ function openUrl(url: string): void {
     ],
     { detached: true, stdio: "ignore" },
   ).unref();
-}
-
-function refreshClockifyPolybar(): void {
-  spawnSync("polybar-msg", ["action", "clockify", "hook", "0"], {
-    stdio: "ignore",
-  });
 }
 
 function killProcessOnPort(port: number): void {
@@ -847,7 +841,6 @@ async function recordEntryChange(entry: ClockifyTimeEntry): Promise<void> {
     lastCheckedAt: Date.now(),
     activeSeconds: 0,
   } satisfies NudgeState);
-  refreshClockifyPolybar();
 }
 
 // Asks Clockify whether a timer is running (one request). Skips the request
@@ -1385,9 +1378,8 @@ async function remindTracking(): Promise<void> {
     [
       "--app-name=Clockify",
       "--urgency=normal",
-      "--hint=string:x-dunst-stack-tag:clockify-tracking",
       "Add your time tracking",
-      "No tracking in the past hour. Add an entry or start a timer from the Polybar indicator.",
+      "No tracking in the past hour. Add an entry or start a timer with Clockify.",
     ],
     { encoding: "utf8", timeout: 10_000 },
   );

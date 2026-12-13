@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * Dracula Pro palette, matching configs/session/polybar/configs/01-colours.ini.
+ * Dracula Pro palette, used by the workstation.
  * This form has no light theme — it is always dark, so the palette lives
  * directly under :root instead of behind a .dark class.
  */

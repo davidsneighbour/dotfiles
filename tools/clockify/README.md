@@ -138,11 +138,11 @@ Suggested tags are created in Clockify only when submitted. **New tag** accepts 
 
 ## Nudge and status
 
-`status` reads only the local tracking state in `~/.cache/dnb-clockify/tracking-state.json`. It sends no API requests, so Polybar can call it every minute. It also tracks active desktop time while no timer is running. Idle time is ignored when `xprintidle` is available. `status --sync` first asks Clockify for a running timer (one request), then prints the status.
+`status` reads only the local tracking state in `~/.cache/dnb-clockify/tracking-state.json`. It sends no API requests, without a network request. It also tracks active desktop time while no timer is running. Idle time is ignored when `xprintidle` is available. `status --sync` first asks Clockify for a running timer (one request), then prints the status.
 
 The local tracking state holds the running timer, the end of the latest completed entry, the time of the last online check, and the time of the last local entry change. These events update it:
 
-* `start`, `stop`, `add`, `edit`, `prompt`, and form submits record the entry that Clockify returns. They also reset the local nudge counter and refresh Polybar.
+* `start`, `stop`, `add`, `edit`, `prompt`, and form submits record the entry that Clockify returns. They also reset the local nudge counter.
 * Opening the form, a form submit, `stop`, `prompt`, `form --restart`, and `status --sync` ask Clockify for the running timer.
 * When the form window gets focus again, the form asks the local server for the running timer. If the timer changed, the form shows a **Reload** prompt. A submit is refused when the timer changed after the form opened.
 
@@ -194,5 +194,3 @@ Use a higher `apiRequestsPerHour` only if the workspace has a paid plan.
 ## V1 limits
 
 This first version intentionally skips billing controls, reports, project inference, and a database. Clockify remains the source of truth.
-
-The Polybar integration enables `status --remind` and polls every 60 seconds for full-hour Dunst reminders after an hour without tracking. The reminder reads only the local tracking state. A running timer, an entry that ended in the past hour, or a local entry change in the past hour suppresses it. See [Clockify session integration](../../configs/session/clockify/README.md) for timing, idle behaviour, and cache details.

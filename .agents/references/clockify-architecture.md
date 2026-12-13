@@ -26,8 +26,7 @@
   lightweight Clockify call to report the current running-timer state, and returns — so the `--restart`
   invocation itself exits immediately instead of blocking like a plain
   `form` call does. A plain `dnb-clockify form` (no `--restart`) still blocks in the foreground until a
-  submission closes it; that's unchanged and is why callers like `polybar-clockify` background it with
-  `&` themselves. If you add more startup-time reporting to `commandForm`, mirror it in
+  submission closes it; callers can start it in the background when needed. If you add more startup-time reporting to `commandForm`, mirror it in
   `restartFormDetached()` too, since it deliberately doesn't call `commandForm` recursively.
 * Clockify is the only source of truth. There is no local database; local files
   (`~/.config/dnb-clockify/config.json`, `~/.cache/dnb-clockify/*.json`) hold only aliases, settings,
@@ -35,7 +34,7 @@
   cache anything that would let the local tool disagree with Clockify about what a client/project/entry
   actually is.
 * **API budget**: the Free plan allows 30 requests per hour per workspace. `status` and the reminder
-  run every minute from Polybar and must never call the API; they read `tracking-state.json`. Online
+  must not call the API; they read `tracking-state.json`. Online
   running checks happen only on form open/activation (`refreshFormRunning`), form submit, `stop`,
   `prompt`, `form --restart`, and `status --sync`, and `syncRunning` debounces them. Every local entry
   change goes through `recordEntryChange()`. `apiRequest()` counts each request in
