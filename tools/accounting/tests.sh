@@ -78,15 +78,6 @@ done
 cmp "${work}/source/receipt one.pdf" "${work}/race/${period}/receipt one.pdf"
 # Exercise notification actions without opening a real file manager.
 mkdir "${work}/fake-bin"
-cat >"${work}/fake-bin/dunstify" <<'STUB'
-#!/bin/bash
-if [[ "${1}" == --capabilities ]]; then
-  printf 'actions\n'
-else
-  printf '%s\n' "$@" >"${TEST_NOTICE}"
-  printf 'open\n'
-fi
-STUB
 cat >"${work}/fake-bin/xdg-open" <<'STUB'
 #!/bin/bash
 printf '%s\n' "$@" >"${TEST_OPEN}"
@@ -94,6 +85,7 @@ STUB
 cat >"${work}/fake-bin/notify-send" <<'STUB'
 #!/bin/bash
 printf '%s\n' "$@" >"${TEST_NOTICE}"
+printf 'open\n'
 STUB
 chmod +x "${work}/fake-bin/"*
 export TEST_OPEN="${work}/opened" TEST_NOTICE="${work}/notice"
@@ -104,5 +96,5 @@ for _attempt in {1..30}; do
   sleep 0.1
 done
 [[ "$(cat "${TEST_OPEN}")" == "${work}/action/${period}" ]]
-[[ "$(cat "${TEST_NOTICE}")" == *'open,Open folder'* ]]
+[[ "$(cat "${TEST_NOTICE}")" == *'open=Open folder'* ]]
 printf 'Accounting fixture tests passed.\n'

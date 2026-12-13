@@ -119,10 +119,10 @@ notice() {
     status=1
     return
   fi
-  if [[ -n "${folder}" ]] && command -v xdg-open >/dev/null && command -v dunstify >/dev/null && dunstify --capabilities | grep -qx actions; then
+  if [[ -n "${folder}" ]] && command -v xdg-open >/dev/null; then
     # Waiting for an action must not delay the next file. Bound the listener.
     (
-      if action="$(timeout 30s dunstify --appname=Accounting --timeout=12000 --action='open,Open folder' --block "${title}" "$(escape_markup "${body}")")"; then
+      if action="$(timeout 30s notify-send --app-name=Accounting --expire-time=12000 --action='open=Open folder' "${title}" "$(escape_markup "${body}")")"; then
         if [[ "${action}" == open ]]; then
           xdg-open "${folder}" >/dev/null || dnb_ui_error "Could not open ${folder}"
         fi
