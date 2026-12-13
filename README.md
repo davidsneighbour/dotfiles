@@ -25,16 +25,11 @@ See the preceding note. If you are still here, then you are interested in how I 
 
 ## Setup and update
 
-See [SETUP.md](docs/setup.md) for details.
+Follow [the first steps](FIRST-STEPS.md) to set up a new workstation and to update an existing one.
 
 ## Protected configuration
 
-Private configuration is kept in an external repository at `./protected`.
-Clone it after cloning this repository:
-
-```bash
-git clone git@github.com:davidsneighbour/dotfiles-protected.git ./protected
-```
+Private configuration is kept in an external repository at `./protected`. To restore it on a new workstation, follow [the first steps](FIRST-STEPS.md#4-private-data).
 
 The `protected/` directory is ignored by this repository and is not managed as
 a submodule.

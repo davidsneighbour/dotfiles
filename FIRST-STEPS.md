@@ -1,6 +1,6 @@
 # First steps on a new workstation
 
-Follow these steps in order to set up a new workstation with Ubuntu and GNOME on Wayland. Many steps need tools from an earlier step. The steps were used on anansi with Ubuntu 26.10. For more about the `dotfiles` command, see [the setup notes](docs/setup.md).
+Follow these steps in order to set up a new workstation with Ubuntu and GNOME on Wayland. Many steps need tools from an earlier step. The steps were used on anansi with Ubuntu 26.10.
 
 See [TODO.md](TODO.md) for work still to review. The todo file is local and ignored by Git.
 
@@ -104,7 +104,7 @@ nvm install 26
    bash bashrc/helpers/dotfiles
    ```
 
-2. Open a new terminal. It loads the Bash setup of this repository, and `dotfiles` is now a command.
+2. Open a new terminal. It loads the Bash setup of this repository, and `dotfiles` is now a command. To run one profile only, give its name, for example `dotfiles protected` or `dotfiles ai`. `dotfiles --list` shows a menu of the profiles, and `dotfiles --help` shows all options.
 3. Change the repository remote to SSH, and test the SSH key from `protected/`:
 
    ```bash
@@ -187,6 +187,19 @@ Optional: anansi also has Docker Desktop. It was installed from a downloaded pac
    sudo add-apt-repository ppa:sebastian-stenzel/cryptomator
    sudo apt install cryptomator
    ```
+
+## Updates
+
+Update the repositories, then run the `dotfiles` helper again:
+
+```bash
+cd ~/github.com/davidsneighbour/dotfiles
+git pull
+git -C protected pull
+dotfiles
+```
+
+Run `npm install` again when `package.json` or `package-lock.json` changed.
 
 ## Manual notes
 
