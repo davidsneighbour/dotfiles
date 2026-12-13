@@ -81,6 +81,7 @@ The previous Patrick profile is now at `/home/patrick/backup`. Its former locati
  9. setup storage drive via fstab
  10. install Obsidian (via *.deb file [https://obsidian.md/download](https://obsidian.md/download))
  11. `https://github.com/astrada/google-drive-ocamlfuse` - `sudo add-apt-repository ppa:alessandro-strada/ppa && sudo apt update && sudo apt install google-drive-ocamlfuse`
+ 12. Install `tailscale`: `curl -fsSL https://tailscale.com/install.sh | sh`.
 
 See [TODO.md](TODO.md) for work still to review. The todo file is local and ignored by Git.
 
