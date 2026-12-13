@@ -2,9 +2,9 @@
 
 set -Eeuo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-DOTFILES_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
-TARGET="${DOTFILES_ROOT}/containers/locutus/android/android-device.sh"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" >/dev/null && pwd)"
+DOTFILES_ROOT="$(cd "${SCRIPT_DIR}/.." >/dev/null && pwd)"
+TARGET="${DOTFILES_ROOT}/containers/anansi/android/android-device.sh"
 
 if [[ ${#} -eq 0 ]]; then
   set -- --help

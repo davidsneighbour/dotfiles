@@ -26,7 +26,7 @@ Both commands show their help when you run them without options. Both support `-
 
 The commands are PATH wrappers in `bin/` for [`android-device.sh`](./android-device.sh). You can also use `docker compose up -d` and `docker compose down` in this folder, but then Android is not shut down cleanly, and files written shortly before the stop can be lost.
 
-Times on locutus: the first boot after `--wipe-data` takes about 25 seconds. Later starts take about 10 seconds, because a clean stop saves a quick-boot snapshot. A stop takes about 8 seconds.
+Previous measured times: the first boot after `--wipe-data` takes about 25 seconds. Later starts take about 10 seconds, because a clean stop saves a quick-boot snapshot. A stop takes about 8 seconds.
 
 ## Ports
 
@@ -70,12 +70,7 @@ The image applies `emulator-override.ini` and the device profile only when it cr
 
 scrcpy opens a window with the class `scrcpy` and the title `Android emulator`. The phone screen always stays 1080×2340 (CSS viewport 360×780); scrcpy scales it into the window and keeps the aspect ratio.
 
-In i3, `android-start` places the window after it opens:
-
-* `--layout right` (default): tiled at the right edge of the current workspace, full height, and 1/3 of the width. Alone on a workspace, the window fills it.
-* `--layout fullscreen`: a fullscreen window.
-
-If the window is already open, `android-start` does not move it. See "Android emulator window" in [`SESSION.md`](../../../SESSION.md) for how the placement works.
+Use `--layout fullscreen` to fill the screen. The default opens a normal window; GNOME controls its placement. If the window is already open, `android-start` leaves it in place.
 
 ## Update
 
