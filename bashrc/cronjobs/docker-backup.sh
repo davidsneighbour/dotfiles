@@ -2,8 +2,8 @@
 
 set -euo pipefail
 
-DEFAULT_DOCKER_PATH="${HOME}/.dotfiles/containers/locutus"
-DEFAULT_BACKUP_PATH="/mnt/storage/Backup/Docker/Locutus"
+DEFAULT_DOCKER_PATH="${HOME}/.dotfiles/containers/anansi"
+DEFAULT_BACKUP_PATH="/mnt/storage/Backup/Docker/Anansi"
 DEFAULT_KEEP_COUNT="7"
 
 DOCKER_PATH="${DEFAULT_DOCKER_PATH}"
@@ -54,8 +54,8 @@ Examples:
   ${SCRIPT_NAME} --apply
   # Execute backup
 
-  ${SCRIPT_NAME} --docker-path "${HOME}/.dotfiles/containers/locutus" \\
-    --backup-path "/mnt/storage/Backup/Docker/Locutus" \\
+  ${SCRIPT_NAME} --docker-path "${HOME}/.dotfiles/containers/anansi" \\
+    --backup-path "/mnt/storage/Backup/Docker/Anansi" \\
     --keep-count 7
 EOF
 }
