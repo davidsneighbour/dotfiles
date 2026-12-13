@@ -85,3 +85,13 @@ The previous Patrick profile is now at `/home/patrick/backup`. Its former locati
 See [TODO.md](TODO.md) for work still to review. The todo file is local and ignored by Git.
 
 ## Manual notes
+
+### Keyboard and mouse sharing
+
+Anansi (`192.168.1.201`) runs Deskflow 1.27.0 as the server on GNOME Wayland. Dionysus (`192.168.1.202`) runs Barrier 2.4.0 as the client on X11. Deskflow uses the Barrier protocol, TLS, and a client screen named `192.168.1.202` to the right of Anansi.
+
+On Dionysus, `~/.config/autostart/Barrier Client Connection.desktop` starts `/usr/bin/barrierc --name 192.168.1.202 192.168.1.201`. The explicit name must match the screen configured in Deskflow.
+
+After replacing Anansi's server certificate, compare its SHA-256 fingerprint directly on Anansi with the fingerprint reported by Barrier before updating Dionysus's `~/.local/share/barrier/SSL/Fingerprints/TrustedServers.txt`. Obtain the local fingerprint with `openssl x509 -in ~/.config/Deskflow/tls/deskflow.pem -noout -fingerprint -sha256`. Barrier stores it as `v2:sha256:` followed by the lowercase fingerprint without colons. Back up the trust file before changing it.
+
+For a connect/disconnect loop, inspect the client logs over SSH with `journalctl --user -b _COMM=barrierc`. On 13 December 2026, the saved server fingerprint was stale, and the client name did not match the server configuration. Updating the trust entry and client name restored the encrypted connection, screen entry, and clipboard updates. Barrier also reported a missing client certificate, but this did not block the connection with the current server settings.
