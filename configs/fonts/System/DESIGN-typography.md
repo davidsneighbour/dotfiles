@@ -8,7 +8,7 @@ The settled typography system is:
 * Code and data: Monaspace Argon.
 * Rofi list items: Monaspace Argon for stable mixed labels.
 
-The source tree is `configs/session/fonts`. Dotbot exposes it through `configs/fonts/dotfiles` and installs it to `/home/patrick/.fonts/dotfiles`.
+The source tree is `configs/fonts/System`. Dotbot links `~/.fonts` to `configs/fonts`, exposing this set at `/home/patrick/.fonts/System`.
 
 ## Retained files
 
@@ -16,11 +16,11 @@ The source tree is `configs/session/fonts`. Dotbot exposes it through `configs/f
 
 Installed file:
 
-* `/home/patrick/.fonts/dotfiles/recursive/Recursive_VF_1.085.ttf`
+* `/home/patrick/.fonts/System/recursive/Recursive_VF_1.085.ttf`
 
 Repository source:
 
-* `configs/session/fonts/recursive/Recursive_VF_1.085.ttf`
+* `configs/fonts/System/recursive/Recursive_VF_1.085.ttf`
 
 Rationale: the variable Recursive font exposes the Sans Linear styles needed for UI and content while keeping the repo small. The static TTC/OTC files and the `separate_statics` tree are removed because they duplicate this setup and add significant size.
 
@@ -28,22 +28,22 @@ Rationale: the variable Recursive font exposes the Sans Linear styles needed for
 
 Installed files:
 
-* `/home/patrick/.fonts/dotfiles/monaspace/static/MonaspaceArgon-Regular.otf`
-* `/home/patrick/.fonts/dotfiles/monaspace/static/MonaspaceArgon-Italic.otf`
-* `/home/patrick/.fonts/dotfiles/monaspace/static/MonaspaceArgon-Bold.otf`
-* `/home/patrick/.fonts/dotfiles/monaspace/static/MonaspaceArgon-BoldItalic.otf`
-* `/home/patrick/.fonts/dotfiles/monaspace/frozen/MonaspaceArgonFrozen-Regular.ttf`
-* `/home/patrick/.fonts/dotfiles/monaspace/frozen/MonaspaceArgonFrozen-Italic.ttf`
-* `/home/patrick/.fonts/dotfiles/monaspace/frozen/MonaspaceArgonFrozen-Bold.ttf`
-* `/home/patrick/.fonts/dotfiles/monaspace/frozen/MonaspaceArgonFrozen-BoldItalic.ttf`
-* `/home/patrick/.fonts/dotfiles/monaspace/nerdfonts/MonaspiceArNerdFont-Regular.otf`
-* `/home/patrick/.fonts/dotfiles/monaspace/nerdfonts/MonaspiceArNerdFontMono-Regular.otf`
+* `/home/patrick/.fonts/System/monaspace/static/MonaspaceArgon-Regular.otf`
+* `/home/patrick/.fonts/System/monaspace/static/MonaspaceArgon-Italic.otf`
+* `/home/patrick/.fonts/System/monaspace/static/MonaspaceArgon-Bold.otf`
+* `/home/patrick/.fonts/System/monaspace/static/MonaspaceArgon-BoldItalic.otf`
+* `/home/patrick/.fonts/System/monaspace/frozen/MonaspaceArgonFrozen-Regular.ttf`
+* `/home/patrick/.fonts/System/monaspace/frozen/MonaspaceArgonFrozen-Italic.ttf`
+* `/home/patrick/.fonts/System/monaspace/frozen/MonaspaceArgonFrozen-Bold.ttf`
+* `/home/patrick/.fonts/System/monaspace/frozen/MonaspaceArgonFrozen-BoldItalic.ttf`
+* `/home/patrick/.fonts/System/monaspace/nerdfonts/MonaspiceArNerdFont-Regular.otf`
+* `/home/patrick/.fonts/System/monaspace/nerdfonts/MonaspiceArNerdFontMono-Regular.otf`
 
 Repository source:
 
-* `configs/session/fonts/monaspace/static/`
-* `configs/session/fonts/monaspace/frozen/`
-* `configs/session/fonts/monaspace/nerdfonts/`
+* `configs/fonts/System/monaspace/static/`
+* `configs/fonts/System/monaspace/frozen/`
+* `configs/fonts/System/monaspace/nerdfonts/`
 
 Rationale: the normal Argon OTF files are for ligature-capable apps. The Frozen TTF files are for apps that cannot control OpenType features reliably. Only regular, italic, bold, and bold italic are retained for each. Wider widths, extra weights, and the variable build are removed for now.
 
@@ -75,13 +75,13 @@ Use these names for the selected font set:
 Use this to inspect family names from files:
 
 ```bash
-fc-scan --format '%{family}\n' /home/patrick/.fonts/dotfiles/recursive/Recursive_VF_1.085.ttf /home/patrick/.fonts/dotfiles/monaspace/static/MonaspaceArgon-Regular.otf /home/patrick/.fonts/dotfiles/monaspace/frozen/MonaspaceArgonFrozen-Regular.ttf /home/patrick/.fonts/dotfiles/monaspace/nerdfonts/MonaspiceArNerdFont-Regular.otf /home/patrick/.fonts/dotfiles/monaspace/nerdfonts/MonaspiceArNerdFontMono-Regular.otf | sort -u
+fc-scan --format '%{family}\n' /home/patrick/.fonts/System/recursive/Recursive_VF_1.085.ttf /home/patrick/.fonts/System/monaspace/static/MonaspaceArgon-Regular.otf /home/patrick/.fonts/System/monaspace/frozen/MonaspaceArgonFrozen-Regular.ttf /home/patrick/.fonts/System/monaspace/nerdfonts/MonaspiceArNerdFont-Regular.otf /home/patrick/.fonts/System/monaspace/nerdfonts/MonaspiceArNerdFontMono-Regular.otf | sort -u
 ```
 
 Use this to test the names after the font cache is current:
 
 ```bash
-fc-cache -frv /home/patrick/.fonts/dotfiles
+fc-cache -frv /home/patrick/.fonts/System
 fc-match 'Recursive:style=Sans Linear'
 fc-match 'Monaspace Argon'
 fc-match 'Monaspace Argon Frozen'
@@ -89,7 +89,7 @@ fc-match 'MonaspiceAr Nerd Font'
 fc-match 'MonaspiceAr Nerd Font Mono'
 ```
 
-For VS Code code editing, start with:
+For editing in VS Code, start with:
 
 ```json
 {
@@ -104,8 +104,8 @@ Use `Monaspace Argon Frozen` in VS Code only if ligature or OpenType control doe
 
 Each family root contains its upstream license:
 
-* `configs/session/fonts/recursive/LICENSE.txt`
-* `configs/session/fonts/monaspace/LICENSE.txt`
+* `configs/fonts/System/recursive/LICENSE.txt`
+* `configs/fonts/System/monaspace/LICENSE.txt`
 
 ## Agent instructions
 
@@ -114,8 +114,8 @@ Each family root contains its upstream license:
 ```text
 Use Recursive Sans Linear for dotfiles UI and content work.
 
-Installed font file: /home/patrick/.fonts/dotfiles/recursive/Recursive_VF_1.085.ttf
-Repository source: /home/patrick/github.com/davidsneighbour/dotfiles/configs/session/fonts/recursive/Recursive_VF_1.085.ttf
+Installed font file: /home/patrick/.fonts/System/recursive/Recursive_VF_1.085.ttf
+Repository source: /home/patrick/github.com/davidsneighbour/dotfiles/configs/fonts/System/recursive/Recursive_VF_1.085.ttf
 
 Use fontconfig as Recursive:style=Sans Linear or Recursive:style=Sans Linear Light. Do not add Recursive static collections, separate static folders, webfonts, or version-number directories unless a real app cannot use the retained variable font.
 ```
@@ -125,10 +125,10 @@ Use fontconfig as Recursive:style=Sans Linear or Recursive:style=Sans Linear Lig
 ```text
 Use Monaspace Argon for dotfiles code and data work.
 
-Installed normal Argon source: /home/patrick/.fonts/dotfiles/monaspace/static/
-Installed frozen fallback source: /home/patrick/.fonts/dotfiles/monaspace/frozen/
-Installed Argon Nerd Font source: /home/patrick/.fonts/dotfiles/monaspace/nerdfonts/
-Repository source: /home/patrick/github.com/davidsneighbour/dotfiles/configs/session/fonts/monaspace/
+Installed normal Argon source: /home/patrick/.fonts/System/monaspace/static/
+Installed frozen fallback source: /home/patrick/.fonts/System/monaspace/frozen/
+Installed Argon Nerd Font source: /home/patrick/.fonts/System/monaspace/nerdfonts/
+Repository source: /home/patrick/github.com/davidsneighbour/dotfiles/configs/fonts/System/monaspace/
 
 Use Monaspace Argon in ligature-capable apps. Use Monaspace Argon Frozen only where OpenType controls are missing or unreliable. Use MonaspiceAr Nerd Font or MonaspiceAr Nerd Font Mono only when an Argon-shaped Nerd Font is specifically needed; use the existing Symbols Nerd Font fallback for ordinary desktop icons.
 ```

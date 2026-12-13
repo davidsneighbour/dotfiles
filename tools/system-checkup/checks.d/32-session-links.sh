@@ -10,14 +10,13 @@
 REPO_ROOT="$(cd -- "${SYSTEM_CHECKUP_DIR}/../.." && pwd -P)"
 
 # Link, then the repository path it must resolve to. The Dotbot links come
-# from configs/dotbot/config.yaml; ~/.fonts/dotfiles resolves through the
-# ~/.fonts link and the configs/fonts/dotfiles compatibility link.
+# from configs/dotbot/config.yaml; ~/.fonts/System resolves through ~/.fonts.
 EXPECTED_LINKS=(
   "${HOME}/.dotfiles:."
   "${HOME}/.config/i3/config:configs/session/i3/config"
   "${HOME}/.config/rofi:configs/session/rofi"
   "${HOME}/.config/dunst:configs/session/dunst"
-  "${HOME}/.fonts/dotfiles:configs/session/fonts"
+  "${HOME}/.fonts/System:configs/fonts/System"
   "${HOME}/.config/systemd/user/xss-lock.service:configs/session/systemd/xss-lock.service"
 )
 

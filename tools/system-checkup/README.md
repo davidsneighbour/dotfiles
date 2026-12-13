@@ -6,7 +6,7 @@ A small, quiet health check for this workstation. It runs every check in [`check
 
 ## When it runs
 
-* Every 6 hours, from cron. The job is in [`configs/dotbot/config.host-locutus.yaml`](../../configs/dotbot/config.host-locutus.yaml) (id `system-checkup`). Run `dotfiles host-locutus` to install or update it.
+* The previous locutus setup ran a six-hourly cron job recorded in [`configs/dotbot/legacy/config.host-locutus.yaml`](../../configs/dotbot/legacy/config.host-locutus.yaml).
 * Once per i3 session, 120 seconds after login, from [`configs/session/i3/configs/session-starts.conf`](../../configs/session/i3/configs/session-starts.conf). The delay gives the Google Drive mounts time to start.
 * On right click on the Polybar icon.
 
@@ -42,7 +42,7 @@ Left click opens the report in a zenity window. Right click runs the checks agai
 | `20-storage` | `/mnt/storage` (the external "Storage" drive) is an `ext4` mount and its root folder can be listed. |
 | `30-session-commands` | The commands that the i3 session starts or calls (i3, Polybar, Rofi, feh, xss-lock, i3lock, dunst, and the tools that the session scripts use) are installed, `i3lock-color` is installed for the lock screen theme, and Polybar has i3 support. |
 | `31-session-config` | `i3 -C` accepts the i3 config. The Bash and Python scripts in `configs/session/{i3,polybar,rofi}` parse and are executable. Polybar `include-directory` folders and Rofi `@import` targets exist. Every `~/.dotfiles/...` path in the i3 and Polybar configs exists, and scripts among them are executable. |
-| `32-session-links` | `~/.dotfiles`, the Dotbot links for i3, Rofi, dunst, and `~/.fonts/dotfiles`, and the `xss-lock.service` user unit point into this repository, and the unit is enabled. |
+| `32-session-links` | `~/.dotfiles`, the Dotbot links for i3, Rofi, dunst, and `~/.fonts/System`, and the `xss-lock.service` user unit point into this repository, and the unit is enabled. |
 | `33-session-running` | When i3 runs: i3 answers on its IPC socket, Polybar runs, and `xss-lock.service` is active. Without a running i3 (XFCE, or no login) the check passes and says that it skipped. |
 | `40-ai-config-links` | `~/.claude/settings.json` and `~/.codex/config.toml` are links into `protected/ai-configs`. Claude Code and Codex can replace a link with a regular file when they save settings. The check then exits 3, and the `dotfiles` helper refuses to run Dotbot until the file is merged by hand. A missing link exits 1 and does not block `dotfiles`. |
 
