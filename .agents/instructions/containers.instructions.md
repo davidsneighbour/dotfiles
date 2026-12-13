@@ -31,5 +31,5 @@ Compose images are pinned by digest. Renovate opens pull requests for new digest
 
 ## Hosts
 
-* `hal2025`: the host-specific Dotbot configuration schedules daily and weekly backups of the `containers/hal2025` stacks into `/mnt/storage/Backup/Docker/HAL2025`. The protected Homepage configuration links the HAL2025 services.
+* `hal2025`: the host-specific Dotbot configuration schedules daily and weekly backups of the `containers/hal2025` stacks into `/mnt/storage/Backup/Docker/HAL2025`.
 * `hal2026`: a Raspberry Pi 4 (8 GiB RAM, arm64, 4 KiB memory pages) with a 32 GB SD card. Every image must publish a `linux/arm64` variant. Check free disk space with `df -h /` before you add a stack. No backup cronjob exists for this host yet.
