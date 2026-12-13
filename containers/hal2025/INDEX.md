@@ -88,7 +88,7 @@ Paths in this section are relative to `containers/hal2025`.
   `containers/hal2025/owntrack/config` and `containers/hal2025/owntrack/store`,
   both ignored by Git.
 * MeTube downloads to `/home/patrick/Downloads/ytdownloads`.
-* Uptime Kuma stores data under `containers/hal2025/uptimekuma/data`.
+* Uptime Kuma stores private, Git-ignored data under `containers/hal2025/uptimekuma/data`; see its [backup and restore notes](uptimekuma/README.md).
 * Homepage already links these HAL2025 services through the protected homepage
   configuration.
 * HAL2025 compose images are pinned by digest. Renovate opens pull requests for new digests and tags; `docker compose pull` fetches only the pinned digest, so merge and pull the repository before you run `paperless/update.sh`.
