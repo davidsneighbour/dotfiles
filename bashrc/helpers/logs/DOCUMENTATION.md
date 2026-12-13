@@ -100,7 +100,7 @@ Requirements:
 
 ### `logs/config.toml`
 
-Default log clean-up configuration. It has root rules for the large daily logfiles `YYYYMMDD-msgvault.log` (1 hour) and `YYYYMMDD-polybar.log` (24 hours); other daily logfiles use `[default]` (48 hours).
+Default log clean-up configuration. It has a root rule for the large daily logfile `YYYYMMDD-msgvault.log` (1 hour); other daily logfiles use `[default]` (48 hours).
 
 ### `logs/log-cleanup.config.schema.json`
 

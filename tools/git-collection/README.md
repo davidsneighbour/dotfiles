@@ -71,8 +71,6 @@ node tools/git-collection/src/daily.ts --config tools/git-collection/config.loca
 
 For cron, use absolute paths to Node, the runner, the configuration, and the database. Get Node's current path with `node -p 'process.execPath'`; cron does not automatically load an interactive Node version manager. The installed jobs use `/usr/bin/flock -w 300` to serialise scheduled updates. A lock timeout exits unsuccessfully and is reported by cron. `--output` runs collection, resumable file enrichment, and report generation in order, stopping on the first failure and recording each stage in the same log. Without `--output`, the runner only collects metadata.
 
-The locutus host profile in `configs/dotbot/config.host-locutus.yaml` defines two jobs: daily at 08:15 Asia/Bangkok and at startup. Both use the expanded 360-repository `config.local.json`, `state/catalogue.sqlite`, and local `reports/`. Stable Dotbot IDs allow repeat installation without duplicate jobs. Existing jobs are preserved. The command pins the verified Node 26.8.1 executable; if that version is removed, update its absolute path in the host profile and reapply Dotbot. Inspect installed jobs with `crontab -l`. Run the daily command above with `--output tools/git-collection/reports` to refresh the same review output manually. These jobs read local Git history; they do not fetch repositories or write into an Obsidian vault.
-
 ## Backup and recovery
 
 Create a new, consistent snapshot using SQLite's backup API. Existing destination files are never overwritten:

@@ -56,7 +56,7 @@ Example config:
 name = "dracula"
 accent = "orange"
 
-[polybar]
+[interface]
 enabled = true
 font_size = 12
 
@@ -78,9 +78,9 @@ printf 'Theme: %s\n' "${name}"
 Read a boolean:
 
 ```bash
-if enabled="$(dnb_config_get --file "config.toml" "polybar.enabled")"; then
+if enabled="$(dnb_config_get --file "config.toml" "interface.enabled")"; then
   if [[ "${enabled}" == "true" ]]; then
-    printf 'Polybar is enabled\n'
+    printf 'Interface is enabled\n'
   fi
 fi
 ```
@@ -111,7 +111,7 @@ Example config:
 theme:
   name: dracula
   accent: orange
-polybar:
+interface:
   enabled: true
   font_size: 12
 ```
@@ -119,8 +119,8 @@ polybar:
 Read a value:
 
 ```bash
-font_size="$(dnb_config_get --file "config.yaml" "polybar.font_size")" || {
-  printf 'polybar.font_size is required\n' >&2
+font_size="$(dnb_config_get --file "config.yaml" "interface.font_size")" || {
+  printf 'interface.font_size is required\n' >&2
   return 1
 }
 
@@ -130,8 +130,8 @@ printf 'Font size: %s\n' "${font_size}"
 Selectors may be plain dotted paths or native dasel selectors:
 
 ```bash
-dnb_config_get --file "config.yaml" "polybar.font_size"
-dnb_config_get --file "config.yaml" ".polybar.font_size"
+dnb_config_get --file "config.yaml" "interface.font_size"
+dnb_config_get --file "config.yaml" ".interface.font_size"
 ```
 
 ## Writing values
@@ -151,7 +151,7 @@ Set a boolean value:
 ```bash
 dnb_config_set \
   --file "config.yaml" \
-  --selector "polybar.enabled" \
+  --selector "interface.enabled" \
   --type bool \
   --value true
 ```
@@ -161,7 +161,7 @@ Set a number:
 ```bash
 dnb_config_set \
   --file "config.toml" \
-  --selector "polybar.font_size" \
+  --selector "interface.font_size" \
   --type int \
   --value 12
 ```
@@ -248,7 +248,7 @@ source_config_libs() {
 main() {
   source_config_libs
 
-  local config_file="${HOME}/.dotfiles/configs/session/config.toml"
+  local config_file="${HOME}/.dotfiles/configs/workspace/config.toml"
   local theme_name=''
 
   theme_name="$(dnb_config_get --file "${config_file}" "theme.name")" || {

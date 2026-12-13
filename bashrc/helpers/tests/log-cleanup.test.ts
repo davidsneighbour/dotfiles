@@ -81,7 +81,7 @@ test("a pattern with a slash is rejected", () => {
 
 test("only root daily logfiles of today are active", () => {
   assert.equal(isActiveDailyLog("20261210.log", "20261210"), true);
-  assert.equal(isActiveDailyLog("20261210-polybar.log", "20261210"), true);
+  assert.equal(isActiveDailyLog("20261210-example.log", "20261210"), true);
   assert.equal(isActiveDailyLog("20261209.log", "20261210"), false);
   assert.equal(isActiveDailyLog("cron/20261210.log", "20261210"), false);
 });

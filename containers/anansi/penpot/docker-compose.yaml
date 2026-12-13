@@ -2,7 +2,7 @@
 name: penpot
 
 # https://help.penpot.app/technical-guide/getting-started/docker/
-# Local Locutus changes:
+# Local configuration:
 #   - web UI is published on 127.0.0.1:3030
 #   - uploaded assets and Postgres data are bind-mounted under ./assets
 #   - Mailcatcher remains internal; no HTTP inbox is published on the host

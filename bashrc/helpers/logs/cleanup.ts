@@ -138,7 +138,7 @@ Config format:
   # folderslug wins; at the same folderslug a rule with a pattern wins.
   [[rule]]
   folderslug = "."
-  pattern = "*-polybar.log"
+  pattern = "*-example.log"
   action = "compress"
   keep_hours = 24
 

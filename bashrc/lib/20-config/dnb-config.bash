@@ -535,7 +535,7 @@ dnb_config_get() {
 #
 # Examples:
 #   dnb_config_set --file config.toml --selector theme.name --type string --value dracula
-#   dnb_config_set --file config.yaml --selector polybar.enabled --type bool --value true
+#   dnb_config_set --file config.yaml --selector interface.enabled --type bool --value true
 dnb_config_set() {
   local file_path=""
   local selector=""

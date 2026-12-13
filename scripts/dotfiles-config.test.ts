@@ -64,7 +64,7 @@ test("configuration CLI validates and preserves files on failure", () => {
       JSON.parse(initial),
     );
     const session = {
-      wallpaperImage: "configs/session/i3/wallpaper.jpg",
+      wallpaperImage: "/usr/share/backgrounds/warty-final-ubuntu.png",
       lockScreenImage: "/usr/share/backgrounds/lock screen.png",
     };
     assert.equal(

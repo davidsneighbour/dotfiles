@@ -71,7 +71,7 @@ Labels, prompts, and options that contain control characters are rejected with c
 ### Example
 
 ```bash
-config="$(dnb_ui_select --prompt 'Select config' --option default --option host-locutus)" || exit 1
+config="$(dnb_ui_select --prompt 'Select config' --option default --option ai)" || exit 1
 if dnb_ui_confirm --prompt "Apply ${config}?"; then
   dnb_ui_spin --title "Applying ${config}" -- dotfiles "${config}"
 fi

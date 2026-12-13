@@ -11,16 +11,6 @@
 # - Always forces a genuinely new Thunar window (thunar --window), never
 #   reuses/tabs into another window
 #
-# NOT DONE HERE (by design):
-# - Does not touch the canonical Files workspace/i3 marks managed by
-#   configs/session/filemanager/file-manager
-# - Does not switch workspace
-# - Does not change XDG/default-file-manager routing
-# - Never becomes the target of `explore` or other external-open requests
-#
-# See configs/session/filemanager/README.md for the canonical Files
-# workspace this command deliberately stays out of.
-#
 # OPTIONS:
 #   --path <path>       Directory to open (default: $HOME)
 #   --verbose           Enable verbose output
@@ -40,10 +30,7 @@ thunar-standalone() {
     cat <<EOF
 Usage: $(basename "$0") [--path <path>] [--verbose] [--help]
 
-Opens an ordinary, unmanaged Thunar window on the current workspace.
-Never touches the canonical Files workspace (see
-configs/session/filemanager/README.md) and never becomes the target of
-future \`explore\` operations.
+Opens a new Thunar window on the current workspace.
 
 Options:
   --path <path>       Directory to open. Defaults to \${HOME}.

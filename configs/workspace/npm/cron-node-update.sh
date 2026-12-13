@@ -21,7 +21,7 @@ Pre-releases (alpha, beta, rc, nightly) are skipped. If the resolved default ver
 packages from configs/workspace/npm/default-packages.
 
 Default global packages are installed only on hosts that opt in through the
-\${NVM_DIR}/default-packages link (set up by the host-locutus Dotbot profile).
+\${NVM_DIR}/default-packages file.
 On other hosts the step is skipped.
 
 Options:

@@ -21,8 +21,7 @@
 #   DNB_LOG_SLUG     Slug shown in brackets (default: script basename, or `shell`).
 #   DNB_LOG_DIR      Log folder (default: ~/.logs).
 #   DNB_LOG_SUFFIX   Write to ~/.logs/YYYYMMDD-SUFFIX.log instead, for sources
-#                    with too much output for the shared file (polybar,
-#                    msgvault). Letters, digits, and `-` only.
+#                    with too much output for the shared file (msgvault). Letters, digits, and `-` only.
 #   DNB_LOG_FILE     Explicit logfile override, for tests only.
 #   DNB_LOG_CONSOLE  `off` writes to the logfile only (set by `dnb-log --run`).
 #   LOG_LEVEL        Threshold: error, warn, info, dry, skip (default: info).

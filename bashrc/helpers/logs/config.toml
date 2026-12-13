@@ -12,23 +12,11 @@ pattern = "*-msgvault.log"
 action = "compress"
 keep_hours = 1
 
-# About 12,000 lines a day (Polybar output).
-[[rule]]
-folderslug = "."
-pattern = "*-polybar.log"
-action = "compress"
-keep_hours = 24
-
 # The rules below are for the old per-script folders. They can go when those
 # folders are empty.
 
 [[rule]]
 folderslug = "desktop"
-action = "compress"
-keep_hours = 24
-
-[[rule]]
-folderslug = "polybar"
 action = "compress"
 keep_hours = 24
 

@@ -15,10 +15,10 @@ Examples:
 ```text
 chore(vscode): update workspace settings
 chore(vscode): add recommended extensions
-feat(xfce): add new desktop workspace
-fix(xfce): rename desktop workspace labels
+feat(desktop): add new desktop workspace
+fix(desktop): rename desktop workspace labels
 docs(vscode): document workspace setup
-docs(xfce): document desktop workspace layout
+docs(desktop): document desktop workspace layout
 ```
 
 ### Types
@@ -57,7 +57,7 @@ chore(vscode): add recommended extensions
 
 #### Desktop workspaces
 
-Use `xfce` for changes related to desktop workspaces or XFCE desktop configuration, for example:
+Use `desktop` for changes related to desktop workspaces or GNOME desktop configuration, for example:
 
 * workspace count
 * workspace names
@@ -67,8 +67,8 @@ Use `xfce` for changes related to desktop workspaces or XFCE desktop configurati
 Examples:
 
 ```text
-feat(xfce): add new desktop workspace
-fix(xfce): rename workspace labels
+feat(desktop): add new desktop workspace
+fix(desktop): rename workspace labels
 ```
 
 ### Important rule
@@ -79,7 +79,7 @@ Prefer this:
 
 ```text
 chore(vscode): update workspace settings
-fix(xfce): rename workspace labels
+fix(desktop): rename workspace labels
 ```
 
 Avoid this:
@@ -97,8 +97,8 @@ Good:
 
 ```text
 chore(vscode): add recommended extensions
-feat(xfce): add workspace 4
-fix(xfce): rename workspace labels
+feat(desktop): add workspace 4
+fix(desktop): rename workspace labels
 ```
 
 Less useful:
@@ -113,12 +113,12 @@ fix(workspace): fix workspace issue
 The word "workspace" is ambiguous in this repository. Always make the scope explicit:
 
 * `vscode` = VS Code workspace/editor/repository setup
-* `xfce` = desktop workspace/window manager setup
+* `desktop` = desktop workspace/window manager setup
 
 If needed, repeat the full phrase in the subject for clarity:
 
 ```text
 chore(vscode): update VS Code workspace settings
-feat(xfce): add desktop workspace 4
-fix(xfce): rename desktop workspace labels
+feat(desktop): add desktop workspace 4
+fix(desktop): rename desktop workspace labels
 ```

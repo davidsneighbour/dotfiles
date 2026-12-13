@@ -7,7 +7,7 @@
 # its own output, so a failed mount was silent. This script now waits for each
 # mount, and shows a desktop notification when a mount fails. When Google
 # rejects the stored refresh token, the notification offers a "Re-authorise"
-# action (middle-click the notification in dunst) that runs `--reauth`.
+# action that runs `--reauth`.
 #
 # Re-authorisation: google-drive-ocamlfuse starts the OAuth flow only when the
 # stored refresh token is empty, and exits after setup when it gets no
@@ -124,7 +124,7 @@ state_dir() {
 }
 
 # Show a notification. With an action, wait in the background for the click
-# and run the matching command, so the caller (i3) is never blocked.
+# and run the matching command, so the caller is never blocked.
 notify() {
   local urgency="${1}"
   local summary="${2}"
@@ -238,7 +238,7 @@ mount_google_drive() {
     log_output "error" "${label}: google-drive-ocamlfuse output" "${output_file}"
     log "error" "${label}: Google rejected the refresh token. Run: ${SCRIPT_NAME} --reauth --label ${label}"
     notify "critical" "Google Drive: ${label} needs sign-in" \
-      "The refresh token is no longer valid. Middle-click to re-authorise in the browser, or run: ${SCRIPT_NAME} --reauth --label ${label}" \
+      "The refresh token is no longer valid. Re-authorise in the browser, or run: ${SCRIPT_NAME} --reauth --label ${label}" \
       "Re-authorise" "${SCRIPT_PATH}" --reauth --label "${label}"
   else
     log_output "error" "${label}: google-drive-ocamlfuse output" "${output_file}"

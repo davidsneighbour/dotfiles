@@ -20,4 +20,3 @@ Recommendations and improvements identified during codebase review. Pick items f
 ## Infrastructure / containers
 
 * [ ] add health checks and explicit `restart: unless-stopped` policies to container compose files, starting with `openwebui` (proxies to native Ollama; no retry on Ollama unavailability)
-* [ ] shared base compose for the `locutus`/`hal2025` service overlap (metube, owntrack, paperless, readeck run on both; configs can drift silently without a common base)

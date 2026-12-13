@@ -34,8 +34,6 @@ dotbot
 doveadm
 dreamhost
 drun
-dunst
-dunstrc
 Enpass
 erasedups
 errexit
@@ -69,7 +67,6 @@ hideemptyprojects
 hono
 hostinformation
 humanwhocodes
-i3lock
 ibus
 ignoreboth
 imagemin
@@ -90,7 +87,6 @@ linted
 lintstaged
 listview
 lockscreen
-locutus
 LOGLEVEL
 lucide
 mainbox
@@ -121,8 +117,6 @@ penpot
 pipefail
 pixelsize
 pkollitsch
-polybar
-Polybar
 PORKBUN
 powermenu
 prio

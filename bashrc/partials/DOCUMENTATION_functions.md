@@ -64,7 +64,7 @@ dotfiles --help
 
 Options:
 
-* `--config CONFIG_NAME` — run a specific config; `host-locutus` and `config.host-locutus.yaml` are equivalent.
+* `--config CONFIG_NAME`: run a specific config; `ai` and `config.ai.yaml` are equivalent.
 * `--list` — pick a config interactively via `gum`.
 * `-h`, `--help` — show help.
 

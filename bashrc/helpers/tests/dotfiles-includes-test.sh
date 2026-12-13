@@ -75,7 +75,7 @@ printf '%s\n' \"\$@\" >\"\${DOTBOT_TEST_CAPTURE}\"
 chmod +x "${TMPDIR}/bin/dotbot"
 PATH="${TMPDIR}/bin:${PATH}"
 
-write_file "${CONFIGS_DIR}/config.host-locutus.yaml" '---
+write_file "${CONFIGS_DIR}/config.host-example.yaml" '---
 '
 write_file "${CONFIGS_DIR}/config.ai.yaml" '---
 '
@@ -85,12 +85,12 @@ write_file "${TMPDIR}/external/config.project.yaml" '---
 '
 
 write_file "${INCLUDES_FILE}" "---
-config.host-locutus.yaml:
+config.host-example.yaml:
   - config.ai.yaml
   - ${TMPDIR}/external/config.project.yaml
 "
 
-run_dotbot_with_config "${CONFIGS_DIR}/config.host-locutus.yaml"
+run_dotbot_with_config "${CONFIGS_DIR}/config.host-example.yaml"
 
 # shellcheck disable=SC2034
 mapfile -t actual_dotbot_args <"${DOTBOT_TEST_CAPTURE}"
@@ -100,7 +100,7 @@ expected_dotbot_args=(
   '--base-directory'
   "${REPO_ROOT}"
   '--config-file'
-  "${CONFIGS_DIR}/config.host-locutus.yaml"
+  "${CONFIGS_DIR}/config.host-example.yaml"
   "${CONFIGS_DIR}/config.ai.yaml"
   "${TMPDIR}/external/config.project.yaml"
   '--force-color'
@@ -111,11 +111,11 @@ expected_dotbot_args=(
 assert_array_equal expected_dotbot_args actual_dotbot_args 'dotbot receives primary and included configs in order'
 
 write_file "${INCLUDES_FILE}" '---
-host-locutus:
+host-example:
   - config.short.yaml
 '
 resolved_paths=()
-resolve_included_config_paths "${CONFIGS_DIR}/config.host-locutus.yaml" resolved_paths
+resolve_included_config_paths "${CONFIGS_DIR}/config.host-example.yaml" resolved_paths
 # shellcheck disable=SC2034
 expected_paths=("${CONFIGS_DIR}/config.short.yaml")
 assert_array_equal expected_paths resolved_paths 'short include keys resolve to canonical config filenames'
@@ -129,15 +129,15 @@ config.ai.yaml:
   - config.short.yaml
 '
 resolved_paths=()
-resolve_included_config_paths "${CONFIGS_DIR}/config.host-locutus.yaml" resolved_paths
+resolve_included_config_paths "${CONFIGS_DIR}/config.host-example.yaml" resolved_paths
 assert_equal '0' "${#resolved_paths[@]}" 'unmatched include keys do not add configs'
 
 write_file "${INCLUDES_FILE}" '---
-config.host-locutus.yaml:
+config.host-example.yaml:
   - missing.yaml
 '
 resolved_paths=()
-if resolve_included_config_paths "${CONFIGS_DIR}/config.host-locutus.yaml" resolved_paths; then
+if resolve_included_config_paths "${CONFIGS_DIR}/config.host-example.yaml" resolved_paths; then
   fail 'missing included configs must fail'
 fi
 

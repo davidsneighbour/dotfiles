@@ -9,7 +9,6 @@ Enpass
 Rofi
 Pango
 Lucide
-dunst
 [Aa]utostart
 stdout
 stderr
@@ -23,10 +22,8 @@ plugins?
 pinentry
 keygrips?
 Thunar('s)?
-locutus
 nvm
 [Dd]marcery
-Polybar('s)?
 msgvault
 OAuth
 [Cc]ronjobs?

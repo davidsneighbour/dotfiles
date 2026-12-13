@@ -6,8 +6,6 @@
 
 ## Current state
 
-Updated: 4 October 2026. The folder-local implementation, initial live backfill, and live recovery checks are complete. Collection is ready for manual use and scheduled on locutus at startup and daily at 08:15 Asia/Bangkok. The user authorised committing all changes and cron integration; the two jobs are defined in the existing host Dotbot profile.
-
 * [x] Milestone 1: Collection semantics, configuration rules, and versioned schema documented in [SCHEMA.md](SCHEMA.md).
 * [x] Milestone 2: SQLite initialisation, migrations through version 3, status, and integrity verification.
 * [x] Milestone 3: Streaming single-repository importer; 100,000-commit fixture, repeated imports, failed-write rollback, and real SIGKILL recovery pass.
@@ -56,8 +54,6 @@ On 4 October 2026 the user approved moving beyond the dotfiles pilot. Discovery 
 The backfill scanned all 360 repositories without failures, added 294,357 commits in 30,902 ms, and brought the catalogue to 296,362 commits. Integrity verification passes. A repeat scan added zero commits; six empty repositories have no saved ref tips and are reported as full scans with zero commits. None of the 360 repositories is shallow. Optional file enrichment advances by 500 commits per scheduled run and is incomplete for the wider history. Reports use all collected metadata. The initial wide report run exposed repeated full scans per report; recent examples now use one window query per report type. All 16 tests pass, including the per-group 20-example limit and deterministic tie ordering. The complete scheduled run scanned all 360 roots, enriched 500 pending commits without failures, and generated 10,217 reports. Independent report regeneration matches every generated file. Results are recorded in ignored `state/expanded-validation.json`.
 
 ### Scheduled operation
-
-Verified on 4 October 2026: the locutus Dotbot profile defines stable IDs `git-collection-daily` and `git-collection-startup`. The active cron service runs updates at 08:15 Asia/Bangkok and at reboot. All 15 existing crontab rows were preserved. Reapplying the two entries produced an identical crontab without duplicates. The command uses the absolute Node 26.8.1 path and a 300-second flock wait, then scans, enriches files, and regenerates local reports. A live execution with an empty environment discovered exactly five repositories, collected the implementation commit, completed enrichment without failures, and generated 481 reports. Logs use UTC filenames under `~/.logs/git-collection/`. Real day-to-day and reboot execution have not yet been observed.
 
 ### Next actions
 

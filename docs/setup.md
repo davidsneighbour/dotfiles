@@ -75,7 +75,6 @@
    ```bash
    bash bashrc/helpers/dotfiles ai
    bash bashrc/helpers/dotfiles protected
-   bash bashrc/helpers/dotfiles host-locutus
    ```
 
   After the initial run the symlink `~/.dotfiles → ~/github.com/davidsneighbour/dotfiles` and the

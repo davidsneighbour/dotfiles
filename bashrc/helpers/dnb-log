@@ -15,7 +15,7 @@ Description:
   80 "#" characters. Parallel writers lock the file, so entries never mix.
   Bash scripts use dnb_log from bashrc/lib/00-core/dnb-core-log.bash instead.
   With DNB_LOG_SUFFIX=NAME, entries go to ~/.logs/YYYYMMDD-NAME.log instead
-  (only for sources with very large output, such as polybar and msgvault).
+  (only for sources with very large output, such as msgvault).
 
 Modes:
       --message <text>    Write one entry.

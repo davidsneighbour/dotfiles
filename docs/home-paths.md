@@ -15,14 +15,12 @@ literal absolute home directory path.
 
 ## Intentionally left literal
 
-* `containers/hal2025/*/docker-compose.yaml` and
-  `containers/locutus/*/docker-compose.yaml` volume paths — these are already
+* `containers/anansi/*/docker-compose.yaml` volume paths: these are already
   host-specific by directory name. Docker Compose only substitutes `${HOME}`
   from the environment of whatever invoked `docker compose up` (interactive
   shell, cron, or systemd), which isn't guaranteed to have `HOME` set the
   same way in every context. Per the Docker rules in `AGENTS.md`
   ("Paths must be explicit", "No hidden bind mounts"), these stay literal.
 * Comment/usage-example paths in `bashrc/helpers/synch-devspace.sh`,
-  `bashrc/lib/30-filesystem/dnb-synchhome.bash`, and
   old workspace configuration examples — these are illustrative text in comments,
   not paths a script resolves at runtime.

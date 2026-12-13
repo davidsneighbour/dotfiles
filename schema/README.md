@@ -10,14 +10,14 @@ VS Code reads the local `$schema` reference and the workspace association for ho
 | --- | --- | --- |
 | `dotfiles.session.wallpaperImage` and `dotfiles.session.lockScreenImage` | None on GNOME | Legacy settings retained for compatibility. |
 
-Image paths are strings. A relative path resolves from the repository root, and an absolute path is used as is. A leading `~` is rejected, because no tilde expansion occurs. Both settings are optional. See "Background" and "Screen lock" in [SESSION.md](../SESSION.md).
+Image paths are strings. A relative path resolves from the repository root, and an absolute path is used as is. A leading `~` is rejected, because no tilde expansion occurs. Both settings are optional.
 
 ## Ownership decision
 
 | Question | Destination |
 | --- | --- |
 | Is this a credential, token, or private machine detail? | The existing protected configuration or ignored secret file; never this file |
-| Does a tool define and consume this setting directly? | Its native configuration, such as VS Code settings or i3 config |
+| Does a tool define and consume this setting directly? | Its native configuration, such as VS Code settings |
 | Does dotfiles coordinate several tools, choose a workflow, or define shared workspace metadata? | A named domain under `dotfiles`, with a documented consumer |
 | Is this generated, cached, or runtime state? | The existing state or cache location |
 | Is ownership unclear, or is there no consumer yet? | Investigate before adding a setting |

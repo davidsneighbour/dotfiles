@@ -20,7 +20,6 @@ Agents MUST prefer DNS hostnames over raw IP addresses. Use this priority order:
 
 | Device | Hostname | Role |
 | --- | --- | --- |
-| Locutus | `locutus.trout-tortoise.ts.net` | Primary Linux workstation: development, infrastructure management, SSH administration, and container orchestration. |
 | Hal2025 | `hal2025.trout-tortoise.ts.net` | Raspberry Pi infrastructure node: Docker services, infrastructure services, and persistent compute. |
 | Nothing-phone-2 | `nothing-phone-2.trout-tortoise.ts.net` | Mobile device: remote access, service testing, and monitoring. |
 | patricks-s20-ultra | `patricks-s20-ultra.trout-tortoise.ts.net` | Mobile device: remote access, administration, and service interaction. |

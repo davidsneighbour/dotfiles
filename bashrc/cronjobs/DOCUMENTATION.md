@@ -59,8 +59,8 @@ Requirements: Bash, `git`, `curl` for Discord notifications, and parser tools us
 
 ## `node-update.sh`
 
-Loads [`../../configs/session/npm/cron-node-update.sh`](../../configs/session/npm/cron-node-update.sh).
-That npm-owned cron script installs the latest Current Node.js release through NVM, migrates globally installed npm packages from the active version, sets the NVM default alias to that release, and installs the default global npm package list when the resolved default Node.js version changes. The package step runs only on hosts that have `~/.nvm/default-packages` (linked by the `host-locutus` Dotbot profile); other hosts skip it.
+Loads [`../../configs/workspace/npm/cron-node-update.sh`](../../configs/workspace/npm/cron-node-update.sh).
+That npm-owned cron script installs the latest Current Node.js release through nvm, migrates globally installed npm packages from the active version, sets the nvm default alias to that release, and installs the default global npm package list when the resolved default Node.js version changes. The package step runs only on hosts that have `~/.nvm/default-packages`; other hosts skip it.
 
 Options:
 
@@ -69,11 +69,9 @@ Options:
 * `--help` — show help.
 
 Package source:
-[`../../configs/session/npm/default-packages`](../../configs/session/npm/default-packages),
+[`../../configs/workspace/npm/default-packages`](../../configs/workspace/npm/default-packages),
 via
-[`../../configs/session/npm/install-default-packages.ts`](../../configs/session/npm/install-default-packages.ts).
-
-The `locutus`, `hal2025`, and `hal2026` host profiles run it weekly on Sunday at `04:15`, and log each run to `~/.logs/YYYYMMDD.log` (slug `cron/node-update`).
+[`../../configs/workspace/npm/install-default-packages.ts`](../../configs/workspace/npm/install-default-packages.ts).
 
 Requirements: Bash, NVM installed under `~/.nvm`, Node.js, npm, and network access to the Node.js and npm registries.
 

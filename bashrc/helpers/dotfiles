@@ -49,8 +49,8 @@ Usage:
 Options:
   --config CONFIG_NAME   Run a specific config.
                          Supported forms are equivalent:
-                           host-locutus
-                           config.host-locutus.yaml
+                           ai
+                           config.ai.yaml
                            /absolute/path.yaml
   --list                 Select and run a config from configs/dotbot (Gum menu,
                          or a numbered menu without Gum).

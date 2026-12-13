@@ -7,7 +7,7 @@ const ROOT = ["~", ".logs"].join("/");
 
 test("root daily logfiles are allowed", () => {
   assert.equal(logPathProblem(`${ROOT}/20261210.log`), null);
-  assert.equal(logPathProblem(`${ROOT}/YYYYMMDD-polybar.log`), null);
+  assert.equal(logPathProblem(`${ROOT}/YYYYMMDD-example.log`), null);
   assert.equal(logPathProblem(`${ROOT}/$(date +%Y%m%d).log`), null);
 });
 

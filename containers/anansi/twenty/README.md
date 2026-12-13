@@ -21,7 +21,7 @@ Based on Twenty's official
 ## 3. Directory structure
 
 ```text
-containers/locutus/twenty/
+containers/anansi/twenty/
 ├── compose.yaml       # service definitions (tracked in git)
 ├── .env.example        # documented placeholders (tracked in git)
 ├── .env                 # your real secrets (NOT tracked — see .gitignore)

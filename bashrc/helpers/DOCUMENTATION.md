@@ -74,11 +74,7 @@ Requirements:
 
 ### `explore`
 
-Opens a directory in the canonical i3 Files workspace's RIGHT Thunar pane,
-by delegating to `configs/session/filemanager/file-manager --open --path`.
-Falls back to a plain, unmanaged Thunar window when i3 is not the running
-window manager (that controller's own fallback — see
-`configs/session/filemanager/README.md`).
+Opens a directory with the desktop's default file manager.
 
 CLI option notes:
 
@@ -97,15 +93,11 @@ Functions/methods defined:
 
 Requirements:
 
-* bash and `configs/session/filemanager/file-manager`.
+* Bash and `xdg-open`.
 
 ### `thunar-standalone`
 
-Opens an ordinary, unmanaged Thunar window (`thunar --window`) on the
-current i3 workspace. Never touches the canonical Files workspace/marks
-owned by `configs/session/filemanager/file-manager`, never switches
-workspace, and never becomes the target of `explore`/XDG open requests —
-see `configs/session/filemanager/README.md`, "Standalone Thunar".
+Opens a new Thunar window on the current workspace.
 
 CLI option notes:
 
@@ -549,4 +541,4 @@ No dedicated documentation file; run via `npm run test:shell`.
 
 ### `session-colour-scheme`
 
-Applies the i3 dark preference with `--apply`, or launches a configured tool with `--tool NAME -- [arguments]`. See [the configuration and extension guide](../../configs/session/colour-scheme/README.md). Internal `usage` prints help; `fail` reports an actionable error on stderr and exits non-zero.
+Applies the dark preference with `--apply`, or launches a configured tool with `--tool NAME -- [arguments]`. Internal `usage` prints help; `fail` reports an actionable error on stderr and exits non-zero.

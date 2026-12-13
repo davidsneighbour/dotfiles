@@ -2,7 +2,7 @@
 
 The workstation uses the **Dracula Pro Nosferatu** palette by default. The **Dracula Pro** base palette stays available as an alternative for terminal output.
 
-The single source for terminal colours is [`bashrc/lib/00-core/dnb-core-ui-theme.bash`](../bashrc/lib/00-core/dnb-core-ui-theme.bash). It stores each colour as `HEX|R,G,B|HSL|256`. Desktop configs (Polybar, Rofi, i3) cannot read that file, so they repeat the hex values; update them together with the palette.
+The single source for terminal colours is [`bashrc/lib/00-core/dnb-core-ui-theme.bash`](../bashrc/lib/00-core/dnb-core-ui-theme.bash). It stores each colour as `HEX|R,G,B|HSL|256`. Rofi and Starship keep their own palette values; update them together with the terminal palette.
 
 ## Select a palette
 
@@ -22,11 +22,8 @@ The single source for terminal colours is [`bashrc/lib/00-core/dnb-core-ui-theme
 | Bash, one role field | `__dnb_ui_role_field warning rgb` (also `basic` for the ANSI SGR number). Internal API for facade code. |
 | Logging | `dnb_log` level colours use the semantic roles automatically. |
 | Glow, bat, delta | Generated assets in `configs/theme/dnb-terminal/`. Run `npm run build:terminal-theme` after palette changes. |
-| Polybar | `${colours.<name>}` from [`configs/session/polybar/configs/01-colours.ini`](../configs/session/polybar/configs/01-colours.ini). |
 | Rofi | `@dnb-<name>` from [`configs/workspace/rofi/theme.rasi`](../configs/workspace/rofi/theme.rasi). |
-| i3 root background | `xsetroot` in [`configs/session/i3/configs/session-starts.conf`](../configs/session/i3/configs/session-starts.conf). |
 | Starship | Palette names (`cyan`, `purple`, …) from `[palettes.nosferatu]` in [`configs/workspace/starship/starship.toml`](../configs/workspace/starship/starship.toml). |
-| i3lock | Variables in the theme block of [`configs/session/i3/lock.sh`](../configs/session/i3/lock.sh). |
 
 Not on this palette: the Sublime Text Dracula package is a vendored upstream theme.
 
@@ -63,7 +60,7 @@ Dracula Pro Nosferatu.
 
 ### Named colours
 
-Polybar and Rofi use these names. Pink and purple have no terminal slot of the same name.
+Rofi uses these names. Pink and purple have no terminal slot of the same name.
 
 | Name | Hex | RGB | HSL | 256 |
 | --- | --- | --- | --- | --- |
