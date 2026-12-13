@@ -18,7 +18,6 @@
     ~/.npmrc: protected/.npmrc
     ~/.sentryclirc: protected/.sentryclirc
     ~/.ssh: protected/.ssh
-    ~/.config/Cryptomator: protected/Cryptomator
     ~/.config/transmission: protected/transmission
     ~/.config/filezilla/filezilla.xml: protected/filezilla/filezilla.xml
     ~/.config/filezilla/sitemanager.xml: protected/filezilla/sitemanager.xml

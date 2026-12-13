@@ -11,6 +11,8 @@ Run `dotfiles` to apply `config.yaml`, followed by the protected and AI configur
 
 The primary configuration runs first, followed by each configured include. The wrapper stops if an included file is missing. Relative include paths resolve from `configs/dotbot/`; absolute paths and home-directory expressions are also supported.
 
+Vault application settings are not managed by the protected profile. Keep the operating configuration outside any vault that the application must unlock.
+
 Links in the default profiles use Dotbot's `create`, `relink`, and `force` options. Review destination files before running the setup on another system. The AI profile restores the skills in `configs/agents/skills-lock.json`; see [agent configuration](../agents/README.md).
 
 The main profile also includes the [msgvault cron profile](../../tools/msgvault/cron.yaml), which restores mailbox sync every two minutes and backup every three hours.
