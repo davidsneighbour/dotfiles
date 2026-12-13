@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+# Start Cryptomator with umask 077: the FUSE adapter creates vault folders with
+# the umask of the Cryptomator process. See README.md.
+Exec=sh -c "umask 077; exec cryptomator"
+Hidden=false
+NoDisplay=false
+X-GNOME-Autostart-enabled=true
+Name=Cryptomator
+Comment=Start Cryptomator and unlock the vault at login

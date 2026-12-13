@@ -42,3 +42,4 @@ skillwerk
 Ubuntu
 Docker
 Sass
+umask

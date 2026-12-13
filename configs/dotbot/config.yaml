@@ -56,6 +56,9 @@
     ~/.config/eza/theme.yml: configs/workspace/eza/theme.yml
     ~/.config/systemd/user/gdrive-monitor.service: configs/workspace/storage/gdrive-monitor.service
     ~/.config/systemd/user/gdrive-monitor.timer: configs/workspace/storage/gdrive-monitor.timer
+    # Cryptomator launchers with umask 077 (see configs/workspace/storage/README.md)
+    ~/.config/autostart/Cryptomator.desktop: configs/workspace/storage/cryptomator-autostart.desktop
+    ~/.local/share/applications/org.cryptomator.Cryptomator.desktop: configs/workspace/storage/org.cryptomator.Cryptomator.desktop
 
     ~/.config/vale/.vale.ini: configs/workspace/vale.ini
     ~/.local/share/vale/styles/config/vocabularies/Local: configs/workspace/vale/vocabularies/Local

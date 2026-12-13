@@ -28,3 +28,20 @@ The `state` file is in `~/.local/share/gdfuse/<label>/` when `~/.config/gdfuse/<
 Both labels use a custom OAuth client (`client_id` in the label's `config`). If that Google Cloud project's OAuth consent screen has the publishing status "Testing", Google expires its refresh tokens after 7 days, and the sign-in fails again each week. Set the publishing status to "In production" to stop this.
 
 Run `gdrive-mount --help` for all options.
+
+## Cryptomator vault
+
+Cryptomator unlocks the vault `protected` at login and mounts it with FUSE at `~/.local/share/Cryptomator/mnt/protected`. Run `system-checkup --check 30-private-vault` to check the mount.
+
+The FUSE adapter of Cryptomator creates every new folder in the vault with the umask of the Cryptomator process, and ignores the mode that the program asks for. The GNOME session umask is `0002`, so new folders get `775`. SSH and GnuPG warn about, or refuse, folders that the group can write to. Both launchers therefore start Cryptomator with umask `077`:
+
+| File | Dotbot link | Purpose |
+| --- | --- | --- |
+| [`cryptomator-autostart.desktop`](cryptomator-autostart.desktop) | `~/.config/autostart/Cryptomator.desktop` | Starts Cryptomator at login. |
+| [`org.cryptomator.Cryptomator.desktop`](org.cryptomator.Cryptomator.desktop) | `~/.local/share/applications/org.cryptomator.Cryptomator.desktop` | Replaces the packaged launcher in the app menu and for `.cryptomator` files. |
+
+A new umask takes effect only after you quit Cryptomator from its tray icon and start it again.
+
+Do not change the autostart option in the Cryptomator settings. Cryptomator wrote the original autostart file itself. When you turn the option off, it deletes the link; when you turn it on, it can write its own `Exec=cryptomator` line through the link into this repository.
+
+When a Cryptomator package update changes `/usr/share/applications/org.cryptomator.Cryptomator.desktop`, copy the changes into the repository file and keep the `Exec` line.
