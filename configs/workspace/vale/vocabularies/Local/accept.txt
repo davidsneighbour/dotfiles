@@ -34,3 +34,11 @@ Monaspace
 webfont
 codepoint
 Kuma
+Homebrew
+Tailscale
+Cryptomator
+skillwerk
+[Aa]nansi
+Ubuntu
+Docker
+Sass
