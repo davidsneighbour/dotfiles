@@ -1,6 +1,27 @@
 # Paperless on HAL2025
 
-This Compose stack runs Paperless with SQLite and the `broker`, `gotenberg`, and `tika` helper services. The web interface is available at `http://hal2025.trout-tortoise.ts.net:3010` when the host is reachable through the private network. Storage paths and images are listed in the [host index](../INDEX.md).
+This Compose stack runs Paperless with SQLite and the `broker`, `gotenberg`, and `tika` helper services. The web interface is available at `https://hal2025.trout-tortoise.ts.net:3010` when the host is reachable through the private network. Storage paths and images are listed in the [host index](../INDEX.md).
+
+## Private HTTPS
+
+Run [`https.sh`](https.sh) on HAL2025 to configure trusted HTTPS and check the result:
+
+```bash
+./https.sh --apply
+./https.sh --check
+```
+
+The script requires access to `docker` and permission to run `sudo -n tailscale`; run `sudo -v` first if needed. It recreates only the Paperless web server, waits for its health check, and maps three private HTTPS endpoints to `http://127.0.0.1:3010`:
+
+* `https://hal2025.trout-tortoise.ts.net:3010/dashboard`
+* `https://paperless-ng.trout-tortoise.ts.net/dashboard`
+* `https://paperless-ng.trout-tortoise.ts.net:3010/dashboard`
+
+Clients must be connected to the same private network and permitted to access these endpoints. The existing `svc:paperless-ng` service must be approved in the admin console. The script preserves unrelated service mappings and saves the original proxy configuration once in the Git-ignored `data/https-serve-before.json`. Its messages use the shared daily log, with slug `paperless/https`. Use `--verbose` for extra diagnostics.
+
+The [private HTTPS proxy](https://tailscale.com/docs/features/tailscale-serve) provisions browser-trusted certificates and renews them automatically. No self-signed certificate, local trust-store change, certificate export, or renewal cron job is required. Re-run `--apply` to recreate the proxy mappings; `--check` verifies the endpoints with the normal system trust store. The service remains private to the network; the script does not configure public access.
+
+The tracked `docker-compose.env` sets the canonical HTTPS URL, accepted hostnames, additional trusted origins, and forwarded HTTPS header. The container binds HTTP port `3010` only on `127.0.0.1` and the existing LAN address `192.168.1.21`, leaving the mesh addresses free for HTTPS on the same port. Direct HTTP access on the existing LAN address remains available. Paperless uses HTTP locally; HTTPS terminates at the proxy. Update the explicit LAN binding and accepted host if the host's LAN address changes.
 
 ## Secret key
 

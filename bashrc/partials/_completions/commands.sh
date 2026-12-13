@@ -10,3 +10,4 @@ dnb_register_completion npm-global-packages
 
 dnb_register_completion send-to-accounting
 dnb_register_completion dnb-log
+dnb_register_completion https.sh
