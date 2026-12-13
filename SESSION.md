@@ -2,7 +2,7 @@
 # SESSION.md
 
 > [!IMPORTANT]
-> This file describes the **old i3 desktop setup** and is mostly outdated. The workstation now uses **GNOME on Wayland**. Treat the i3 details below as historical reference, and verify current behaviour before using them.
+> This file describes the **old i3 desktop setup** and is mostly outdated. The workstation now uses **GNOME on Wayland**. Treat the i3 details below as historical reference. The old `configs/session` files were removed and can be recovered from Git history.
 
 On GNOME, the Google Drive monitor is a systemd user timer; see `configs/workspace/storage/README.md`.
 
