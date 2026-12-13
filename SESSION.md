@@ -4,6 +4,8 @@
 > [!IMPORTANT]
 > This file describes the **old i3 desktop setup** and is mostly outdated. The workstation now uses **GNOME on Wayland**. Treat the i3 details below as historical reference, and verify current behaviour before using them.
 
+On GNOME, the Google Drive monitor is a systemd user timer; see `configs/workspace/storage/README.md`.
+
 This is an operational reference for the previous graphical desktop session. See `README.md` for the user-facing guide.
 
 Read this file (and `AGENTS.md`) before changing anything that affects i3, Polybar, Rofi, X11/Xorg, LightDM/session selection, startup scripts, environment setup, wallpaper/background, notifications, compositor, monitors, input sharing, workspace behaviour, window assignment, screen locking, suspend/logout controls, or related session services. **Any such change must update this file in the same change.**
@@ -76,7 +78,7 @@ i3 has no session manager, so it does not read XDG autostart (`~/.config/autosta
 | Discord | `/usr/bin/discord --start-minimized` | `exec` | Non-fatal. Starts in the tray. |
 | xss-lock | `systemctl --user start xss-lock.service` (after `import-environment` and `reset-failed`) | `exec_always` | Non-fatal. See "Screen lock". |
 | Wallpaper | `feh --bg-fill` with the image from `configs/session/i3/session-image.sh wallpaper` | `exec_always` | Non-fatal. Skipped when the image cannot be resolved. See "Background". |
-| Google Drive mounts | `configs/session/storage/gdrive-mounts.sh` | `exec` | Non-fatal. See `configs/session/storage/README.md`. |
+| Google Drive mounts | `configs/workspace/storage/gdrive-mounts.sh` | `exec` | Non-fatal. See `configs/workspace/storage/README.md`. |
 | System checkup | `sleep 120; tools/system-checkup/system-checkup --quiet` | `exec` | Non-fatal. Also runs from cron every 6 hours. Writes `~/.local/state/system-checkup/report.txt`; the Polybar `system-checkup` module shows an alert icon only when a check failed or the last run is older than 13 hours. See `tools/system-checkup/README.md`. |
 
 `exec_always` is used for the background, wallpaper, Polybar, and xss-lock so that `i3-msg restart` (`$mod+Shift+r`) runs them again. `launch.sh` kills the old bar before it starts a new one, and `systemctl --user start` is a no-op for a running unit, so neither duplicates. `exec` is used for applications that must start only once per session.
@@ -204,7 +206,7 @@ The GNOME shortcut `Ctrl+Shift+Alt+B` opens `configs/workspace/rofi/browsers.py`
 * dunst (`apt: dunst`) is the notification daemon. i3 does not start it: the first `notify-send` call makes D-Bus activate the systemd user unit `dunst.service` (`/usr/lib/systemd/user/dunst.service`, `Type=dbus`, `BusName=org.freedesktop.Notifications`), which then keeps running.
 * The installed `xfce4-notifyd` package also provides a D-Bus service file for the same name (`/usr/share/dbus-1/services/org.xfce.xfce4-notifyd.Notifications.service`). The dotfiles do not pin which of the two D-Bus activates. On this host dunst is the owner; check with `busctl --user status org.freedesktop.Notifications` (look at `Comm=`).
 * dunst reads `configs/session/dunst/dunstrc` (Dotbot-linked to `~/.config/dunst`; Dracula colours). Mouse bindings are the dunst defaults: left-click closes a notification, middle-click runs its action and closes it, right-click closes all notifications. Apply changes with `dunstctl reload`; dunst logs config warnings to `journalctl --user -u dunst`.
-* `configs/session/storage/gdrive-mounts.sh` depends on the middle-click action: its "Re-authorise" notification starts the Google Drive sign-in (see `configs/session/storage/README.md`).
+* The old i3 setup used dunst's middle-click action to start Google Drive sign-in (see `configs/workspace/storage/README.md`).
 
 ## Screen lock
 
