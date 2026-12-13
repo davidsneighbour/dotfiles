@@ -7,6 +7,8 @@ services:
     hostname: changedetection
     restart: unless-stopped
 
+    # Listens on all host interfaces for LAN access. The browser helper below
+    # publishes no ports and stays internal to the compose network.
     ports:
       - "3060:5000"
 

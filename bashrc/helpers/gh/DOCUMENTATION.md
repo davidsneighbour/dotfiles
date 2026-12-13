@@ -2,7 +2,7 @@
 
 This file documents every file currently present in `bashrc/helpers/gh`.
 
-Parent index: [`../INDEX.md`](../INDEX.md).
+Parent documentation: [`../DOCUMENTATION.md`](../DOCUMENTATION.md).
 
 ## Existing markdown references
 

@@ -5,7 +5,7 @@ Production Linux workstation dotfiles: prioritise reproducibility, safety, maint
 
 ## Discovery
 
-This is the canonical entry point. Read matching `.agents/instructions/` files before editing; their non-global `applyTo` scopes define applicability. Load `.agents/references/` only for the relevant task. Read folder `README.md` and `INDEX.md` files before working there.
+This is the canonical entry point. Read matching `.agents/instructions/` files before editing; their non-global `applyTo` scopes define applicability. Load `.agents/references/` only for the relevant task. Read folder `README.md` files before working there.
 
 * For layout, environment, or related package locations, read [.agents/references/repository-layout.md](.agents/references/repository-layout.md).
 * For Bash or interactive-shell work, including extensionless commands outside automatic scopes, read [.agents/instructions/bashrc/bashrc.instructions.md](.agents/instructions/bashrc/bashrc.instructions.md).

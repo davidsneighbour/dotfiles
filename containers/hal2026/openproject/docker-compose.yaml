@@ -11,6 +11,10 @@
 # - Plain HTTP on hal2026.local:3020 (OPENPROJECT_HTTPS and HSTS off).
 # - Secrets and the database password come from .env and have no defaults.
 # - Database and assets are bind mounts next to this file.
+# - The autoheal service mounts the Docker socket, as upstream does.
+#
+# To put OpenProject behind an HTTPS proxy, change OPENPROJECT_HTTPS,
+# OPENPROJECT_HSTS, OPENPROJECT_HOST__NAME, and the hocuspocus URL together.
 #
 # - Run 'cp .env.template .env' and set the secrets.
 # - Run 'docker compose pull'.

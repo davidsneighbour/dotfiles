@@ -1,4 +1,6 @@
 ---
+# ZSeven-W Rust web-host image. The container has no server-side data volume:
+# credentials and preferences stay in the browser's same-origin storage.
 services:
   openpencil:
     # secretlint-disable-next-line @secretlint/secretlint-rule-secp256k1-privatekey

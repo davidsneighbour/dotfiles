@@ -2,8 +2,6 @@
 
 This document is the top-level map for everything under `bashrc`. The implementation remains authoritative; where a feature already has adjacent Markdown documentation, this file links to it and only adds enough context to explain how it fits into Bash startup.
 
-For an alphabetical list of every file and detected function/alias/method, see [`INDEX.md`](./INDEX.md).
-
 ## Startup model
 
 ### `bashrc`
@@ -59,7 +57,7 @@ Partials are sourced shell definitions:
 
 ## Helper commands
 
-Folder documentation: [`helpers/DOCUMENTATION.md`](./helpers/DOCUMENTATION.md). Alphabetical helper index: [`helpers/INDEX.md`](./helpers/INDEX.md).
+Folder documentation: [`helpers/DOCUMENTATION.md`](./helpers/DOCUMENTATION.md).
 
 `bashrc/helpers` contains standalone helper commands and grouped helper folders. The top-level Bash startup adds this folder to `PATH`, so extensionless executable helpers can be run as commands. Existing folder-level documentation is preserved and linked from the helper documentation.
 
@@ -85,4 +83,4 @@ This folder contains scheduled automation for Docker backups, disk-space Discord
 
 ## Documentation coverage note
 
-Every file currently under `bashrc` is listed in [`INDEX.md`](./INDEX.md). Markdown files next to a feature remain the detailed documentation for that feature; this top-level document links to them instead of duplicating their full content.
+Markdown files next to a feature remain the detailed documentation for that feature; this top-level document links to them instead of duplicating their full content.

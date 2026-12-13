@@ -11,7 +11,7 @@ Top-level areas:
   Interactive shell layer: `bashrc/helpers/` (feature-organised helpers such as `docker/`, `ai-usage/`,
   `gh/`, `dotfiles/`, `skillz/`, each with its own `tests/` subdirectory when tested) and
   `bashrc/partials/` (composable aliases/completions/exports/functions/prompt/topical pieces assembled
-  by `bashrc/bashrc`). `bashrc/INDEX.md` and the `DOCUMENTATION*.md` files under `bashrc/` and
+  by `bashrc/bashrc`). The `DOCUMENTATION*.md` files under `bashrc/` and
   `bashrc/partials/` are generated references — update the source, not these files directly, unless
   told otherwise.
 

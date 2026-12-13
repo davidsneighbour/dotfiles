@@ -1,6 +1,15 @@
 # Paperless on HAL2025
 
-This Compose stack runs Paperless with SQLite and the `broker`, `gotenberg`, and `tika` helper services. The web interface is available at `https://hal2025.trout-tortoise.ts.net:3010` when the host is reachable through the private network. Storage paths and images are listed in the [host index](../INDEX.md).
+This Compose stack runs Paperless with SQLite and the `broker`, `gotenberg`, and `tika` helper services. The web interface is available at `https://hal2025.trout-tortoise.ts.net:3010` when the host is reachable through the private network.
+
+## Storage and backups
+
+* The SQLite database and other Paperless data is in the named `data` volume. The `broker` service keeps its data in the named `redisdata` volume.
+* Media files are in `./media`, and export output is in `./export`.
+* Paperless consumes documents from `/mnt/storage/Paperless/consume`. Dotbot links `./consume` to that folder.
+* The [`backup`](backup) helper backs up the stack. The host-specific Dotbot configuration runs it every two hours.
+
+The images are pinned by digest, and `docker compose pull` fetches only the pinned digest. Merge the Renovate pull request and pull the repository before you run [`update.sh`](update.sh).
 
 ## Private HTTPS
 
