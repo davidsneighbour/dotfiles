@@ -62,7 +62,7 @@
     ~/.pam_environment: configs/workspace/.pam_environment
     ~/.config/sublime-merge: configs/session/sublime-merge
     ~/.config/sublime-text: configs/session/sublime-text
-    ~/.config/filezilla: configs/session/filezilla
+    ~/.config/filezilla/layout.xml: configs/workspace/filezilla/layout.xml
 
     # git setup
     ~/.gitignore: configs/session/git/global.gitignore

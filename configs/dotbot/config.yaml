@@ -45,6 +45,7 @@
     ~/.config/user-dirs.dirs: configs/workspace/user-dirs.dirs
     ~/.config/gtk-3.0/bookmarks: configs/workspace/gtk-3.0/bookmarks
     ~/.config/dmarcery.toml: configs/workspace/dmarcery.toml
+    ~/.config/filezilla/layout.xml: configs/workspace/filezilla/layout.xml
 
     ~/.gitignore: configs/workspace/git/global.gitignore
     ~/.gitmessage: configs/workspace/git/.gitmessage
