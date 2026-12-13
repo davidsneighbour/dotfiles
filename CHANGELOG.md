@@ -1,5 +1,65 @@
 # Changelog
 
+## [3.0.0](https://github.com/davidsneighbour/dotfiles/compare/v2.46.2...v3.0.0) (2026-12-13)
+
+### Feat
+
+* **agents:** add Vale vocabulary skill ([4fb5d1d](https://github.com/davidsneighbour/dotfiles/commit/4fb5d1dd3638319f71eecb9c8b2af40c5ff25863))
+* **bash:** add manual global npm package installer ([ed04343](https://github.com/davidsneighbour/dotfiles/commit/ed04343de1739474b8ce55dfc36d41d32846e867))
+* migrate workstation setup to Ubuntu 26.10 and GNOME ([2b44dcb](https://github.com/davidsneighbour/dotfiles/commit/2b44dcb20a819861a3725611eb242a5cb1b6e179))
+* restore GNOME Chrome profile menu ([bbc11f5](https://github.com/davidsneighbour/dotfiles/commit/bbc11f538e38cb62912e5d1fe18a2f69eda92f2c))
+* restore GNOME VS Code workspace picker ([824912d](https://github.com/davidsneighbour/dotfiles/commit/824912d6d5a7cf95eff78f11634528f17cbaa19a))
+* **storage:** restore Google Drive mounts on GNOME ([d069739](https://github.com/davidsneighbour/dotfiles/commit/d06973968fbfe2f4a358ff1cb639e6cde34d7478))
+* track Nautilus bookmarks ([e9c6106](https://github.com/davidsneighbour/dotfiles/commit/e9c6106f820862a59514dd8a259872798f34bc9a))
+
+### Fix
+
+* **accounting:** use desktop notification actions ([cdf229f](https://github.com/davidsneighbour/dotfiles/commit/cdf229fd092165410ae3d9aed7f289be1d14662a))
+* **android:** restore emulator commands on GNOME ([4c244ba](https://github.com/davidsneighbour/dotfiles/commit/4c244bab7ec7d48ff3486ddcd85c01d73173ac94))
+* **backup:** use current workstation paths ([240b9df](https://github.com/davidsneighbour/dotfiles/commit/240b9dfc415c0db90f0cee042115052c04cb062c))
+* **bashrc:** initialise Starship in child shells ([e78689a](https://github.com/davidsneighbour/dotfiles/commit/e78689ab5b4eab30106c662a99990da7f99b55a1))
+* **bashrc:** stop exporting DO_NOT_TRACK and DISABLE_TELEMETRY ([87b428f](https://github.com/davidsneighbour/dotfiles/commit/87b428f00c1dcda2c4dda5639f77620ffc1e494a))
+* move locutus docker setups to anansi ([32bbf83](https://github.com/davidsneighbour/dotfiles/commit/32bbf83f1ed2585f112ce0588d49e5ce9f78954a))
+* **ntfy:** use workstation hostname ([288759e](https://github.com/davidsneighbour/dotfiles/commit/288759ef4b657a1d001bdc760a261c2eda5575b8))
+* open workspace on single click ([95f46d8](https://github.com/davidsneighbour/dotfiles/commit/95f46d8a9c9b18d417c0a86a434d3bb79c0209e8))
+* restore workspace picker theme and focus ([cb9fc7b](https://github.com/davidsneighbour/dotfiles/commit/cb9fc7b99b56e6300abbbb7eb1a97deb93063d80))
+
+### Refactor
+
+* **checkup:** remove retired panel output ([de5c175](https://github.com/davidsneighbour/dotfiles/commit/de5c175aeaf5fab744b6954fd00913963d3ee3ef))
+* **clockify:** remove retired panel integration ([017fb38](https://github.com/davidsneighbour/dotfiles/commit/017fb386753bfc27faf080f7964adb9bbea2e1e4))
+* consolidate workstation system fonts ([a739843](https://github.com/davidsneighbour/dotfiles/commit/a739843be9379ada0600d6407735fa971fd41e19))
+* migrate Eza theme to workspace ([b6aa1c5](https://github.com/davidsneighbour/dotfiles/commit/b6aa1c531f8b3466da2916d42bfdd6c8b0960ded))
+* migrate FileZilla configuration ([ce8d88c](https://github.com/davidsneighbour/dotfiles/commit/ce8d88c30dd92908c16e2c16e139d7bde1f911c3))
+* migrate workstation configuration files ([4e85b9d](https://github.com/davidsneighbour/dotfiles/commit/4e85b9dc6c183a1693a9a1668945cffaea5c496d))
+* **msgvault:** retire desktop status integration ([b43bd2b](https://github.com/davidsneighbour/dotfiles/commit/b43bd2bad226a28809a21b098daee68bfe6df7ba))
+* **npm:** move global package list to workspace ([b5f8d9d](https://github.com/davidsneighbour/dotfiles/commit/b5f8d9db16fc36a598189a0ee8869e9898c79f31))
+* remove obsolete Chrome app launcher ([ffae2fa](https://github.com/davidsneighbour/dotfiles/commit/ffae2fad352f38b21090c5ad629feeb1847b2bdb))
+* remove obsolete i3 browser starter ([c24c8af](https://github.com/davidsneighbour/dotfiles/commit/c24c8afeaad927cd3a73ad4e0bf185571a679d45))
+* remove obsolete i3 Rofi configuration ([95132e4](https://github.com/davidsneighbour/dotfiles/commit/95132e46309edcf51c51ff03224106d082392696))
+* retire i3 browser menu shortcut ([4eb8e39](https://github.com/davidsneighbour/dotfiles/commit/4eb8e397b00eee49a98c5d0bcebb078571db1c9f))
+* **session:** remove retired desktop setup ([d7b30ee](https://github.com/davidsneighbour/dotfiles/commit/d7b30ee170664326a55f9a8f15c318ace8bbc132))
+* **session:** retire legacy desktop configuration ([267b453](https://github.com/davidsneighbour/dotfiles/commit/267b4533eff6e9cd2f066c8df098e0ab00e9e8ca))
+
+### Docs
+
+* add temporary Claude migration instruction ([40fd9f7](https://github.com/davidsneighbour/dotfiles/commit/40fd9f7f1378dd3b767480abae34c7a46a8b8046))
+* **agents:** identify FWM in global instructions ([45fb913](https://github.com/davidsneighbour/dotfiles/commit/45fb9136d48dd17104b4e292b36676bfad1478d8))
+* complete workstation migration cleanup ([98bd0aa](https://github.com/davidsneighbour/dotfiles/commit/98bd0aab8cf652c53ebeb5f8def2706fd60fb76c))
+* mark i3 session reference as historical ([87d5a45](https://github.com/davidsneighbour/dotfiles/commit/87d5a4577d97e7342eb8268ac05c14ba3b5b36ee))
+* migrate keyboard shortcut guidance to GNOME ([c151d9e](https://github.com/davidsneighbour/dotfiles/commit/c151d9ee057faf0755a10f25002daeaf59d7c0ea))
+* note completed Dropbox installation ([a784d01](https://github.com/davidsneighbour/dotfiles/commit/a784d01435990af14603bd3215762dc673f6df2a))
+* note GNOME Google Drive monitor ([4b082af](https://github.com/davidsneighbour/dotfiles/commit/4b082afa26387e61f35c20b970ccd77da909f115))
+* record retirement of the i3 session ([161915d](https://github.com/davidsneighbour/dotfiles/commit/161915d0d11acbc8869eed98b71dfcdf8ca34c96))
+* remove old Chrome app session notes ([4a38ea0](https://github.com/davidsneighbour/dotfiles/commit/4a38ea0870b1eca533dd08e7d02728f9dd186139))
+* restore the Ubuntu and Wayland workstation migration plan ([1a16c0d](https://github.com/davidsneighbour/dotfiles/commit/1a16c0dd88353ba974303d62ec5feab8f0bc93ca))
+* update session browser menu reference ([b3153ff](https://github.com/davidsneighbour/dotfiles/commit/b3153ffd0c17bd853771f484555e6b91d28cd987))
+* update system font paths ([9fad8b9](https://github.com/davidsneighbour/dotfiles/commit/9fad8b988d3ba185a609f399c65b8c742c983a53))
+
+### Chore
+
+* **mcp:** remove Ubuntu Wiki server ([6bc7539](https://github.com/davidsneighbour/dotfiles/commit/6bc753901f62bcdd413e68c43fa7a7419eb06989))
+
 ## [2.46.2](https://github.com/davidsneighbour/dotfiles/compare/v2.46.1...v2.46.2) (2026-12-10)
 
 ### Refactor
