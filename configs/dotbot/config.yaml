@@ -43,6 +43,7 @@
     ~/.hidden: configs/workspace/.hidden
     ~/.pam_environment: configs/workspace/.pam_environment
     ~/.config/user-dirs.dirs: configs/workspace/user-dirs.dirs
+    ~/.config/gtk-3.0/bookmarks: configs/workspace/gtk-3.0/bookmarks
     ~/.config/dmarcery.toml: configs/workspace/dmarcery.toml
 
     ~/.gitignore: configs/workspace/git/global.gitignore
