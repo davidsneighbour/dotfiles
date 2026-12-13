@@ -19,6 +19,7 @@ commitlint
 conky
 createworkspace
 crosspost
+Cryptomator
 dailynote
 dasel
 davidsneighbour
