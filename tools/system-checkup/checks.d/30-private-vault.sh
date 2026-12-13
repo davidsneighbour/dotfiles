@@ -12,17 +12,9 @@ source "${SYSTEM_CHECKUP_DIR}/lib.sh"
 # name. Renaming the vault changes the path.
 mountpoint="${HOME}/.local/share/Cryptomator/mnt/protected"
 
-# Accept any type: Cryptomator sets no FUSE subtype, so the exact FSTYPE value
-# is checked below by prefix only.
-if ! check_mount_responds "${mountpoint}"; then
-  printf 'Fix: unlock the vault "protected" in Cryptomator (tray icon)\n'
-  exit 1
-fi
-
-fstype="$(findmnt -n -o FSTYPE --mountpoint "${mountpoint}")"
-if [[ "${fstype}" != fuse* ]]; then
-  printf '%s is mounted as "%s", expected a FUSE mount\n' "${mountpoint}" "${fstype}"
-  printf 'Fix: lock the vault in Cryptomator and select FUSE as its volume type\n'
+# Cryptomator mounts through its FUSE adapter (volume type FUSE).
+if ! check_mount_responds "${mountpoint}" "fuse.fuse-nio-adapter"; then
+  printf 'Fix: unlock the vault "protected" in Cryptomator (tray icon), with FUSE as its volume type\n'
   exit 1
 fi
 
@@ -34,4 +26,4 @@ if [[ ",${options}," == *,allow_other,* ]]; then
   exit 1
 fi
 
-printf 'Vault type is %s; other users have no access\n' "${fstype}"
+printf 'Other users have no access to %s\n' "${mountpoint}"
