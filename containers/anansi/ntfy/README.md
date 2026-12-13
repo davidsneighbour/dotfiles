@@ -1,6 +1,6 @@
-# ntfy on Locutus
+# Notification service
 
-This folder contains the Locutus ntfy Docker Compose definition.
+This folder contains the notification service compose definition.
 
 ## Runtime Layout
 
@@ -11,7 +11,7 @@ The compose file keeps container-created files under this folder:
 * `./config/server.yml` points the message cache at
   `/var/cache/ntfy/cache.db`.
 
-The service publishes the ntfy web UI and API on Locutus port `3040`, mapped to
+The service publishes the web UI and API on port `3040`, mapped to
 container port `80`.
 
 ## Operations
@@ -44,7 +44,7 @@ docker compose logs -f
 
 The current configuration is deliberately small:
 
-* `base-url` is `http://locutus:3040`.
+* `base-url` is `http://anansi:3040`.
 * `listen-http` stays on container port `80`.
 * `cache-file` persists messages in `./cache/cache.db`.
 * The healthcheck runs every `10m`, which is enough for a local-only service.
@@ -58,7 +58,7 @@ object storage.
 
 ## Optimisation Notes
 
-The image is pinned by digest, matching the other Locutus services.
+The image is pinned by digest, matching the other services.
 
 For a private or semi-public deployment, consider enabling authentication with
 `auth-default-access: "deny-all"` and placing the service behind the local
@@ -68,5 +68,5 @@ decided.
 
 References:
 
-* <https://docs.ntfy.sh/install/#docker>
-* <https://docs.ntfy.sh/config/>
+* [Container installation](https://docs.ntfy.sh/install/#docker)
+* [Configuration](https://docs.ntfy.sh/config/)
