@@ -1,5 +1,29 @@
 # Changelog
 
+## [3.0.1](https://github.com/davidsneighbour/dotfiles/compare/v3.0.0...v3.0.1) (2026-12-13)
+
+### Fix
+
+* **msgvault:** restore scheduled sync and backup ([028ac37](https://github.com/davidsneighbour/dotfiles/commit/028ac377c9b95745d7d9d331652c514913412701))
+* **paperless:** configure trusted private HTTPS ([bcb5005](https://github.com/davidsneighbour/dotfiles/commit/bcb500509ecfebad78674ff68dce8258f20c118f))
+* **paperless:** require a persistent secret key ([56a05c2](https://github.com/davidsneighbour/dotfiles/commit/56a05c2974a53e292c49eedb0b077a0f598e9e38))
+
+### Docs
+
+* add Tailscale to workstation first steps ([f53914d](https://github.com/davidsneighbour/dotfiles/commit/f53914df25c8e95540ca41e5ad34f03d563d9738))
+* complete workstation CLI installation steps ([ad48805](https://github.com/davidsneighbour/dotfiles/commit/ad48805f8b8b70e74ebc059997bacff3126edf63))
+* record client certificate authentication ([ab18a15](https://github.com/davidsneighbour/dotfiles/commit/ab18a1545c19a70a36b53d826eaf9a090e892aa6))
+* record keyboard sharing recovery ([045ba3d](https://github.com/davidsneighbour/dotfiles/commit/045ba3dbdd0c420277b3554503847f6fb28a6fb9))
+
+### Style
+
+* normalise GitHub CLI configuration indentation ([b1927df](https://github.com/davidsneighbour/dotfiles/commit/b1927df2a6cdddaa144e47381e0af931581e351e))
+
+### Build
+
+* **deps:** update binwiederhier/ntfy:latest docker digest to 921f9ad ([#664](https://github.com/davidsneighbour/dotfiles/issues/664)) ([a5b915f](https://github.com/davidsneighbour/dotfiles/commit/a5b915f2d537f7f3331da1a1a659c4639ee8ff97))
+* **deps:** update caddy:2 docker digest to ba5419d ([#665](https://github.com/davidsneighbour/dotfiles/issues/665)) ([df71802](https://github.com/davidsneighbour/dotfiles/commit/df718029d07ada7d9eb1bf7a4d0573f69b530441))
+
 ## [3.0.0](https://github.com/davidsneighbour/dotfiles/compare/v2.46.2...v3.0.0) (2026-12-13)
 
 ### Feat
