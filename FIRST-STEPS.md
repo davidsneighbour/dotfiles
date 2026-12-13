@@ -1,19 +1,55 @@
 # First steps on a new workstation
 
-This list records the setup used on anansi during the Ubuntu and Wayland migration. Add manual steps and corrections as the setup progresses.
+Follow these steps in order to set up a new workstation with Ubuntu and GNOME on Wayland. Many steps need tools from an earlier step. The steps were used on anansi with Ubuntu 26.10. For more about the `dotfiles` command, see [the setup notes](docs/setup.md).
 
-The previous Patrick profile is now at `/home/patrick/backup`. Its former location was `/home/patrick.pre-wayland`.
+See [TODO.md](TODO.md) for work still to review. The todo file is local and ignored by Git.
 
-1. Install Ubuntu, create the user account, and make the dotfiles repository available. Keep the previous home directory and private data available for recovery.
-2. Restore the private dotfiles repository to `protected/` and check that its required files are available. It contains private configuration and keys.
-3. `sudo apt update && sudo apt upgrade && sudo apt autoremove`
-4. `sudo apt install curl gnupg gimp inkscape net-tools build-essential eza deskflow rofi git gnome-shell-extension-prefs  gnome-shell-extension-manager gnome-tweaks`
-5. install Google Chrome (via google.com/chrome), ChatGPT (via chatgpt.com/download), Claude (via claude.com/download), Enpass via enpass.com/download - if required, run `sudo apt install -f` to fix things
-6. re-run update && upgrade && autoremove
-7. `sudo apt modernize-sources`
-8. run all four and login/configure once
-9. Install Homebrew `/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"`
-10. Add the Sass and Dart taps, trust the required formulae, and install the tools.
+## 1. Base system
+
+1. Install Ubuntu and create the user account. Keep the previous home directory and private data available for recovery.
+2. Update the system:
+
+   ```bash
+   sudo apt update && sudo apt upgrade && sudo apt autoremove
+   ```
+
+3. Install the base packages. Homebrew needs `build-essential`, `curl`, and `git`. The Dotbot setup needs `rofi`.
+
+   ```bash
+   sudo apt install curl gnupg git build-essential net-tools eza rofi deskflow gimp inkscape gnome-shell-extension-prefs gnome-shell-extension-manager gnome-tweaks
+   ```
+
+## 2. Desktop applications
+
+1. Download the `.deb` packages for [Google Chrome](https://www.google.com/chrome/), [Enpass](https://enpass.com/download), [ChatGPT](https://chatgpt.com/download), and [Claude](https://claude.com/download). Install each one with `sudo dpkg -i <file>.deb`. If `dpkg` reports missing dependencies, run `sudo apt install -f`.
+2. Start each application once and sign in. Set up Enpass first, because the later sign-in steps need its passwords.
+3. These packages add their own apt sources. Update the system again, then convert all apt sources to the new format:
+
+   ```bash
+   sudo apt update && sudo apt upgrade && sudo apt autoremove
+   sudo apt modernize-sources
+   ```
+
+## 3. Repository and Homebrew
+
+1. Clone the dotfiles repository over HTTPS. The repository is public, so no SSH key is necessary. The SSH keys come from the protected repository in a later step.
+
+   ```bash
+   mkdir -p ~/github.com/davidsneighbour
+   git clone https://github.com/davidsneighbour/dotfiles.git ~/github.com/davidsneighbour/dotfiles
+   cd ~/github.com/davidsneighbour/dotfiles
+   ```
+
+   Run the commands in the next steps from this folder.
+
+2. Install Homebrew and load it into the current shell. After the `dotfiles` run, the Bash setup of this repository loads Homebrew in each new shell.
+
+   ```bash
+   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+   eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+   ```
+
+3. Add the Sass and Dart taps, trust the required formulae, and install the tools. The `dotfiles` command needs `dotbot`. Later steps need `gh` and `vale`.
 
    ```bash
    brew tap sass/sass
@@ -23,70 +59,140 @@ The previous Patrick profile is now at `/home/patrick/backup`. Its former locati
    brew install bat biome dotbot fzf git-delta glow gmailctl gum llmfit lychee osv-scanner sass/sass/sass shellcheck snitch typos-cli vale msgvault yamllint zizmor
    ```
 
- 1. Install nvm and Node.js, and make Node and npm available in the terminal. Anansi uses Node 26.
-    `curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash`
- 2. Run `bashrc/helpers/dotfiles` from the repository. The current configuration runs the main, protected, and AI profiles in that order. It can replace existing files and directories. The AI profile also restores and links tracked third-party skills.
- 3. Run `bashrc/helpers/skillz` to link skills from the local skillwerk repository for Claude, Codex, and other agents.
- 4. Install the Codex CLI for the active Node version with `npm install -g @openai/codex@latest`. Check it with `codex --version`.
- 5. `vale sync`
- 6. Install Docker Engine from Docker's apt repository. See [Install using the apt repository](https://docs.docker.com/engine/install/ubuntu/#install-using-the-repository) and [Linux post-installation steps](https://docs.docker.com/engine/install/linux-postinstall/). Ubuntu 26.10 is supported; the repository suite is `stonking`.
+## 4. Private data
 
-    ```bash
-    # remove conflicting distribution packages
-    sudo apt remove $(dpkg --get-selections docker.io docker-compose docker-compose-v2 docker-doc docker-buildx podman-docker containerd runc | cut -f1)
-    sudo apt autoremove
+1. Put the private repository `dotfiles-protected` into `protected/`. It contains private configuration, SSH keys, and GPG keys. Copy it from the backup of the previous system, or clone it with the GitHub CLI:
 
-    # add Docker's GPG key and repository
-    sudo apt update
-    sudo apt install ca-certificates curl
-    sudo install -m 0755 -d /etc/apt/keyrings
-    sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
-    sudo chmod a+r /etc/apt/keyrings/docker.asc
-    sudo tee /etc/apt/sources.list.d/docker.sources <<EOF
-    Types: deb
-    URIs: https://download.docker.com/linux/ubuntu
-    Suites: $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}")
-    Components: stable
-    Architectures: $(dpkg --print-architecture)
-    Signed-By: /etc/apt/keyrings/docker.asc
-    EOF
-    sudo apt update
+   ```bash
+   gh auth login
+   gh repo clone davidsneighbour/dotfiles-protected protected
+   ```
 
-    # install Docker Engine
-    sudo apt install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+2. Make sure that the files that [`configs/dotbot/config.protected.yaml`](configs/dotbot/config.protected.yaml) links are present, for example `protected/.env`, `protected/.ssh`, and `protected/.npmrc`.
 
-    # use Docker without sudo (the group can already exist)
-    sudo groupadd docker
-    sudo usermod -aG docker $USER
-    newgrp docker
-    docker run hello-world
+## 5. Node.js
 
-    # start Docker on boot (on anansi, both services were already enabled)
-    sudo systemctl enable docker.service
-    sudo systemctl enable containerd.service
-    ```
+Install nvm and Node.js. The `dotfiles` run in step 7 needs Node.js to restore the agent skills. Anansi uses Node 26.
 
-    Membership in the `docker` group gives root-level access. Log out and in again so that all sessions get the group, not only the `newgrp` shell. If Docker reports `permission denied` for `~/.docker/config.json` after earlier `sudo docker` commands, run `sudo chown "$USER":"$USER" "$HOME/.docker" -R` and `sudo chmod g+rwx "$HOME/.docker" -R`.
+```bash
+PROFILE=/dev/null bash -c 'curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash'
+export NVM_DIR="${HOME}/.nvm"
+. "${NVM_DIR}/nvm.sh"
+nvm install 26
+```
 
-    Optional: anansi also has Docker Desktop. It was installed from a downloaded package with `sudo dpkg -i ~/Downloads/docker-desktop-amd64.deb`, followed by `sudo apt install -f` to install missing dependencies.
+`PROFILE=/dev/null` stops the installer from changing `~/.bashrc`. The Bash setup of this repository loads nvm.
 
- 7. Install Dropbox `sudo apt install nautilus-dropbox`.
- 8. Install Sublime Text and Merge
+## 6. Storage
 
-    ```bash
-    wget -qO - https://download.sublimetext.com/sublimehq-pub.gpg | sudo tee /etc/apt/keyrings/sublimehq-pub.asc > /dev/null
-    echo -e 'Types: deb\nURIs: https://download.sublimetext.com/\nSuites: apt/stable/\nSigned-By: /etc/apt/keyrings/sublimehq-pub.asc' | sudo tee /etc/apt/sources.list.d/sublime-text.sources
-    sudo apt update && sudo apt install sublime-text sublime-merge
-    ```
+1. Set up the storage drive in `/etc/fstab`.
+2. Install [google-drive-ocamlfuse](https://github.com/astrada/google-drive-ocamlfuse). The `dotfiles` run in step 7 turns on a timer that mounts Google Drive with it.
 
- 9. setup storage drive via fstab
- 10. install Obsidian (via *.deb file [https://obsidian.md/download](https://obsidian.md/download))
- 11. `https://github.com/astrada/google-drive-ocamlfuse` - `sudo add-apt-repository ppa:alessandro-strada/ppa && sudo apt update && sudo apt install google-drive-ocamlfuse`
- 12. Install `tailscale`: `curl -fsSL https://tailscale.com/install.sh | sh`.
+   ```bash
+   sudo add-apt-repository ppa:alessandro-strada/ppa
+   sudo apt update
+   sudo apt install google-drive-ocamlfuse
+   ```
 
-See [TODO.md](TODO.md) for work still to review. The todo file is local and ignored by Git.
+   For the mounts and the sign-in, see [the storage notes](configs/workspace/storage/README.md).
+
+## 7. Dotfiles
+
+1. Run the `dotfiles` helper. The current configuration runs the main, protected, and AI profiles in that order. It can replace existing files and directories. The AI profile also restores and links tracked third-party skills.
+
+   ```bash
+   bash bashrc/helpers/dotfiles
+   ```
+
+2. Open a new terminal. It loads the Bash setup of this repository, and `dotfiles` is now a command.
+3. Change the repository remote to SSH, and test the SSH key from `protected/`:
+
+   ```bash
+   git remote set-url origin git@github.com:davidsneighbour/dotfiles.git
+   ssh -T git@github.com
+   ```
+
+4. Install the Node.js tools of the repository with `npm install`. Do this after the `dotfiles` run, because the run links `~/.npmrc` from `protected/`.
+5. Download the Vale styles with `vale sync`. The `dotfiles` run links the Vale configuration.
+
+## 8. Agent tools
+
+1. Clone the skillwerk repository, then run `skillz` to link its skills for Claude, Codex, and other agents:
+
+   ```bash
+   git clone git@github.com:davidsneighbour/skillwerk.git ~/github.com/davidsneighbour/skillwerk
+   skillz
+   ```
+
+2. Install the Codex CLI for the active Node.js version with `npm install -g @openai/codex@latest`. Check it with `codex --version`.
+
+## 9. Docker
+
+Install Docker Engine from Docker's apt repository. See [Install using the apt repository](https://docs.docker.com/engine/install/ubuntu/#install-using-the-repository) and [Linux post-installation steps](https://docs.docker.com/engine/install/linux-postinstall/). Ubuntu 26.10 is supported; the repository suite is `stonking`.
+
+```bash
+# remove conflicting distribution packages
+sudo apt remove $(dpkg --get-selections docker.io docker-compose docker-compose-v2 docker-doc docker-buildx podman-docker containerd runc | cut -f1)
+sudo apt autoremove
+
+# add Docker's GPG key and repository
+sudo apt update
+sudo apt install ca-certificates curl
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+sudo tee /etc/apt/sources.list.d/docker.sources <<EOF
+Types: deb
+URIs: https://download.docker.com/linux/ubuntu
+Suites: $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}")
+Components: stable
+Architectures: $(dpkg --print-architecture)
+Signed-By: /etc/apt/keyrings/docker.asc
+EOF
+sudo apt update
+
+# install Docker Engine
+sudo apt install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+
+# use Docker without sudo (the group can already exist)
+sudo groupadd docker
+sudo usermod -aG docker $USER
+newgrp docker
+docker run hello-world
+
+# start Docker on boot (on anansi, both services were already enabled)
+sudo systemctl enable docker.service
+sudo systemctl enable containerd.service
+```
+
+Membership in the `docker` group gives root-level access. Log out and in again so that all sessions get the group, not only the `newgrp` shell. If Docker reports `permission denied` for `~/.docker/config.json` after earlier `sudo docker` commands, run `sudo chown "$USER":"$USER" "$HOME/.docker" -R` and `sudo chmod g+rwx "$HOME/.docker" -R`.
+
+Optional: anansi also has Docker Desktop. It was installed from a downloaded package with `sudo dpkg -i ~/Downloads/docker-desktop-amd64.deb`, followed by `sudo apt install -f` to install missing dependencies.
+
+## 10. More services and applications
+
+1. Install Tailscale, then connect the workstation to the private network:
+
+   ```bash
+   curl -fsSL https://tailscale.com/install.sh | sh
+   sudo tailscale up
+   ```
+
+2. Install Dropbox with `sudo apt install nautilus-dropbox`.
+3. Install Sublime Text and Sublime Merge with `bash configs/installs/50-sublime.sh`.
+4. Install Obsidian with `bash configs/installs/50-obsidian.sh`. The script downloads the latest `.deb` package and installs it.
+5. Install Cryptomator:
+
+   ```bash
+   sudo add-apt-repository ppa:sebastian-stenzel/cryptomator
+   sudo apt install cryptomator
+   ```
 
 ## Manual notes
+
+### Anansi migration
+
+On anansi, the previous Patrick profile is now at `/home/patrick/backup`. Its former location was `/home/patrick.pre-wayland`.
 
 ### Keyboard and mouse sharing
 
