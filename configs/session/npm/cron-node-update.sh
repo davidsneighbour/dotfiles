@@ -18,7 +18,7 @@ Usage:
 Installs the latest stable Node.js release through NVM, migrates globally
 installed npm packages from the active version, and sets it as the default.
 Pre-releases (alpha, beta, rc, nightly) are skipped. If the resolved default version changes, install the default global npm
-packages from configs/session/npm/default-packages.
+packages from configs/workspace/npm/default-packages.
 
 Default global packages are installed only on hosts that opt in through the
 \${NVM_DIR}/default-packages link (set up by the host-locutus Dotbot profile).

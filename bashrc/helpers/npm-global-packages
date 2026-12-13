@@ -7,7 +7,7 @@ print_help() {
 Usage: npm-global-packages [options]
 
 Description:
-  Install or update the packages in the old default package list for the
+  Install or update the packages in the default package list for the
   currently active Node version. Review the list before installing it.
 
 Options:

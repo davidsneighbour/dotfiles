@@ -15,7 +15,10 @@ type CliOptions = {
 };
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
-const DEFAULT_PACKAGE_FILE = resolve(SCRIPT_DIR, "default-packages");
+const DEFAULT_PACKAGE_FILE = resolve(
+  SCRIPT_DIR,
+  "../../workspace/npm/default-packages",
+);
 const DEFAULT_NPM_COMMAND = "npm";
 
 function usage(): string {
@@ -23,7 +26,7 @@ function usage(): string {
 Usage:
   node --experimental-strip-types configs/session/npm/install-default-packages.ts [options]
 
-Installs every package listed in configs/session/npm/default-packages globally.
+Installs every package listed in configs/workspace/npm/default-packages globally.
 Blank lines and lines starting with "#" are ignored.
 
 Options:
