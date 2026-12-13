@@ -43,3 +43,4 @@ Ubuntu
 Docker
 Sass
 umask
+rclone

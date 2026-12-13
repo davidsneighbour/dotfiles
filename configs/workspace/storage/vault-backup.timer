@@ -1,0 +1,10 @@
+[Unit]
+Description=Back up the encrypted Cryptomator vault after login and every six hours
+
+[Timer]
+OnStartupSec=10min
+OnUnitActiveSec=6h
+AccuracySec=5min
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,9 @@
+[Unit]
+Description=Back up the encrypted Cryptomator vault
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.dotfiles/configs/workspace/storage/vault-backup.sh
+Nice=10
+IOSchedulingClass=idle

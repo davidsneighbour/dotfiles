@@ -56,6 +56,8 @@
     ~/.config/eza/theme.yml: configs/workspace/eza/theme.yml
     ~/.config/systemd/user/gdrive-monitor.service: configs/workspace/storage/gdrive-monitor.service
     ~/.config/systemd/user/gdrive-monitor.timer: configs/workspace/storage/gdrive-monitor.timer
+    ~/.config/systemd/user/vault-backup.service: configs/workspace/storage/vault-backup.service
+    ~/.config/systemd/user/vault-backup.timer: configs/workspace/storage/vault-backup.timer
     # Cryptomator launchers with umask 077 (see configs/workspace/storage/README.md)
     ~/.config/autostart/Cryptomator.desktop: configs/workspace/storage/cryptomator-autostart.desktop
     ~/.local/share/applications/org.cryptomator.Cryptomator.desktop: configs/workspace/storage/org.cryptomator.Cryptomator.desktop
@@ -69,6 +71,10 @@
 - shell:
     - description: Enable the Google Drive mount monitor
       command: systemctl --user daemon-reload && systemctl --user enable --now gdrive-monitor.timer
+      stdout: true
+      stderr: true
+    - description: Enable the encrypted vault backup
+      command: systemctl --user daemon-reload && systemctl --user enable --now vault-backup.timer
       stdout: true
       stderr: true
     - description: Register the GNOME VS Code workspace shortcut
