@@ -19,7 +19,8 @@ The previous Patrick profile is now at `/home/patrick/backup`. Its former locati
    brew tap sass/sass
    brew tap dart-lang/dart
    brew trust --formula sass/sass/sass dart-lang/dart/dart
-   brew install bat biome dotbot fzf git-delta glow gmailctl gum llmfit lychee osv-scanner sass/sass/sass shellcheck snitch typos-cli vale yamllint zizmor
+   brew install gh
+   brew install bat biome dotbot fzf git-delta glow gmailctl gum llmfit lychee osv-scanner sass/sass/sass shellcheck snitch typos-cli vale msgvault yamllint zizmor
    ```
 
  1. Install nvm and Node.js, and make Node and npm available in the terminal. Anansi uses Node 26.
