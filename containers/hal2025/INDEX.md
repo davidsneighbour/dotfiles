@@ -52,6 +52,7 @@ Paths in this section are relative to `containers/hal2025`.
 
 ### Paperless-ngx
 
+* Setup and secret storage: [Paperless readme](paperless/README.md).
 * Source: `paperless/docker-compose.yaml`
 * Webserver container: none declared
 * Webserver image: `ghcr.io/paperless-ngx/paperless-ngx:latest`, pinned by digest.

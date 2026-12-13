@@ -32,6 +32,7 @@ services:
       - /mnt/storage/Paperless/consume:/usr/src/paperless/consume
     env_file: docker-compose.env
     environment:
+      PAPERLESS_SECRET_KEY: ${PAPERLESS_SECRET_KEY:?Set PAPERLESS_SECRET_KEY in .env}
       PAPERLESS_REDIS: redis://broker:6379
       PAPERLESS_TIKA_ENABLED: 1
       PAPERLESS_TIKA_GOTENBERG_ENDPOINT: http://gotenberg:3000
