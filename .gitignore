@@ -20,6 +20,15 @@ bashrc/helpers/linker.sh
 !.claude/skills/vocab-manager
 /protected/
 
+# Licensed fonts copied from protected/fonts/ by configs/fonts/copy-licensed-fonts.sh.
+# Their licences do not permit redistribution. Never commit these folders.
+/configs/fonts/AkwePro
+/configs/fonts/BahnPro
+/configs/fonts/Nagasaki
+/configs/fonts/Panton
+/configs/fonts/Tomkin
+/configs/fonts/Verb
+
 # Created by https://www.toptal.com/developers/gitignore/api/node,intellij+all,phpstorm+all,macos
 # Edit at https://www.toptal.com/developers/gitignore?templates=node,intellij+all,phpstorm+all,macos
 

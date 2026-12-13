@@ -23,15 +23,14 @@
     ~/.config/filezilla/sitemanager.xml: protected/filezilla/sitemanager.xml
     ~/.config/filezilla/trustedcerts.xml: protected/filezilla/trustedcerts.xml
     ~/.crosspost.env: protected/crosspost.env
-    # fonts
-    ~/.fonts/AkwePro: protected/fonts/AkwePro
-    ~/.fonts/BahnPro: protected/fonts/BahnPro
-    ~/.fonts/Panton: protected/fonts/Panton
-    ~/.fonts/Tomkin: protected/fonts/Tomkin
-    ~/.fonts/Verb: protected/fonts/Verb
-    ~/.fonts/Nagasaki: protected/fonts/Nagasaki
 
 - shell:
+    # Licensed fonts are copied, not linked, so that they load at login
+    # before the vault is unlocked. See configs/fonts/READ_ABOUT_LICENSES.md.
+    - description: Copy the licensed fonts from protected/fonts/ to ~/.fonts
+      command: /bin/bash configs/fonts/copy-licensed-fonts.sh
+      stdout: true
+      stderr: true
     -
       description: Fix file rights for keys
       command: |

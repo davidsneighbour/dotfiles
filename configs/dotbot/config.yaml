@@ -63,7 +63,7 @@
     ~/.config/vale/.vale.ini: configs/workspace/vale.ini
     ~/.local/share/vale/styles/config/vocabularies/Local: configs/workspace/vale/vocabularies/Local
 
-    # fonts (before config.protected.yaml, which links its fonts into ~/.fonts/)
+    # fonts (config.protected.yaml copies the licensed fonts into ~/.fonts/)
     ~/.fonts: configs/fonts
 
 - shell:
