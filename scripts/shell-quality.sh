@@ -78,8 +78,7 @@ discover_shell_files() {
     git ls-files -z -- \
       bashrc \
       configs/installs \
-      configs/session/polybar \
-      configs/session/rofi \
+      configs/workspace \
       tools/packages \
       scripts
   )

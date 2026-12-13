@@ -35,5 +35,5 @@ actionable output.
   errors on unchanged lines do not block a commit; `--verbose` lists them.
   Part of the pre-commit hook through `lint-staged.config.ts`. It skips when
   Vale is not installed. Add accepted words to
-  `configs/session/vale/vocabularies/Local/accept.txt`.
+  `configs/workspace/vale/vocabularies/Local/accept.txt`.
 * `release*` — publishing/version-bump commands; never part of a health check.

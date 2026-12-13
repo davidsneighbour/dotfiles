@@ -3,7 +3,7 @@
 set -euo pipefail
 
 repo_root="$(builtin cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/../.." && pwd)"
-config_root="${repo_root}/configs/session/colour-scheme"
+config_root="${repo_root}/configs/workspace/colour-scheme"
 # shellcheck source=bashrc/lib/00-core/dnb-core-colors.bash
 source "${repo_root}/bashrc/lib/00-core/dnb-core-colors.bash"
 # shellcheck source=bashrc/lib/00-core/dnb-core-log.bash

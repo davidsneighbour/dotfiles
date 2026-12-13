@@ -1,6 +1,6 @@
 ---
 name: dnb-repoimage
-description: Replace or refresh the repository header image of this dotfiles repository. The main image is .github/images/mainrepo.jpg; every header image (README header, social image, rofi dialog header) is cropped from it. Use for /dnb-repoimage, when the user adds a new photo to .github/images/ or asks to change the repository or rofi header image, when .github/images/mainrepo.jpg changes, or when the helper's --check reports stale header images.
+description: Replace or refresh the repository header images. Use when the user requests a new photo or when the image helper reports stale headers.
 ---
 
 # Repository header image

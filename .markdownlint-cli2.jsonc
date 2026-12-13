@@ -17,7 +17,6 @@
     // third-party skills restored by configs/agents/install-skills.sh
     "configs/agents/.agents",
     "configs/fonts",
-    "configs/session/sublime-text/Packages/Dracula Color Scheme",
     "containers",
     // data/ folders beside tools hold generated reports (Git-ignored)
     "**/data",

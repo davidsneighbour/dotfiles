@@ -3,10 +3,7 @@
 ##
 # explore
 #
-# Opens a folder in the canonical Files workspace's RIGHT Thunar pane, via
-# configs/session/filemanager/file-manager. Falls back to a plain,
-# unmanaged Thunar window when i3 is not the running window manager (see
-# that controller's own fallback behaviour).
+# Opens a folder using the desktop's default file manager.
 #
 # FEATURES:
 # - Opens the current working directory when no path is provided
@@ -14,9 +11,6 @@
 # - Supports positional OR --path argument
 # - Accepts absolute paths or paths relative to $HOME
 # - Resolves ~ and relative paths safely
-#
-# See configs/session/filemanager/README.md for the LEFT/RIGHT model this
-# helper delegates into. explore never touches LEFT.
 #
 # OPTIONS:
 #   --path <path>       Path to open
@@ -141,19 +135,8 @@ EOF
     return 1
   fi
 
-  # --- delegate to the canonical file-manager controller ---
-  local controller="${HOME}/.dotfiles/configs/session/filemanager/file-manager"
-
-  if [[ ! -x "${controller}" ]]; then
-    _error "File-manager controller not found or not executable: ${controller}"
-    return 1
-  fi
-
-  local -a controller_args=(--open --path "${resolved_path}")
-  [[ "${verbose}" == "true" ]] && controller_args+=(--verbose)
-
-  if ! "${controller}" "${controller_args[@]}"; then
-    _error "file-manager --open --path ${resolved_path} failed"
+  if ! xdg-open "${resolved_path}"; then
+    _error "Could not open directory: ${resolved_path}"
     return 1
   fi
 

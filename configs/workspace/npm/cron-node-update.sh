@@ -4,7 +4,7 @@ set -euo pipefail
 IFS=$'\n\t'
 
 SCRIPT_NAME="${0##*/}"
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" >/dev/null && pwd)"
 DEFAULT_PACKAGE_INSTALLER="${SCRIPT_DIR}/install-default-packages.ts"
 DRY_RUN="false"
 VERBOSE="false"

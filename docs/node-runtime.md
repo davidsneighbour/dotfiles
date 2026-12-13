@@ -18,7 +18,7 @@ The Git catalogue cron entries use `--exec`; the storage runner refreshes when `
 To check the published release metadata, install the latest released LTS, and refresh the link:
 
 ```bash
-/bin/bash configs/session/npm/cron-node-update.sh --lts --dry-run
+/bin/bash configs/workspace/npm/cron-node-update.sh --lts --dry-run
 /bin/bash scripts/node-cron.sh --update
 ```
 

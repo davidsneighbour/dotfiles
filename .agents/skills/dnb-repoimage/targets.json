@@ -21,12 +21,6 @@
       "width": 1280,
       "height": 640,
       "usage": "GitHub social preview, uploaded by hand in the repository settings"
-    },
-    {
-      "path": "configs/session/i3/header-1800x600.jpg",
-      "width": 1800,
-      "height": 600,
-      "usage": "rofi dialog header (configs/session/rofi/theme.rasi)"
     }
   ]
 }

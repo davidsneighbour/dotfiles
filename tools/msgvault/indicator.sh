@@ -12,7 +12,7 @@ Usage:
 
 Options:
   --issues-file <path>        TOML issues file to read (default: ~/.config/polybar/issues.toml).
-  --settings-file <path>      Polybar settings INI file used for colours (default: ~/.dotfiles/configs/session/polybar/configs/01-colours.ini).
+  --settings-file <path>      Polybar settings INI file used for colours (default: ~/.dotfiles/tools/msgvault/colours.ini).
   --unread-file <path>        Optional plain-text file containing a numeric unread count.
   --state-file <path>         Last-run marker that sync.sh and manual-sync.sh update; its age is the
                                time since the last msgvault run (default: ~/.local/state/msgvault/last-run).
@@ -82,7 +82,7 @@ seconds_since_last_run() {
 }
 
 ISSUES_FILE="${HOME}/.config/polybar/issues.toml"
-SETTINGS_FILE="${HOME}/.dotfiles/configs/session/polybar/configs/01-colours.ini"
+SETTINGS_FILE="${HOME}/.dotfiles/tools/msgvault/colours.ini"
 UNREAD_FILE="${MSGVAULT_UNREAD_FILE:-${HOME}/.cache/msgvault/unread_count}"
 STATE_FILE="${DNB_MSGVAULT_STATE_FILE:-${XDG_STATE_HOME:-${HOME}/.local/state}/msgvault/last-run}"
 HEALTHY_WINDOW_MINUTES="5"

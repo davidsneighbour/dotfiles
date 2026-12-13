@@ -8,8 +8,7 @@ VS Code reads the local `$schema` reference and the workspace association for ho
 
 | Setting | Consumer | Behaviour |
 | --- | --- | --- |
-| `dotfiles.session.wallpaperImage` | [`configs/session/i3/session-image.sh`](../configs/session/i3/session-image.sh) `wallpaper`, called by the wallpaper line in `configs/session/i3/configs/session-starts.conf` | Image that `feh --bg-fill` sets at every i3 start and restart. If it cannot be resolved, no wallpaper is set. |
-| `dotfiles.session.lockScreenImage` | `session-image.sh lockscreen`, called by `configs/session/i3/lock.sh` and `configs/session/lightdm/setup.sh` | Lock screen image and LightDM greeter background, independent of the wallpaper. If it cannot be resolved, the screen locks with a solid colour. |
+| `dotfiles.session.wallpaperImage` and `dotfiles.session.lockScreenImage` | None on GNOME | Legacy settings retained for compatibility. |
 
 Image paths are strings. A relative path resolves from the repository root, and an absolute path is used as is. A leading `~` is rejected, because no tilde expansion occurs. Both settings are optional. See "Background" and "Screen lock" in [SESSION.md](../SESSION.md).
 

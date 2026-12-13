@@ -70,7 +70,7 @@ if [[ "${install}" != true && "${dry_run}" != true ]]; then
   exit 2
 fi
 
-installer="${SCRIPT_DIR}/../../configs/session/npm/install-default-packages.ts"
+installer="${SCRIPT_DIR}/../../configs/workspace/npm/install-default-packages.ts"
 if [[ ! -f "${installer}" ]]; then
   dnb_ui_error "Package installer not found: ${installer}"
   exit 1
