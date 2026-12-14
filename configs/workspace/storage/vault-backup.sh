@@ -4,8 +4,8 @@
 #
 # Takes a consistent copy of the encrypted vault folder (never the decrypted
 # mount), archives it as one dated tar file per day, and copies that file to
-# every destination: the Storage drive and two rclone remotes (Dropbox and
-# Google Drive). Each copy is verified before it counts, and old archives are
+# every destination: the Storage drive and Google Drive (mounted folders) and
+# Dropbox (rclone remote). Each copy is verified before it counts, and old archives are
 # then pruned per destination. See README.md in this folder.
 #
 # vault-backup.timer runs this script. A run that finds today's archive
@@ -22,16 +22,22 @@ source "${REPO_ROOT}/bashrc/lib/00-core/dnb-core-colors.bash"
 source "${REPO_ROOT}/bashrc/lib/00-core/dnb-core-log.bash"
 # shellcheck source=bashrc/lib/00-core/dnb-core-ui.bash
 source "${REPO_ROOT}/bashrc/lib/00-core/dnb-core-ui.bash"
+# check_mount_responds
+# shellcheck source=tools/system-checkup/lib.sh
+source "${REPO_ROOT}/tools/system-checkup/lib.sh"
 export DNB_LOG_SLUG='vault/backup'
 
 # The VAULT_BACKUP_* overrides exist for tests.
 SOURCE_DIR="${VAULT_BACKUP_SOURCE:-${HOME}/.protected/protected}"
 STATE_DIR="${VAULT_BACKUP_STATE_DIR:-${XDG_STATE_HOME:-${HOME}/.local/state}/vault-backup}"
-# The Storage drive keeps backups in /mnt/storage/Backup/<name>. Its Backup
-# folder must exist: a missing one means that the drive is not mounted.
-STORAGE_DIR="${VAULT_BACKUP_STORAGE_DIR:-/mnt/storage/Backup/Vault}"
-# Destination name=rclone path, separated by spaces.
-REMOTES="${VAULT_BACKUP_REMOTES:-dropbox=vault-dropbox:Backup/Vault gdrive=vault-gdrive:Backup/Vault}"
+# Mounted file destinations, one per line:
+#   name|mount point|file system type|folder below the mount point
+# A copy happens only when the mount point is mounted with that type and
+# answers a listing, so a missing mount never fills the folder below it.
+FILE_DESTINATIONS="${VAULT_BACKUP_FILE_DESTS:-storage|/mnt/storage|ext4|Backup/Vault
+gdrive|${HOME}/GoogleDrive/pkollitsch|fuse.google-drive-ocamlfuse|Backup/Vault}"
+# rclone destinations: name=remote:path, separated by spaces.
+REMOTES="${VAULT_BACKUP_REMOTES-dropbox=vault-dropbox:Backup/Vault}"
 TODAY="${VAULT_BACKUP_TODAY:-$(date +%F)}"
 
 # Retention: every archive of the last KEEP_DAYS days, plus the newest archive
@@ -39,9 +45,11 @@ TODAY="${VAULT_BACKUP_TODAY:-$(date +%F)}"
 KEEP_DAYS=30
 KEEP_MONTHS=12
 
-# Bounds for one rclone transfer, and for one destination in total.
-RCLONE_OPTS=(--contimeout 30s --timeout 2m --retries 3 --low-level-retries 10 --stats 0)
+# Bounds for one rclone transfer, for one destination in total, and for one
+# small file operation on a mounted folder (a hung FUSE mount blocks forever).
+RCLONE_OPTS=(--quiet --contimeout 30s --timeout 2m --retries 3 --low-level-retries 10 --stats 0)
 DESTINATION_TIMEOUT='3h'
+FILE_OP_TIMEOUT='5m'
 
 ARCHIVE_PATTERN='^vault-[0-9]{4}-[0-9]{2}-[0-9]{2}\.tar$'
 STAGING_DIR="${STATE_DIR}/staging"
@@ -57,7 +65,7 @@ usage() {
 Usage: ${BASH_SOURCE[0]##*/} [--force] [--status] [--verbose] [--help]
 
 Back up the encrypted Cryptomator vault ${SOURCE_DIR/#"${HOME}"/\~}
-as one dated tar file per day to the Storage drive and the rclone remotes.
+as one dated tar file per day to mounted folders and rclone remotes.
 
 Options:
   --force    Build and upload today's archive again, even when it is verified
@@ -67,7 +75,7 @@ Options:
   --help     Show this help.
 
 Destinations:
-  storage    ${STORAGE_DIR}
+$(for name in $(file_names); do printf '  %-10s %s\n' "${name}" "$(file_dir "${name}")"; done)
 $(for entry in ${REMOTES}; do printf '  %-10s %s\n' "${entry%%=*}" "${entry#*=}"; done)
 
 State, staging copy, and status files: ${STATE_DIR/#"${HOME}"/\~}
@@ -100,10 +108,44 @@ verbose() {
   fi
 }
 
-# All destination names, Storage drive first.
+# Print field INDEX (0 to 3) of the file destination NAME.
+file_field() {
+  local name="${1}"
+  local index="${2}"
+  local line
+  local fields
+  while IFS= read -r line; do
+    [[ -n "${line}" ]] || continue
+    IFS='|' read -r -a fields <<<"${line}"
+    if [[ "${fields[0]}" == "${name}" ]]; then
+      printf '%s\n' "${fields[${index}]}"
+      return 0
+    fi
+  done <<<"${FILE_DESTINATIONS}"
+  return 1
+}
+
+file_names() {
+  local line
+  while IFS= read -r line; do
+    if [[ -n "${line}" ]]; then
+      printf '%s\n' "${line%%|*}"
+    fi
+  done <<<"${FILE_DESTINATIONS}"
+}
+
+is_file_destination() {
+  file_field "${1}" 0 >/dev/null
+}
+
+file_dir() {
+  printf '%s/%s\n' "$(file_field "${1}" 1)" "$(file_field "${1}" 3)"
+}
+
+# All destination names: mounted folders first, then rclone remotes.
 destinations() {
   local entry
-  printf 'storage\n'
+  file_names
   for entry in ${REMOTES}; do
     printf '%s\n' "${entry%%=*}"
   done
@@ -208,8 +250,8 @@ build_archive() {
 list_archives() {
   local name="${1}"
   local listing
-  if [[ "${name}" == storage ]]; then
-    listing="$(find "${STORAGE_DIR}" -maxdepth 1 -type f -printf '%f\n')"
+  if is_file_destination "${name}"; then
+    listing="$(timeout "${FILE_OP_TIMEOUT}" find "$(file_dir "${name}")" -maxdepth 1 -type f -printf '%f\n')"
   else
     listing="$(rclone lsf --files-only "${RCLONE_OPTS[@]}" -- "$(remote_path "${name}")")"
   fi
@@ -266,8 +308,8 @@ prune() {
   fi
   while IFS= read -r archive; do
     [[ -n "${archive}" ]] || continue
-    if [[ "${name}" == storage ]]; then
-      rm -f -- "${STORAGE_DIR:?}/${archive}"
+    if is_file_destination "${name}"; then
+      timeout "${FILE_OP_TIMEOUT}" rm -f -- "$(file_dir "${name}")/${archive}"
     else
       rclone deletefile "${RCLONE_OPTS[@]}" -- "$(remote_path "${name}")/${archive}"
     fi
@@ -278,22 +320,31 @@ prune() {
   fi
 }
 
-upload_storage() {
-  local archive="${1}"
-  local partial="${STORAGE_DIR}/.${archive}.partial"
+upload_file() {
+  local name="${1}"
+  local archive="${2}"
+  local mount
+  local dir
+  local result
+  local partial
+  mount="$(file_field "${name}" 1)"
+  dir="$(file_dir "${name}")"
+  partial="${dir}/.${archive}.partial"
 
-  if [[ ! -d "$(dirname -- "${STORAGE_DIR}")" ]]; then
-    dnb_ui_warning "storage: $(dirname -- "${STORAGE_DIR}") does not exist (is the drive mounted?). Skipped."
+  if ! result="$(check_mount_responds "${mount}" "$(file_field "${name}" 2)")"; then
+    dnb_ui_warning "${name}: ${result}. Not copied."
     return 1
   fi
-  mkdir -p -- "${STORAGE_DIR}"
+  timeout "${FILE_OP_TIMEOUT}" mkdir -p -- "${dir}"
   timeout "${DESTINATION_TIMEOUT}" cp -- "${WORK_DIR}/${archive}" "${partial}"
-  if ! cmp -s -- "${WORK_DIR}/${archive}" "${partial}"; then
-    rm -f -- "${partial}"
-    dnb_ui_error "storage: the copy of ${archive} differs from the original."
+  # On a FUSE mount with a local cache (google-drive-ocamlfuse), this compares
+  # with the cached copy; it does not prove the upload. See README.md.
+  if ! timeout "${DESTINATION_TIMEOUT}" cmp -s -- "${WORK_DIR}/${archive}" "${partial}"; then
+    timeout "${FILE_OP_TIMEOUT}" rm -f -- "${partial}"
+    dnb_ui_error "${name}: the copy of ${archive} differs from the original."
     return 1
   fi
-  mv -f -- "${partial}" "${STORAGE_DIR}/${archive}"
+  timeout "${FILE_OP_TIMEOUT}" mv -f -- "${partial}" "${dir}/${archive}"
 }
 
 # Returns 2 when the remote is not set up (a skip, not a failure).
@@ -321,8 +372,8 @@ backup_to() {
   local archive="${2}"
   local rc=0
 
-  if [[ "${name}" == storage ]]; then
-    upload_storage "${archive}" || rc="${?}"
+  if is_file_destination "${name}"; then
+    upload_file "${name}" "${archive}" || rc="${?}"
   else
     upload_remote "${name}" "${archive}" || rc="${?}"
   fi

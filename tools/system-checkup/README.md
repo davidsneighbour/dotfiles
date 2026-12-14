@@ -21,7 +21,7 @@ A manual health check for this workstation. Run `system-checkup --help` for opti
 | `11-gdrive-davidsneighbour` | Same for `~/GoogleDrive/davidsneighbour`. |
 | `20-storage` | `/mnt/storage` (the external "Storage" drive) is an `ext4` mount and its root folder can be listed. |
 | `30-private-vault` | The Cryptomator vault "protected" is unlocked: `~/.local/share/Cryptomator/mnt/protected` is a `fuse.fuse-nio-adapter` mount, its root folder answers a listing, and the mount has no `allow_other` option. A locked vault fails this check. |
-| `31-vault-backup` | Every destination of `configs/workspace/storage/vault-backup.sh` (Storage drive, Dropbox, and Google Drive) has a verified vault archive from the last two days. |
+| `31-vault-backup` | Every destination of `configs/workspace/storage/vault-backup.sh` (Storage drive, Google Drive mount, and Dropbox) has a verified vault archive from the last two days. |
 | `40-ai-config-links` | `~/.claude/settings.json` and `~/.codex/config.toml` are links into `protected/ai-configs`. Claude Code and Codex can replace a link with a regular file when they save settings. The check then exits 3, and the `dotfiles` helper refuses to run Dotbot until the file is merged by hand. A missing link exits 1 and does not block `dotfiles`. |
 
 google-drive-ocamlfuse has no separate health command. The mount check is the alive check: a broken FUSE mount fails `stat` on its root folder, and a hung one does not answer a listing within 20 seconds. Both count as failures.

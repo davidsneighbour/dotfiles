@@ -1,7 +1,7 @@
 #!/bin/bash
 #
-# Every destination of the encrypted vault backup (Storage drive, Dropbox, and
-# Google Drive) has a verified archive that is at most two days old.
+# Every destination of the encrypted vault backup (Storage drive, Google Drive
+# mount, and Dropbox) has a verified archive that is at most two days old.
 
 # Checks run through system-checkup, which exports SYSTEM_CHECKUP_DIR.
 : "${SYSTEM_CHECKUP_DIR:?run this check with: system-checkup --check <name>}"

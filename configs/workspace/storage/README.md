@@ -52,28 +52,30 @@ When a Cryptomator package update changes `/usr/share/applications/org.cryptomat
 
 1. It mirrors the vault folder into `~/.local/state/vault-backup/staging/` with `rsync`. A second pass must find no change; if the vault changes during the copy, the script tries again, up to three times.
 2. It archives the mirror as `vault-YYYY-MM-DD.tar`. The archive keeps the file modes.
-3. It copies the archive to each destination and verifies the copy: `cmp` for the Storage drive, and a hash comparison (`rclone check`) for the remotes. Only a verified copy counts.
+3. It copies the archive to each destination and verifies the copy: `cmp` for the mounted folders, and a hash comparison (`rclone check`) for Dropbox. Only a verified copy counts. A mounted folder gets a copy only when its mount point is mounted with the expected file system type and responds, so a missing mount never fills the empty folder below it.
 4. It removes old archives at that destination. It keeps every archive of the last 30 days and the newest archive of each of the last 12 months.
 
 | Destination | Location |
 | --- | --- |
-| `storage` | `/mnt/storage/Backup/Vault/` (the external Storage drive) |
+| `storage` | `/mnt/storage/Backup/Vault/` (the external Storage drive, `ext4`) |
+| `gdrive` | `~/GoogleDrive/pkollitsch/Backup/Vault/` (the google-drive-ocamlfuse mount of the account `pkollitsch`) |
 | `dropbox` | rclone remote `vault-dropbox:Backup/Vault` |
-| `gdrive` | rclone remote `vault-gdrive:Backup/Vault` (account `pkollitsch`) |
+
+The `gdrive` check compares with the file through the mount. google-drive-ocamlfuse keeps a local cache, so this check does not prove that Google Drive stored the file. Only a restore test from Google Drive proves that.
 
 `vault-backup.timer` runs the script 10 minutes after login and every 6 hours. The first run of a day creates the archive; later runs only retry the destinations that do not have it yet, with the same archive. Runs never overlap. A destination that fails produces a desktop notification and an entry in `~/.logs/YYYYMMDD.log` (slug `vault/backup`). A remote that is not set up yet is skipped with a warning. `system-checkup --check 31-vault-backup` fails when a destination has no verified archive from the last two days. Run `vault-backup.sh --status` to show the last verified archive of each destination.
 
-### Set up the remotes
+### Set up the destinations
 
-Run these steps once, in your own terminal. rclone stores the sign-in tokens in `~/.config/rclone/rclone.conf`, outside the vault, so that backups also work while the vault is locked.
+Run these steps once, in your own terminal. rclone stores the Dropbox sign-in token in `~/.config/rclone/rclone.conf`, outside the vault, so that backups also work while the vault is locked.
 
 1. Install rclone: `sudo apt install rclone`.
 2. Run `rclone config`, and add a remote with the name `vault-dropbox` and the storage type `dropbox`. Keep the default app, and sign in to Dropbox in the browser.
-3. Add a remote with the name `vault-gdrive` and the storage type `drive`. Select the scope `drive.file`, so that rclone can see only the files that it created. Sign in as `pkollitsch` in the browser.
+3. Mount Google Drive with `gdrive-mount --label pkollitsch` (see [Google Drive mounts](#google-drive-mounts)).
 4. Run `~/.dotfiles/configs/workspace/storage/vault-backup.sh --verbose`, and check that all three destinations are verified.
 
 ### Restore
 
-1. Get an archive: copy it from `/mnt/storage/Backup/Vault/`, or download it, for example with `rclone copy vault-dropbox:Backup/Vault/vault-YYYY-MM-DD.tar ./`.
+1. Get an archive: copy it from `/mnt/storage/Backup/Vault/` or `~/GoogleDrive/pkollitsch/Backup/Vault/`, download it from Google Drive in the browser, or download it with `rclone copy vault-dropbox:Backup/Vault/vault-YYYY-MM-DD.tar ./`.
 2. Unpack it into a new, empty folder: `tar -xf vault-YYYY-MM-DD.tar -C <folder>`.
-3. In Cryptomator, add the existing vault from `<folder>/vault.cryptomator`, and unlock it with the vault password or the recovery key. Keep both outside the vault and outside the GNOME keyring.
+3. In Cryptomator, add the existing vault from `<folder>/vault.cryptomator`, and unlock it with the vault password or the recovery key. Both are in Enpass, outside the vault and the GNOME keyring.
