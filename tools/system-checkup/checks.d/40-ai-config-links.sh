@@ -7,7 +7,8 @@
 #
 # Exit status:
 #   0  all links point into the protected repository
-#   1  a link is missing or points elsewhere (running "dotfiles ai" fixes it)
+#   1  a link is missing, points elsewhere (running "dotfiles ai" fixes it),
+#      or its target does not exist (for example while the vault is locked)
 #   3  a regular file replaced a link; it holds changes that are not in the
 #      repository, so the "dotfiles" helper refuses to run until it is merged
 #      by hand (Dotbot itself would also stop there, because of force: false)
@@ -26,6 +27,7 @@ EXPECTED_LINKS=(
 )
 
 rc=0
+missing_target=0
 for entry in "${EXPECTED_LINKS[@]}"; do
   link="${entry%%:*}"
   target="${PROTECTED_ROOT}/${entry#*:}"
@@ -36,6 +38,12 @@ for entry in "${EXPECTED_LINKS[@]}"; do
   elif [[ ! -L "${link}" ]]; then
     printf '%s does not exist\n' "${display}"
     [[ "${rc}" -eq 0 ]] && rc=1
+  elif [[ ! -e "${link}" ]]; then
+    # readlink -f prints nothing for a missing target, so compare only
+    # targets that exist.
+    printf '%s points to %s, which does not exist (is the vault unlocked?)\n' "${display}" "$(readlink -- "${link}")"
+    missing_target=1
+    [[ "${rc}" -eq 0 ]] && rc=1
   elif [[ "$(readlink -f -- "${link}")" != "$(readlink -f -- "${target}")" ]]; then
     printf '%s points to %s, expected %s\n' "${display}" "$(readlink -- "${link}")" "${target}"
     [[ "${rc}" -eq 0 ]] && rc=1
@@ -44,9 +52,12 @@ done
 
 if [[ "${rc}" -eq 3 ]]; then
   printf 'Fix: merge the regular file into the repository copy (diff <file> <repository file>), then delete it and run "dotfiles ai"\n'
+elif [[ "${missing_target}" -eq 1 ]]; then
+  printf 'Fix: unlock the vault "protected" in Cryptomator; if it is unlocked, run "dotfiles ai"\n'
 elif [[ "${rc}" -ne 0 ]]; then
   printf 'Fix: run "dotfiles ai" to restore the links\n'
 else
-  printf 'All %s AI config links point into %s\n' "${#EXPECTED_LINKS[@]}" "${PROTECTED_ROOT/#"${HOME}"/\~}"
+  resolved="$(readlink -f -- "${PROTECTED_ROOT}")"
+  printf 'All %s AI config links point into %s (%s)\n' "${#EXPECTED_LINKS[@]}" "${PROTECTED_ROOT/#"${HOME}"/\~}" "${resolved/#"${HOME}"/\~}"
 fi
 exit "${rc}"
