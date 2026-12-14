@@ -3,9 +3,22 @@
 <!-- markdownlint-disable-next-line dnb-title-case-style -->
 ## Google Drive mounts
 
-[`gdrive-mounts.sh`](gdrive-mounts.sh) mounts the Google Drive accounts `pkollitsch` and `davidsneighbour` with `google-drive-ocamlfuse` at `~/GoogleDrive/<label>`. The GNOME setup enables `gdrive-monitor.timer` through Dotbot. The timer runs two minutes after the user service manager starts and every six hours thereafter. It mounts signed-in accounts that are not mounted, checks that both mounts respond, and sends a desktop notification on failure. It does not unmount a hanging mount automatically.
+[`gdrive-mounts.sh`](gdrive-mounts.sh) mounts the Google Drive accounts `pkollitsch` and `davidsneighbour` with `google-drive-ocamlfuse` at `~/GoogleDrive/<label>`. Dotbot links and enables these systemd user units:
 
-The script waits for each mount. When a mount fails, it shows a desktop notification. It logs to the shared daily logfile `~/.logs/YYYYMMDD.log` (slug `gdrive`), with the `google-drive-ocamlfuse` output of each mount or sign-in as one entry.
+| Unit | Purpose |
+| --- | --- |
+| [`gdrive-mount@.service`](gdrive-mount@.service) | One instance per account (`gdrive-mount@pkollitsch.service`, `gdrive-mount@davidsneighbour.service`). It starts at login and runs `google-drive-ocamlfuse` in the foreground through `gdrive-mounts.sh --service`. When the process exits, systemd starts it again after 30 seconds, with longer waits up to 10 minutes when it fails again. On stop, it unmounts the drive. |
+| [`gdrive-monitor.timer`](gdrive-monitor.timer) | Runs [`gdrive-monitor.sh`](gdrive-monitor.sh) two minutes after login and every five minutes. |
+
+[`gdrive-monitor.sh`](gdrive-monitor.sh) finds the failures that systemd cannot see: a unit that is stopped, and a mount that hangs or reports "Transport endpoint is not connected". When a mount does not respond to two probes 10 seconds apart, the monitor stops the unit (this unmounts the drive lazily) and starts it again. File operations that are in progress on a hanging mount can fail. The monitor sends a desktop notification once when an account becomes unavailable, and once when it is connected again. A healthy check writes no log entry.
+
+Do not start `google-drive-ocamlfuse` from a `Type=oneshot` unit. When the script of such a unit ends, systemd stops all its processes. This removed the mount seconds after the old monitor mounted it.
+
+Without a valid Google sign-in, `--service` exits with status 78, and the unit does not restart. It does not start the browser sign-in, which needs you at the computer. Run `gdrive-mount --reauth --label <label>` (see [Expired or revoked sign-in](#expired-or-revoked-sign-in)).
+
+When the unit is installed, `gdrive-mount` starts the unit instead of a separate process, so the drive stays supervised. The script waits for each mount. When a mount fails, it shows a desktop notification. It logs to the shared daily logfile `~/.logs/YYYYMMDD.log` (slug `gdrive`, and `gdrive/monitor` for the monitor), with the `google-drive-ocamlfuse` output of each mount or sign-in as one entry. The unit also writes that output to the journal: `journalctl --user -u gdrive-mount@pkollitsch.service`.
+
+The units start when you log in, not at boot, because user lingering is off.
 
 The [`gdrive-mount`](../../../bin/gdrive-mount) wrapper is available on `PATH`. Run `gdrive-mount --verbose` to mount all configured labels, or `gdrive-mount --label pkollitsch` to mount one account. With no arguments, the wrapper shows help.
 
@@ -19,7 +32,7 @@ When Google rejects the stored refresh token (`Invalid refresh token. Quitting.`
 gdrive-mount --reauth --label pkollitsch
 ```
 
-`--reauth` moves the label's `state` file (it holds the refresh token) to `state.bak-YYYYMMDD-HHMMSS`, runs `google-drive-ocamlfuse -label <label>` without a mount point so that it only does the browser sign-in, and then mounts the drive. If the sign-in fails, the old state file is restored.
+`--reauth` stops the label's unit if it runs without a mount, so that a restart cannot block the sign-in port. It then moves the label's `state` file (it holds the refresh token) to `state.bak-YYYYMMDD-HHMMSS`, runs `google-drive-ocamlfuse -label <label>` without a mount point so that it only does the browser sign-in, and then mounts the drive. If the sign-in fails, the old state file is restored.
 
 google-drive-ocamlfuse waits for its browser command to exit before it reads the sign-in code from its local server on `127.0.0.1:8080`. When Chrome is not already running, `xdg-open` stays in the foreground until the last Chrome window closes, so the sign-in seemed to stop after the browser part. `--reauth` therefore passes `-browser` with a command that starts `xdg-open` detached through `setsid -f`. After the browser shows "Success!", the terminal continues within about 5 seconds. If `setsid` or `xdg-open` is missing, the script uses the default browser command and logs a warning; in that case, close the browser after the sign-in.
 

@@ -1,0 +1,22 @@
+[Unit]
+Description=Google Drive account %i (google-drive-ocamlfuse)
+Documentation=file:%h/.dotfiles/configs/workspace/storage/README.md
+# Never give up: a network outage at login must not leave the drive unmounted.
+StartLimitIntervalSec=0
+
+[Service]
+# google-drive-ocamlfuse stays in the foreground when it has no terminal.
+Type=exec
+ExecStart=%h/.dotfiles/configs/workspace/storage/gdrive-mounts.sh --service --label %i
+ExecStopPost=-/usr/bin/fusermount -u -z %h/GoogleDrive/%i
+Restart=always
+RestartSec=30s
+RestartSteps=5
+RestartMaxDelaySec=10min
+# 78: no valid Google sign-in. A restart cannot fix that; run
+# `gdrive-mount --reauth --label %i`.
+RestartPreventExitStatus=78
+TimeoutStopSec=30s
+
+[Install]
+WantedBy=default.target

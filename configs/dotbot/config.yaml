@@ -54,6 +54,7 @@
     ~/.config/gh: configs/workspace/git/gh
     ~/.config/github-label-manager: configs/workspace/git/github-label-manager
     ~/.config/eza/theme.yml: configs/workspace/eza/theme.yml
+    ~/.config/systemd/user/gdrive-mount@.service: configs/workspace/storage/gdrive-mount@.service
     ~/.config/systemd/user/gdrive-monitor.service: configs/workspace/storage/gdrive-monitor.service
     ~/.config/systemd/user/gdrive-monitor.timer: configs/workspace/storage/gdrive-monitor.timer
     ~/.config/systemd/user/vault-backup.service: configs/workspace/storage/vault-backup.service
@@ -69,8 +70,8 @@
     ~/.fonts: configs/fonts
 
 - shell:
-    - description: Enable the Google Drive mount monitor
-      command: systemctl --user daemon-reload && systemctl --user enable --now gdrive-monitor.timer
+    - description: Enable the Google Drive mounts and their monitor
+      command: systemctl --user daemon-reload && systemctl --user enable --now gdrive-mount@pkollitsch.service gdrive-mount@davidsneighbour.service gdrive-monitor.timer
       stdout: true
       stderr: true
     - description: Enable the encrypted vault backup

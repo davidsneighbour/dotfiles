@@ -1,6 +1,5 @@
 [Unit]
-Description=Mount and check Google Drive accounts
-After=network-online.target
+Description=Check and reconnect the Google Drive accounts
 
 [Service]
 Type=oneshot

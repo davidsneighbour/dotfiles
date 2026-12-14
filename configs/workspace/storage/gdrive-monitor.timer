@@ -1,10 +1,10 @@
 [Unit]
-Description=Check Google Drive mounts at login and every six hours
+Description=Check the Google Drive connections every five minutes
 
 [Timer]
 OnStartupSec=2min
-OnUnitActiveSec=6h
-AccuracySec=1min
+OnUnitActiveSec=5min
+AccuracySec=30s
 
 [Install]
 WantedBy=timers.target

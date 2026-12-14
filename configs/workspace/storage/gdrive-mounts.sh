@@ -9,6 +9,12 @@
 # rejects the stored refresh token, the notification offers a "Re-authorise"
 # action that runs `--reauth`.
 #
+# Supervision: each label runs in the systemd user unit
+# gdrive-mount@<label>.service, which calls `--service` and restarts
+# google-drive-ocamlfuse when it exits. A plain mount starts that unit when it
+# is installed. A google-drive-ocamlfuse process that a oneshot unit starts is
+# stopped together with that unit, so the mount must live in its own unit.
+#
 # Re-authorisation: google-drive-ocamlfuse starts the OAuth flow only when the
 # stored refresh token is empty, and exits after setup when it gets no
 # mountpoint. `--reauth` therefore moves the state file aside, runs
@@ -41,6 +47,9 @@ AUTH_PORT=8080
 # shellcheck disable=SC2016 # $1 must expand in the inner shell, not here.
 AUTH_BROWSER='sh -c '\''setsid -f xdg-open "$1" >/dev/null 2>&1'\'' gdrive-browser'
 VERBOSE="${DNB_VERBOSE:-0}"
+# Exit status of `--service` when the label has no valid Google sign-in.
+# gdrive-mount@.service does not restart on it (RestartPreventExitStatus).
+EXIT_NEEDS_SIGNIN=78
 
 list_profiles() {
   local base dir profile
@@ -63,16 +72,20 @@ list_profiles() {
 
 print_help() {
   cat <<EOF
-Usage: ${SCRIPT_NAME} [--reauth] [--label <label>] [--list-profiles] [--no-notify] [--verbose] [--quiet] [--help]
+Usage: ${SCRIPT_NAME} [--reauth | --service] [--label <label>] [--list-profiles] [--no-notify] [--verbose] [--quiet] [--help]
 
 Mount Google Drive accounts with google-drive-ocamlfuse at ${MOUNT_BASE}/<label>.
 Without options, all configured labels are mounted (${LABELS[*]}).
+When the systemd user unit gdrive-mount@<label>.service is installed, the
+mount starts that unit, which keeps the drive connected.
 
 Options:
   --list-profiles  List profiles found in configuration directories and exit.
   --label <label>  Work on this label only (default: all configured labels).
   --reauth         Discard the stored refresh token of the label(s), start the
                    browser-based Google authorisation, then mount again.
+  --service        Run google-drive-ocamlfuse for one label (--label) in the
+                   foreground. Used by gdrive-mount@<label>.service.
   --no-notify      Do not show desktop notifications.
   --verbose        Print progress to the terminal.
   --quiet          Print errors only (overrides --verbose and DNB_VERBOSE).
@@ -171,6 +184,115 @@ clear_stale_mount() {
   fi
 }
 
+has_signin() {
+  local label="${1}"
+  grep -qs '^refresh_token=.' "$(state_dir "${label}")/state"
+}
+
+unit_name() {
+  printf 'gdrive-mount@%s.service\n' "${1}"
+}
+
+# True when the systemd user unit for the label can be started.
+service_installed() {
+  command -v systemctl >/dev/null 2>&1 &&
+    systemctl --user cat "$(unit_name "${1}")" >/dev/null 2>&1
+}
+
+# Start the label's systemd unit and wait for the mount.
+start_service() {
+  local label="${1}"
+  local mountpoint="${MOUNT_BASE}/${label}"
+  local unit
+  local output
+  local waited=0
+  local main_status
+
+  unit="$(unit_name "${label}")"
+  # A unit that stopped on EXIT_NEEDS_SIGNIN stays "failed" and would show the
+  # old result; clear it. It fails only when the unit is not failed.
+  systemctl --user reset-failed "${unit}" >/dev/null 2>&1 || :
+  log "info" "${label}: starting ${unit}"
+  if ! output="$(systemctl --user start "${unit}" 2>&1)"; then
+    log "error" "${label}: cannot start ${unit}${output:+: ${output}}"
+    notify "critical" "Google Drive: ${label} not mounted" "Cannot start ${unit}."
+    return 1
+  fi
+
+  while ((waited < MOUNT_TIMEOUT)); do
+    if mountpoint -q "${mountpoint}" 2>/dev/null; then
+      log "info" "${label}: mounted by ${unit}"
+      return 0
+    fi
+    if ! systemctl --user is-active --quiet "${unit}"; then
+      break
+    fi
+    sleep 1
+    waited=$((waited + 1))
+  done
+
+  main_status="$(systemctl --user show --property=ExecMainStatus --value "${unit}" 2>/dev/null)"
+  if [[ "${main_status}" == "${EXIT_NEEDS_SIGNIN}" ]]; then
+    log "error" "${label}: Google sign-in needed. Run: ${SCRIPT_NAME} --reauth --label ${label}"
+    notify "critical" "Google Drive: ${label} needs sign-in" \
+      "The refresh token is missing or no longer valid. Re-authorise in the browser, or run: ${SCRIPT_NAME} --reauth --label ${label}" \
+      "Re-authorise" "${SCRIPT_PATH}" --reauth --label "${label}"
+  else
+    log "error" "${label}: not mounted after ${MOUNT_TIMEOUT}s; systemd retries. Details: journalctl --user -u ${unit}"
+    notify "critical" "Google Drive: ${label} not mounted" "systemd retries. Details: journalctl --user -u ${unit}"
+  fi
+  return 1
+}
+
+# Run google-drive-ocamlfuse in the foreground for gdrive-mount@<label>.service.
+# Without a stored sign-in, google-drive-ocamlfuse would start the browser
+# sign-in and hold the auth port, so this exits with EXIT_NEEDS_SIGNIN instead.
+run_service() {
+  local label="${1}"
+  local mountpoint="${MOUNT_BASE}/${label}"
+  local output_file
+  local google_status
+
+  if ! has_signin "${label}"; then
+    log "error" "${label}: no stored Google sign-in. Run: ${SCRIPT_NAME} --reauth --label ${label}"
+    notify "critical" "Google Drive: ${label} needs sign-in" "Run: gdrive-mount --reauth --label ${label}"
+    return "${EXIT_NEEDS_SIGNIN}"
+  fi
+
+  clear_stale_mount "${mountpoint}"
+  if mountpoint -q "${mountpoint}" 2>/dev/null; then
+    log "error" "${label}: ${mountpoint} is mounted outside $(unit_name "${label}"). Unmount it: fusermount -u ${mountpoint}"
+    return 1
+  fi
+  if ! mkdir -p "${mountpoint}"; then
+    log "error" "${label}: cannot create mountpoint ${mountpoint}"
+    return 1
+  fi
+  if ! output_file="$(mktemp "${TMPDIR:-/tmp}/gdrive-mounts.XXXXXX")"; then
+    log "error" "${label}: cannot create a temporary file for the mount output"
+    return 1
+  fi
+  # systemd stops the unit with SIGTERM to all its processes.
+  # shellcheck disable=SC2064 # Expand the path now.
+  trap "rm -f -- '${output_file}'; exit 143" TERM
+
+  log "info" "${label}: service mounts at ${mountpoint}"
+  # tee keeps the output in the journal and in a file for the checks below.
+  google-drive-ocamlfuse -label "${label}" "${mountpoint}" 2>&1 | tee "${output_file}"
+  google_status="${PIPESTATUS[0]}"
+
+  if grep -qs "Invalid refresh token" "${output_file}"; then
+    log_output "error" "${label}: google-drive-ocamlfuse output (exit ${google_status})" "${output_file}"
+    log "error" "${label}: Google rejected the refresh token. Run: ${SCRIPT_NAME} --reauth --label ${label}"
+    notify "critical" "Google Drive: ${label} needs sign-in" \
+      "The refresh token is no longer valid. Run: gdrive-mount --reauth --label ${label}"
+    return "${EXIT_NEEDS_SIGNIN}"
+  fi
+
+  log_output "warn" "${label}: google-drive-ocamlfuse stopped (exit ${google_status}); systemd restarts it" "${output_file}"
+  return 1
+}
+
 mount_google_drive() {
   local label="${1}"
   local mountpoint="${MOUNT_BASE}/${label}"
@@ -183,6 +305,11 @@ mount_google_drive() {
   if mountpoint -q "${mountpoint}" 2>/dev/null; then
     log "info" "${label}: already mounted at ${mountpoint}"
     return 0
+  fi
+
+  if service_installed "${label}"; then
+    start_service "${label}"
+    return "${?}"
   fi
 
   if ! mkdir -p "${mountpoint}"; then
@@ -262,8 +389,20 @@ reauth_google_drive() {
   state="${dir}/state"
 
   if mountpoint -q "${mountpoint}" 2>/dev/null; then
-    log "error" "${label}: mounted at ${mountpoint}, so the token works. Unmount it first (fusermount -u ${mountpoint}) to force re-authorisation."
+    if service_installed "${label}"; then
+      log "error" "${label}: mounted at ${mountpoint}, so the token works. Stop it first (systemctl --user stop $(unit_name "${label}")) to force re-authorisation."
+    else
+      log "error" "${label}: mounted at ${mountpoint}, so the token works. Unmount it first (fusermount -u ${mountpoint}) to force re-authorisation."
+    fi
     return 1
+  fi
+
+  # The unit is not mounted, but a restart during the sign-in would compete
+  # for the auth port. Stop it; the mount at the end starts it again.
+  if service_installed "${label}" && systemctl --user is-active --quiet "$(unit_name "${label}")"; then
+    log "info" "${label}: stopping $(unit_name "${label}") for the sign-in"
+    systemctl --user stop "$(unit_name "${label}")" ||
+      log "warn" "${label}: cannot stop $(unit_name "${label}")"
   fi
 
   if pgrep -u "${UID}" -f -- "google-drive-ocamlfuse -label ${label}( |$)" >/dev/null 2>&1; then
@@ -323,6 +462,7 @@ reauth_google_drive() {
 }
 
 REAUTH=0
+SERVICE=0
 NOTIFY=1
 SELECTED_LABEL=""
 QUIET=0
@@ -336,6 +476,9 @@ while [[ "${#}" -gt 0 ]]; do
     ;;
   --reauth)
     REAUTH=1
+    ;;
+  --service)
+    SERVICE=1
     ;;
   --list-profiles)
     LIST_PROFILES=1
@@ -386,6 +529,15 @@ fi
 
 if [[ -n "${SELECTED_LABEL}" ]]; then
   LABELS=("${SELECTED_LABEL}")
+fi
+
+if [[ "${SERVICE}" == "1" ]]; then
+  if [[ "${REAUTH}" == "1" || -z "${SELECTED_LABEL}" ]]; then
+    printf '%s: --service needs --label and does not work with --reauth\n' "${SCRIPT_NAME}" >&2
+    exit 2
+  fi
+  run_service "${SELECTED_LABEL}"
+  exit "${?}"
 fi
 
 status=0
