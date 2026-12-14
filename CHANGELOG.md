@@ -1,5 +1,40 @@
 # Changelog
 
+## [3.1.0](https://github.com/davidsneighbour/dotfiles/compare/v3.0.1...v3.1.0) (2026-12-14)
+
+### Feat
+
+* **checkup:** check that the Cryptomator vault is unlocked ([885812d](https://github.com/davidsneighbour/dotfiles/commit/885812df991334cd34330b011d6cd46253217c2f))
+* **dotbot:** copy licensed fonts instead of linking them ([46f5d21](https://github.com/davidsneighbour/dotfiles/commit/46f5d21340febe6056264cd8acaf87b2fce3764c))
+* **storage:** back up the encrypted Cryptomator vault ([eb6f23a](https://github.com/davidsneighbour/dotfiles/commit/eb6f23a1a3731465059bdd06f88ac1af05a1f8b2))
+* **storage:** back up the vault to the Google Drive mount ([d176092](https://github.com/davidsneighbour/dotfiles/commit/d176092e38259b256dff968151eb4ec81da150c7))
+* **storage:** move the protected folder into the Cryptomator vault ([f72ceb3](https://github.com/davidsneighbour/dotfiles/commit/f72ceb3bb6b8d65d5e1e36bca5fe2faff47eef97))
+* **storage:** start Cryptomator with umask 077 ([65f7303](https://github.com/davidsneighbour/dotfiles/commit/65f73039eab7df5e792f53ba41f4ad2511d20f7c))
+
+### Fix
+
+* **bash:** stop changing SSH background colours ([41f4339](https://github.com/davidsneighbour/dotfiles/commit/41f433914e1270e379e78ba2868037da267e869a))
+* **checkup:** fail the AI config link check for missing targets ([4eb24bc](https://github.com/davidsneighbour/dotfiles/commit/4eb24bca49c88bb53e8794bf4954b01c6bfacad9))
+* **containers:** exclude private monitoring data from Git ([a895e3b](https://github.com/davidsneighbour/dotfiles/commit/a895e3be676f6fa45cb0fa621e4bbd8c1da7a51f))
+
+### Refactor
+
+* **checkup:** require the Cryptomator FUSE type ([e58f613](https://github.com/davidsneighbour/dotfiles/commit/e58f613f3e8ff9cd8d6ec5d9f6abca8815edbe12))
+
+### Docs
+
+* merge setup notes into first steps ([ea17cd0](https://github.com/davidsneighbour/dotfiles/commit/ea17cd0286b62269d50386c51118cbb0f6ab8411))
+* remove INDEX.md files ([b799802](https://github.com/davidsneighbour/dotfiles/commit/b799802c2223855b8212518b508fb48fe5f46604))
+* rewrite first steps for new installations ([087968e](https://github.com/davidsneighbour/dotfiles/commit/087968e1e394cdd5e6e5503a516ee7e9fa498876))
+* **storage:** mark the old protected repository as retired ([b8b396e](https://github.com/davidsneighbour/dotfiles/commit/b8b396e8688c7962685ebcd9f0590e304602cbee))
+
+### Chore
+
+* **containers:** retire the Homepage stack ([77f0f7f](https://github.com/davidsneighbour/dotfiles/commit/77f0f7f6398e4184da8a6cb2e5a96449d0458955))
+* **filezilla:** update the layout cache for FileZilla 3.71.0 ([d24968b](https://github.com/davidsneighbour/dotfiles/commit/d24968b1d25970203b60ad5a1718fa9bd53dd584))
+* remove legacy vault settings ([f934e18](https://github.com/davidsneighbour/dotfiles/commit/f934e18f2a8b4a6674053d8e3c251b616d45983f))
+* **vale:** accept more tool and host names ([0fc6ef6](https://github.com/davidsneighbour/dotfiles/commit/0fc6ef6b647cfe55d37cf394254dc694b554bfaf))
+
 ## [3.0.1](https://github.com/davidsneighbour/dotfiles/compare/v3.0.0...v3.0.1) (2026-12-13)
 
 ### Fix
