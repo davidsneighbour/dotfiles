@@ -1,6 +1,6 @@
 # Environment variables and recovery
 
-Use Varlock to describe, validate, and load environment configuration. Use pass to store developer secrets as GPG-encrypted files. Keep Enpass for personal passwords. This setup works locally; the existing private protected repository supplies transport and backup for the encrypted pass store.
+Use Varlock to describe, validate, and load environment configuration. Use pass to store developer secrets as GPG-encrypted files. Keep Enpass for personal passwords. This setup works locally; the Cryptomator vault `protected` holds the encrypted pass store, and the vault backup keeps its copies.
 
 Cloudflare [announced the Varlock acquisition on 2 December 2026](https://blog.cloudflare.com/varlock-joins-cloudflare/). Its commitment to MIT licensing and vendor neutrality makes adoption independent of Cloudflare hosting. Future Cloudflare Secrets Store integration is a roadmap item, not a dependency of this workstation. Astro has an [official Varlock integration](https://varlock.dev/integrations/astro/); adopt it per project after checking its existing environment handling and deployment needs.
 
@@ -80,7 +80,7 @@ Add the Clockify token through the hidden interactive prompt from pass. Do not p
 pass insert dotfiles/clockify/CLOCKIFY_TOKEN
 ```
 
-Use `<project>/<service>/<VARIABLE>` for subsequent entries. Each project schema should request only the entries it needs. `pass insert` writes an encrypted entry. Do not run `pass git init`: the store is a subfolder of the protected repository, not a nested repository. Record changes through the protected repository with explicit paths. Do not remove an old credential copy until all its consumers have migrated and recovery has been tested.
+Use `<project>/<service>/<VARIABLE>` for subsequent entries. Each project schema should request only the entries it needs. `pass insert` writes an encrypted entry. Do not run `pass git init`: the store is a folder in the vault, and the vault backup is its history. Do not remove an old credential copy until all its consumers have migrated and recovery has been tested.
 
 ## Validate and run
 
@@ -99,86 +99,61 @@ Avoid `varlock printenv`, `reveal`, raw export formats, and debugging commands i
 
 ## Backup and restore
 
-Use the existing **private** protected repository. It already has its own Git history and remote; no second repository or remote is needed. Inspect its status before recording a store change, and stage only the store paths:
+The pass store and the GPG keys are in the Cryptomator vault `protected`. `~/.dotfiles/protected` links to the decrypted mount of the vault, so the store is `~/.dotfiles/protected/password-store`, and `~/.gnupg` links to `~/.dotfiles/protected/.gnupg`. The [vault backup](../configs/workspace/storage/README.md#vault-backup) copies the encrypted vault once a day to the Storage drive, Google Drive, and Dropbox. It keeps 30 daily and 12 monthly archives. Neither Varlock nor pass synchronises the store; the vault backup is its only history.
 
-```bash
-git -C "${HOME}/.dotfiles/protected" status --short
-git -C "${HOME}/.dotfiles/protected" add -- password-store/
-```
+Keep the vault password, the vault recovery key, and the GPG key passphrase outside the vault, in Enpass. Do not make access to the vault depend on a secret inside it. Entry paths can reveal service names even though the values are encrypted. A deleted or rotated entry stays in older vault archives until the retention removes them, after at most 12 months.
 
-Inspect the staged diff and ensure that it contains only the intended encrypted entries and `.gpg-id` recipient files before committing. Commit and push through the protected repository only when authorised; do not include unrelated staged work. Neither Varlock nor pass automatically synchronises this subfolder. Pull the protected repository with `--ff-only` before changes on another workstation and push authorised commits after changes. Resolve Git conflicts deliberately. Entry paths and Git history can reveal service names even though the values are encrypted. Deleting or rotating an entry does not remove its previous ciphertext from Git history.
+The private `dotfiles-protected` Git repository on GitHub and its local history in `.git/modules/protected` are no longer updated. Their retirement is still open.
 
 ### Verify the key backup
 
-The chosen backup is the existing private protected repository, including its tracked `.gnupg` files. A separate backup destination is not required for this setup. Keep the GPG key passphrase and the means to recover Git access available outside this repository, for example in Enpass. Do not make access to this repository depend only on a secret inside the pass store it contains.
-
-A usable software-key backup needs the public keyring, the primary private key, its encryption private subkey, and the revocation certificate. A public fingerprint or `.gpg-id` file alone cannot decrypt anything. Find the keygrips that identify the private-key filenames:
+A usable software-key backup needs the public keyring, the primary private key, its encryption private subkey, and the revocation certificate. All are in `.gnupg/` in the vault, so every vault archive contains them. Find the keygrips that identify the private-key filenames, and check that the files exist:
 
 ```bash
 gpg --with-keygrip --with-subkey-fingerprint --list-secret-keys "${DEVELOPER_GPG_FINGERPRINT}"
+ls ~/.gnupg/private-keys-v1.d/ ~/.gnupg/openpgp-revocs.d/
+~/.dotfiles/configs/workspace/storage/vault-backup.sh --status
 ```
 
-For newly created or changed keys, inspect the protected repository status and stage only the selected files. Replace `PRIMARY_KEYGRIP` and `ENCRYPTION_KEYGRIP` with the values shown above:
-
-```bash
-git -C "${HOME}/.dotfiles/protected" status --short
-git -C "${HOME}/.dotfiles/protected" add -- \
-  .gnupg/pubring.kbx \
-  ".gnupg/private-keys-v1.d/PRIMARY_KEYGRIP.key" \
-  ".gnupg/private-keys-v1.d/ENCRYPTION_KEYGRIP.key" \
-  ".gnupg/openpgp-revocs.d/${DEVELOPER_GPG_FINGERPRINT}.rev"
-git -C "${HOME}/.dotfiles/protected" diff --cached --name-only
-```
-
-Review filenames and status, not private-key contents in a terminal transcript. Ensure that no unrelated work is staged. Commit and push those changes only when authorised. Do not claim that the remote backup is current merely because the files are tracked locally. After an authorised push, fetch the remote branch and compare its key files with the local commit:
-
-```bash
-git -C "${HOME}/.dotfiles/protected" fetch origin main
-git -C "${HOME}/.dotfiles/protected" ls-tree -r --name-only origin/main -- .gnupg
-git -C "${HOME}/.dotfiles/protected" diff --quiet origin/main HEAD -- \
-  .gnupg/pubring.kbx \
-  ".gnupg/private-keys-v1.d/PRIMARY_KEYGRIP.key" \
-  ".gnupg/private-keys-v1.d/ENCRYPTION_KEYGRIP.key" \
-  ".gnupg/openpgp-revocs.d/${DEVELOPER_GPG_FINGERPRINT}.rev"
-```
-
-Confirm that the listing contains the public keyring, both selected private-key files, and the selected revocation certificate. The comparison must exit successfully without differences. A file comparison verifies the stored copy; the next test verifies that the copy can decrypt.
+Review filenames, not private-key contents, in a terminal transcript. The status shows the newest verified archive for each destination. A verified archive proves the stored copy; the next test proves that the copy can decrypt.
 
 ### Test recovery without changing the live keyring
 
-Run this in your terminal after fetching `origin/main`, with `DEVELOPER_GPG_FINGERPRINT` set as above. It restores the committed keyring into a private temporary directory, encrypts a harmless test message, and decrypts it using only that restored keyring. Enter the key passphrase in the GPG prompt if requested. No real credential is used:
+1. Restore a vault archive into a new, empty folder, and add it to Cryptomator as described in [Restore](../configs/workspace/storage/README.md#restore). Give it a different display name, for example `restore-test`, and unlock it. Cryptomator mounts it at `~/.local/share/Cryptomator/mnt/restore-test`.
+2. Run this in your terminal, with `DEVELOPER_GPG_FINGERPRINT` set as above. It copies the restored keyring into a private temporary directory, encrypts a harmless test message, and decrypts it using only that restored keyring. Enter the key passphrase in the GPG prompt if requested. No real credential is used:
 
-```bash
-(
-  set -euo pipefail
-  umask 077
-  DEVELOPER_RESTORE_DIR="$(mktemp -d)"
-  git -C "${HOME}/.dotfiles/protected" archive origin/main .gnupg |
-    tar -x -C "${DEVELOPER_RESTORE_DIR}"
-  chmod 700 "${DEVELOPER_RESTORE_DIR}/.gnupg"
-  printf '%s\n' 'Developer key recovery test' > "${DEVELOPER_RESTORE_DIR}/probe.txt"
-  gpg --no-options --homedir "${DEVELOPER_RESTORE_DIR}/.gnupg" \
-    --trust-model always --recipient "${DEVELOPER_GPG_FINGERPRINT}" \
-    --output "${DEVELOPER_RESTORE_DIR}/probe.gpg" \
-    --encrypt "${DEVELOPER_RESTORE_DIR}/probe.txt"
-  gpg --no-options --homedir "${DEVELOPER_RESTORE_DIR}/.gnupg" \
-    --output "${DEVELOPER_RESTORE_DIR}/restored.txt" \
-    --decrypt "${DEVELOPER_RESTORE_DIR}/probe.gpg"
-  cmp "${DEVELOPER_RESTORE_DIR}/probe.txt" "${DEVELOPER_RESTORE_DIR}/restored.txt"
-  gpgconf --homedir "${DEVELOPER_RESTORE_DIR}/.gnupg" --kill gpg-agent
-  rm -r -- "${DEVELOPER_RESTORE_DIR}"
-  printf '%s\n' 'GPG backup restore test passed.'
-)
-```
+   ```bash
+   (
+     set -euo pipefail
+     umask 077
+     RESTORED_VAULT="${HOME}/.local/share/Cryptomator/mnt/restore-test"
+     DEVELOPER_RESTORE_DIR="$(mktemp -d)"
+     cp -a "${RESTORED_VAULT}/.gnupg" "${DEVELOPER_RESTORE_DIR}/.gnupg"
+     chmod 700 "${DEVELOPER_RESTORE_DIR}/.gnupg"
+     printf '%s\n' 'Developer key recovery test' > "${DEVELOPER_RESTORE_DIR}/probe.txt"
+     gpg --no-options --homedir "${DEVELOPER_RESTORE_DIR}/.gnupg" \
+       --trust-model always --recipient "${DEVELOPER_GPG_FINGERPRINT}" \
+       --output "${DEVELOPER_RESTORE_DIR}/probe.gpg" \
+       --encrypt "${DEVELOPER_RESTORE_DIR}/probe.txt"
+     gpg --no-options --homedir "${DEVELOPER_RESTORE_DIR}/.gnupg" \
+       --output "${DEVELOPER_RESTORE_DIR}/restored.txt" \
+       --decrypt "${DEVELOPER_RESTORE_DIR}/probe.gpg"
+     cmp "${DEVELOPER_RESTORE_DIR}/probe.txt" "${DEVELOPER_RESTORE_DIR}/restored.txt"
+     gpgconf --homedir "${DEVELOPER_RESTORE_DIR}/.gnupg" --kill gpg-agent
+     rm -r -- "${DEVELOPER_RESTORE_DIR}"
+     printf '%s\n' 'GPG backup restore test passed.'
+   )
+   ```
 
-The explicit trust setting applies only to this isolated test with the selected fingerprint. If a command fails, stop and investigate; do not initialise the store with an unverified key. The temporary directory remains after a failure so it can be inspected locally; stop its GPG agent and remove it afterwards. Successful comparison proves recovery from the fetched Git copy on this system. It does not prove access to the Git account after losing this workstation.
+3. Lock the test vault, remove it from Cryptomator, and delete its folder.
+
+The explicit trust setting applies only to this isolated test with the selected fingerprint. If a command fails, stop and investigate; do not initialise the store with an unverified key. The temporary directory remains after a failure so it can be inspected locally; stop its GPG agent and remove it afterwards. A successful test proves recovery from that archive on this system. It does not prove access to the backup accounts after losing this workstation.
 
 On a replacement workstation:
 
 1. Restore dotfiles, run `npm install`, and install pass and GnuPG.
-2. Restore the tracked `.gnupg` directory from the protected repository through its existing Dotbot link. Preserve private directory permissions (`0700`) and private file permissions (`0600`). Check that the selected fingerprint matches `.gpg-id` in the pass store.
-3. Restore the existing protected repository and its Dotbot links; its `password-store/` subfolder is the store. Keep that folder private (`0700`).
-4. Run the redacted Clockify validation command and confirm that GPG can decrypt. Then run an authorised read-only command such as Clockify `status`.
-5. Test this procedure on a second system or isolated account before treating the remote as a verified recovery solution.
+2. Restore the vault and link `protected` to its mount, as described in [the first steps](../FIRST-STEPS.md#4-private-data). The `dotfiles` run links `~/.gnupg` into the vault. Check that the selected fingerprint matches `.gpg-id` in the pass store.
+3. Run the redacted Clockify validation command and confirm that GPG can decrypt. Then run an authorised read-only command such as Clockify `status`.
+4. Test this procedure on a second system or isolated account before treating the backups as a verified recovery solution.
 
 Varlock's [local encryption](https://varlock.dev/guides/local-encryption/) is device-bound. It is useful for local protection, but its payloads are not a portable substitute for the pass store and its GPG key backup. Backup verification must distinguish matching remote files from a completed decryption test; record which checks actually passed.

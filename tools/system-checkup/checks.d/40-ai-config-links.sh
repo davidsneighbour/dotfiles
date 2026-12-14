@@ -1,12 +1,12 @@
 #!/bin/bash
 #
-# The AI tool config files that live in the protected repository are still
+# The AI tool config files that live in the protected folder (the vault) are still
 # symlinks: ~/.claude/settings.json and ~/.codex/config.toml. Claude Code and
 # Codex can replace a symlink with a regular file when they save settings;
 # after that, changes no longer reach the repository.
 #
 # Exit status:
-#   0  all links point into the protected repository
+#   0  all links point into the protected folder
 #   1  a link is missing, points elsewhere (running "dotfiles ai" fixes it),
 #      or its target does not exist (for example while the vault is locked)
 #   3  a regular file replaced a link; it holds changes that are not in the

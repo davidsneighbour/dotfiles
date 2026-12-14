@@ -1,6 +1,6 @@
 ---
 ################################################################################
-# Setup configuration for the protected repository
+# Setup configuration for the protected folder (the Cryptomator vault)
 ################################################################################
 # Protected/private symlinks for secrets, credentials, and local secure assets.
 

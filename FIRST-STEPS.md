@@ -32,7 +32,7 @@ See [TODO.md](TODO.md) for work still to review. The todo file is local and igno
 
 ## 3. Repository and Homebrew
 
-1. Clone the dotfiles repository over HTTPS. The repository is public, so no SSH key is necessary. The SSH keys come from the protected repository in a later step.
+1. Clone the dotfiles repository over HTTPS. The repository is public, so no SSH key is necessary. The SSH keys come from the Cryptomator vault in a later step.
 
    ```bash
    mkdir -p ~/github.com/davidsneighbour
@@ -61,14 +61,30 @@ See [TODO.md](TODO.md) for work still to review. The todo file is local and igno
 
 ## 4. Private data
 
-1. Put the private repository `dotfiles-protected` into `protected/`. It contains private configuration, SSH keys, and GPG keys. Copy it from the backup of the previous system, or clone it with the GitHub CLI:
+Private configuration, SSH keys, and GPG keys are in the Cryptomator vault `protected`. `protected/` in this repository is a link to its decrypted mount. See [storage](configs/workspace/storage/README.md#cryptomator-vault) for the vault and its backups.
+
+1. Install Cryptomator:
 
    ```bash
-   gh auth login
-   gh repo clone davidsneighbour/dotfiles-protected protected
+   sudo add-apt-repository ppa:sebastian-stenzel/cryptomator
+   sudo apt install cryptomator
    ```
 
-2. Make sure that the files that [`configs/dotbot/config.protected.yaml`](configs/dotbot/config.protected.yaml) links are present, for example `protected/.env`, `protected/.ssh`, and `protected/.npmrc`.
+2. Get the newest vault archive `vault-YYYY-MM-DD.tar`: copy it from `/mnt/storage/Backup/Vault/`, or download it from `Backup/Vault` in Google Drive (account `pkollitsch`) or Dropbox in the browser. Unpack it:
+
+   ```bash
+   mkdir -p ~/.protected/protected
+   tar -xf vault-YYYY-MM-DD.tar -C ~/.protected/protected
+   ```
+
+3. In Cryptomator, add the existing vault `~/.protected/protected/vault.cryptomator`, and unlock it with the vault password from Enpass. Use the volume type FUSE. In the vault options, turn on "Unlock vault when starting Cryptomator", and save the password in the system keychain. The vault mounts at `~/.local/share/Cryptomator/mnt/protected`.
+4. Link the mount into the repository:
+
+   ```bash
+   ln -s ~/.local/share/Cryptomator/mnt/protected protected
+   ```
+
+5. Make sure that the files that [`configs/dotbot/config.protected.yaml`](configs/dotbot/config.protected.yaml) links are present, for example `protected/.env`, `protected/.ssh`, and `protected/.npmrc`.
 
 ## 5. Node.js
 
@@ -181,12 +197,6 @@ Optional: anansi also has Docker Desktop. It was installed from a downloaded pac
 2. Install Dropbox with `sudo apt install nautilus-dropbox`.
 3. Install Sublime Text and Sublime Merge with `bash configs/installs/50-sublime.sh`.
 4. Install Obsidian with `bash configs/installs/50-obsidian.sh`. The script downloads the latest `.deb` package and installs it.
-5. Install Cryptomator:
-
-   ```bash
-   sudo add-apt-repository ppa:sebastian-stenzel/cryptomator
-   sudo apt install cryptomator
-   ```
 
 ## Updates
 
@@ -195,7 +205,6 @@ Update the repositories, then run the `dotfiles` helper again:
 ```bash
 cd ~/github.com/davidsneighbour/dotfiles
 git pull
-git -C protected pull
 dotfiles
 ```
 

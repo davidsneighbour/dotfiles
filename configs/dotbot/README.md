@@ -5,7 +5,7 @@ Run `dotfiles` to apply `config.yaml`, followed by the protected and AI configur
 | File | Purpose |
 | --- | --- |
 | `config.yaml` | Workstation links, desktop shortcuts, and user services. |
-| `config.protected.yaml` | Links for the separate private repository. |
+| `config.protected.yaml` | Links into the Cryptomator vault (`protected/`), and the copy of the licensed fonts. |
 | `config.ai.yaml` | AI configuration and third-party skill restoration. |
 | `includes.yaml` | Ordered extra configurations for each primary configuration. |
 

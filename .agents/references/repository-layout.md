@@ -21,8 +21,8 @@ Top-level areas:
   `scripts/build-terminal-theme.ts`; do not edit it by hand
 
 * `protected/`
-  Private, Git-ignored repository holding the secret counterpart to `configs/` (secrets, credentials, local secure
-  assets)
+  Git-ignored link to the decrypted mount of the Cryptomator vault `protected`, which holds the secret counterpart
+  to `configs/` (secrets, credentials, local secure assets)
 
 * `containers/`
   Docker Compose service stacks, one directory per stack

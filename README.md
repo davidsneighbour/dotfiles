@@ -29,10 +29,7 @@ Follow [the first steps](FIRST-STEPS.md) to set up a new workstation and to upda
 
 ## Protected configuration
 
-Private configuration is kept in an external repository at `./protected`. To restore it on a new workstation, follow [the first steps](FIRST-STEPS.md#4-private-data).
-
-The `protected/` directory is ignored by this repository and is not managed as
-a submodule.
+Private configuration is kept in the Cryptomator vault `protected`. `./protected` is a Git-ignored link to its decrypted mount. The vault is backed up to the Storage drive, Google Drive, and Dropbox; see [storage](configs/workspace/storage/README.md#cryptomator-vault). To restore it on a new workstation, follow [the first steps](FIRST-STEPS.md#4-private-data).
 
 See [environment variables and recovery](docs/environment-variables.md) for Varlock, agent access to `.env.schema` files, and restoring secrets on another workstation.
 

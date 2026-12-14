@@ -18,7 +18,7 @@ bashrc/helpers/linker.sh
 
 .claude/skills/*
 !.claude/skills/vocab-manager
-/protected/
+/protected
 
 # Licensed fonts copied from protected/fonts/ by configs/fonts/copy-licensed-fonts.sh.
 # Their licences do not permit redistribution. Never commit these folders.
