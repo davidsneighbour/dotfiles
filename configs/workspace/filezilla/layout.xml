@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
-<FileZilla3 version="3.69.6" platform="*nix">
-	<Layout Builddate="2026-02-14" Buildtime="22:41:53">
+<FileZilla3 version="3.71.0" platform="*nix">
+	<Layout Builddate="2026-08-24" Buildtime="07:29:14">
 		<Resources>
 			<xrc file="sitemanager.xrc" date="1548412674" />
 			<xrc file="inputdialog.xrc" date="1548412674" />
@@ -11,11 +11,8 @@
 			<xrc file="update.xrc" date="1548412674" />
 			<xrc file="storj.xrc" date="1581159552" />
 		</Resources>
-		<Language id="en_US" date="1771108913">
-			<Font font="Noto Sans 8" width="621" height="14" />
-		</Language>
-		<Language id="en_GB" date="1771108913">
-			<Font font="Ubuntu Sans 9" width="647" height="14" />
+		<Language id="en_US" date="1787556554">
+			<Font font="Ubuntu Sans 11" width="716" height="16" />
 		</Language>
 	</Layout>
 </FileZilla3>
