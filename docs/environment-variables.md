@@ -103,7 +103,7 @@ The pass store and the GPG keys are in the Cryptomator vault `protected`. `~/.do
 
 Keep the vault password, the vault recovery key, and the GPG key passphrase outside the vault, in Enpass. Do not make access to the vault depend on a secret inside it. Entry paths can reveal service names even though the values are encrypted. A deleted or rotated entry stays in older vault archives until the retention removes them, after at most 12 months.
 
-The private `dotfiles-protected` Git repository on GitHub and its local history in `.git/modules/protected` are no longer updated. Their retirement is still open.
+The former private Git repository `dotfiles-protected` is retired, and its local history was deleted. Older versions of the private files exist only in the vault archives.
 
 ### Verify the key backup
 
