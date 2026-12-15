@@ -235,6 +235,9 @@ web_modules/
 .varlock/
 .varlock-frozen-env*
 
+# per-machine nanny configuration (see configs/packages/README.md)
+nanny.config.local.jsonc
+
 # parcel-bundler cache (https://parceljs.org/)
 .cache
 .parcel-cache

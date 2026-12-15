@@ -1,0 +1,5 @@
+{
+  // Directory with the package.json fragments for @davidsneighbour/nanny.
+  // See configs/packages/README.md.
+  "packagesDir": "configs/packages"
+}
