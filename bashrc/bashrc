@@ -153,8 +153,12 @@ export LESS_TERMCAP_us=$'\E[01;32m'
 # grep colors
 export GREP_COLORS="mt=1;38;2;255;85;85:fn=38;2;255;121;198:ln=38;2;80;250;123:bn=38;2;80;250;123:se=38;2;139;233;253"
 
-# path for directories
-export CDPATH=".:..:../..:~/"
+# Search folders for `cd NAME` in this interactive shell only. Do not export
+# CDPATH: in a script, `cd` with a relative name then searches these folders,
+# and prints the folder it changes to, which breaks `$(cd DIR && pwd)`.
+# `export -n` also removes the export when a parent process passed it on.
+CDPATH=".:..:../..:~/"
+export -n CDPATH
 
 # file containing hosts
 export HOSTFILE="${HOME}/.bash_hosts"

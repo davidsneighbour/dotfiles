@@ -193,3 +193,4 @@ yarnpkg
 zseven
 mainrepo
 repoimage
+CDPATH
