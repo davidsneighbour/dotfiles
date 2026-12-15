@@ -1,5 +1,19 @@
 # Changelog
 
+## [3.3.0](https://github.com/davidsneighbour/dotfiles/compare/v3.2.0...v3.3.0) (2026-12-15)
+
+### Feat
+
+* **storage:** share the storage drive over Samba ([2443101](https://github.com/davidsneighbour/dotfiles/commit/24431010ab7da0b98a07103d2960cacf5a5bf650))
+
+### Fix
+
+* **bashrc:** keep the directory search path out of scripts ([4e4eea8](https://github.com/davidsneighbour/dotfiles/commit/4e4eea818db56931e3c89fc38fb9dbe6e72e6596))
+
+### Chore
+
+* **vale:** accept more network and media tool names ([9496496](https://github.com/davidsneighbour/dotfiles/commit/9496496eede5659d3ed0b7e4df2ea05074886478))
+
 ## [3.2.0](https://github.com/davidsneighbour/dotfiles/compare/v3.1.0...v3.2.0) (2026-12-15)
 
 ### Feat
