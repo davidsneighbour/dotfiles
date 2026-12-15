@@ -92,3 +92,37 @@ Run these steps once, in your own terminal. rclone stores the Dropbox sign-in to
 1. Get an archive: copy it from `/mnt/storage/Backup/Vault/` or `~/GoogleDrive/pkollitsch/Backup/Vault/`, download it from Google Drive in the browser, or download it with `rclone copy vault-dropbox:Backup/Vault/vault-YYYY-MM-DD.tar ./`.
 2. Unpack it into a new, empty folder: `tar -xf vault-YYYY-MM-DD.tar -C <folder>`.
 3. In Cryptomator, add the existing vault from `<folder>/vault.cryptomator`, and unlock it with the vault password or the recovery key. Both are in Enpass, outside the vault and the GNOME keyring.
+
+## Network share
+
+Samba (SMB) shares the external Storage drive `/mnt/storage` of anansi as `storage`. Linux, Android, Windows, and macOS devices can use it. The definition is [`samba-storage.conf`](samba-storage.conf):
+
+* Only the user `patrick` can connect, with the Samba password. Guests cannot connect.
+* Only the local host, the LAN (`192.168.1.0/24`), and the Tailnet (`100.64.0.0/10` and `fd7a:115c:a1e0::/48`) can connect. Samba refuses all other addresses, for example Docker networks.
+* When the drive is not mounted, Samba refuses the connection. `/mnt/storage` has the `fstab` option `nofail`, so without the drive it is an empty folder on the system disk.
+
+This share replaces the NFS export of the i3 setup, which only Linux devices could use.
+
+### Set up the share
+
+Run this once, in your own terminal, as your normal user. The script uses `sudo` where it needs it:
+
+```bash
+~/.dotfiles/configs/workspace/storage/samba-storage.sh --apply
+```
+
+[`samba-storage.sh`](samba-storage.sh) installs the `samba` package, copies the share file to `/etc/samba/storage.conf`, and adds the line `include = /etc/samba/storage.conf` at the end of `/etc/samba/smb.conf`. It checks the configuration with `testparm`, and asks for the Samba password of `patrick` when there is none. Then it enables and reloads `smbd`. Each step is skipped when it is already done. To change the share, edit `samba-storage.conf` and run the script again. Use `--dry-run` to show the commands without a change.
+
+The include line must stay the last line of `smb.conf`, because Samba reads the included `[storage]` section in place. When ufw is enabled, the script shows the commands that allow Samba from the LAN and the Tailnet.
+
+To change the Samba password later, run `sudo smbpasswd patrick`.
+
+### Connect
+
+| Device | Address |
+| --- | --- |
+| GNOME Files | **Other Locations**: `smb://anansi.local/storage` (LAN) or `smb://anansi.trout-tortoise.ts.net/storage` (Tailnet). Samba announces itself through Avahi, so anansi also shows under **Networks**. |
+| Android | An SMB client app, for example VLC or Kodi to play videos, or a file manager such as Material Files. Server `anansi.trout-tortoise.ts.net` (with Tailscale on) or `192.168.1.201`, share `storage`, user `patrick`. |
+| Windows | `\\anansi.trout-tortoise.ts.net\storage` or `\\192.168.1.201\storage` |
+
+Android cannot save downloads directly to the share. Download to the phone first, then move the files to the share with the file manager.
