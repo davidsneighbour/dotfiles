@@ -8,7 +8,7 @@
   "bugs": "https://github.com/davidsneighbour/dotfiles/issues",
   "homepage": "https://github.com/davidsneighbour/dotfiles#readme",
   "devDependencies": {
-    "@biomejs/biome": "2.6.10",
+    "@biomejs/biome": "2.6.11",
     "@clack/prompts": "1.9.0",
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.3.0",
@@ -36,7 +36,7 @@
     "npm-package-json-lint": "11.6.0",
     "npm-watch": "0.13.0",
     "release-it": "21.2.0",
-    "rimraf": "6.1.4",
+    "rimraf": "6.1.5",
     "secretlint": "14.1.0",
     "semver": "7.8.6",
     "simple-git-hooks": "2.14.0",
