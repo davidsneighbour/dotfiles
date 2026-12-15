@@ -2,6 +2,24 @@
  * @filename: lint-staged.config.ts
  * @type {import("lint-staged").Configuration}
  */
+import { existsSync, readFileSync } from "node:fs";
+
+// Skills that `npx skills` installs are recorded in skills-lock.json. Their
+// text comes from upstream and `npx skills update` replaces it, so Vale does
+// not check them.
+const vendoredSkillDirs: string[] = existsSync("skills-lock.json")
+  ? Object.keys(
+      (
+        JSON.parse(readFileSync("skills-lock.json", "utf8")) as {
+          skills?: Record<string, unknown>;
+        }
+      ).skills ?? {},
+    ).map((name) => `/.agents/skills/${name}/`)
+  : [];
+
+const quote = (files: string[]): string =>
+  files.map((file) => `"${file}"`).join(" ");
+
 export default {
   "*.{json,jsonc}": ["biome check --write --staged"],
   ".github/workflows/**/*.y(a?)ml": ["zizmor --no-exit-codes --fix"],
@@ -29,10 +47,19 @@ export default {
       : [];
   },
   // Vale fails only for errors on the changed lines of the staged files.
-  "!(CHANGELOG)**/*.{md,markdown}": [
-    "markdownlint-cli2 --config node_modules/@dnbhq/markdownlint-config/.markdownlint-cli2.jsonc --no-globs",
-    "node --experimental-strip-types scripts/lint-vale.ts",
-  ],
+  "!(CHANGELOG)**/*.{md,markdown}": (files: string[]) => {
+    const ownFiles = files.filter(
+      (file) => !vendoredSkillDirs.some((dir) => file.includes(dir)),
+    );
+    return [
+      `markdownlint-cli2 --config node_modules/@dnbhq/markdownlint-config/.markdownlint-cli2.jsonc --no-globs ${quote(files)}`,
+      ...(ownFiles.length > 0
+        ? [
+            `node --experimental-strip-types scripts/lint-vale.ts ${quote(ownFiles)}`,
+          ]
+        : []),
+    ];
+  },
   "{.commitlintrc.ts,.release-it.ts,lint-staged.config.ts}": (
     files: string[],
   ) => [
