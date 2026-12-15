@@ -17,6 +17,7 @@ This is the canonical entry point. Read matching `.agents/instructions/` files b
 * For any Tailscale-related work, including Tailnet connectivity, remote access, and service exposure, read [.agents/references/tailscale.md](.agents/references/tailscale.md).
 * To change the repository header image, or when `.github/images/mainrepo.jpg` changes, use the internal skill [.agents/skills/dnb-repoimage/SKILL.md](.agents/skills/dnb-repoimage/SKILL.md).
 * To add a word to the Vale vocabulary or clean it up, use [.agents/skills/vocab-manager/SKILL.md](.agents/skills/vocab-manager/SKILL.md).
+* `package.json` is generated from the fragments in `configs/packages/`. To change dependencies, scripts, or metadata, use [.agents/skills/nanny/SKILL.md](.agents/skills/nanny/SKILL.md); see [configs/packages/README.md](configs/packages/README.md).
 * For graphical desktop work, target GNOME on Wayland and update relevant documentation when behaviour changes.
 
 ## Shared rules

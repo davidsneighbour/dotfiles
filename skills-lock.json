@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "nanny": {
+      "commit": "f3a03a890b3e98eb0eab80fd3fdef91440700388",
+      "computedHash": "7fd0070c9baf4c70adf0abf35f2830d9c0d620ca0bddb6e941ef7723d77541c1",
+      "skillPath": "skills/nanny/SKILL.md",
+      "source": "davidsneighbour/nanny",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

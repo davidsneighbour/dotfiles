@@ -18,6 +18,7 @@ bashrc/helpers/linker.sh
 
 .claude/skills/*
 !.claude/skills/vocab-manager
+!.claude/skills/nanny
 /protected
 
 # Licensed fonts copied from protected/fonts/ by configs/fonts/copy-licensed-fonts.sh.

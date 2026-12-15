@@ -24,3 +24,7 @@ npx nanny check                        # report drift, read-only
 `npm install`, dependency update pull requests, and other tools change only `package.json`. After such a change, run `npx nanny update-package` to copy the dependency versions into the fragments, and add new scripts or other keys to the fragments by hand. If you do not, the next `generate-package` run reverts the change.
 
 `nanny check` also reports uncommitted changes in `package.json`, so it fails while such changes are not committed.
+
+## Agent skill
+
+The nanny agent skill is in [.agents/skills/nanny](../../.agents/skills/nanny/SKILL.md), with a link in `.claude/skills/nanny`. `skills-lock.json` in the repository root records its source. To update the skill, run `npx skills update nanny --project` in the repository root.
