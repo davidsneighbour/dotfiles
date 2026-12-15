@@ -1,5 +1,25 @@
 # Changelog
 
+## [3.2.0](https://github.com/davidsneighbour/dotfiles/compare/v3.1.0...v3.2.0) (2026-12-15)
+
+### Feat
+
+* **nanny:** add the nanny agent skill ([870e229](https://github.com/davidsneighbour/dotfiles/commit/870e229f564f1a7fcc6dc09b04d061a363fbc291))
+
+### Fix
+
+* **storage:** keep the Google Drive mounts connected ([4d99a6a](https://github.com/davidsneighbour/dotfiles/commit/4d99a6a68dd0465fe8e5f3137ff3efc0dbf5aed2))
+
+### Build
+
+* **deps:** update the development dependencies ([6b304c9](https://github.com/davidsneighbour/dotfiles/commit/6b304c9c278f656766a954a9b2e1b5cd48fc5393))
+* **lint:** skip Vale for agent skills from skills-lock.json ([250a0e9](https://github.com/davidsneighbour/dotfiles/commit/250a0e98fe96096cceba3f39d9398643fd44095f))
+* **nanny:** generate package.json from fragments in configs/packages ([e3d0397](https://github.com/davidsneighbour/dotfiles/commit/e3d039754c0c17310297c20c943412830c58a96f))
+
+### Chore
+
+* **vale:** accept systemd ([a6799ce](https://github.com/davidsneighbour/dotfiles/commit/a6799ce5ad03aea935b3e2e8ef485b2fc1ec4aa1))
+
 ## [3.1.0](https://github.com/davidsneighbour/dotfiles/compare/v3.0.1...v3.1.0) (2026-12-14)
 
 ### Feat
