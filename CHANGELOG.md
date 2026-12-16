@@ -1,5 +1,19 @@
 # Changelog
 
+## [3.4.0](https://github.com/davidsneighbour/dotfiles/compare/v3.3.0...v3.4.0) (2026-12-16)
+
+### Feat
+
+* **clockify:** add an Argos top bar plugin ([b05702b](https://github.com/davidsneighbour/dotfiles/commit/b05702b2b51e1a9954b7238aeae75963c0575db1))
+
+### Fix
+
+* **storage:** keep the desktop trash off the Google Drive mounts ([dd68b9a](https://github.com/davidsneighbour/dotfiles/commit/dd68b9ab88618762a38cc2e725cb5113c121d964))
+
+### Docs
+
+* **clockify:** explain the Argos edit item in the plugin menu ([2bf2448](https://github.com/davidsneighbour/dotfiles/commit/2bf2448eb630be42025ab001f8e97a115c6e4098))
+
 ## [3.3.0](https://github.com/davidsneighbour/dotfiles/compare/v3.2.0...v3.3.0) (2026-12-15)
 
 ### Feat
