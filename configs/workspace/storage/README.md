@@ -24,6 +24,12 @@ The [`gdrive-mount`](../../../bin/gdrive-mount) wrapper is available on `PATH`. 
 
 Run `gdrive-mount --list-profiles` to list available profiles without mounting or starting sign-in. Help also shows this list. Profiles are directory names with a `config` file under `${XDG_CONFIG_HOME:-~/.config}/gdfuse/` or `~/.gdfuse/`; duplicate names appear once. Discovery does not change the default mount list (`pkollitsch` and `davidsneighbour`).
 
+### Desktop trash
+
+The GNOME file library (GIO) trashes a file on a mount into the folder `.Trash-<uid>` at the top of that mount. On a google-drive-ocamlfuse mount, that folder and the trashed files go to Google Drive, outside the Google Drive trash. To stop this, the script puts an empty file `.Trash-<uid>` at the top of each mount. It does this after each mount, and also when the drive is already mounted. GIO then cannot make the trash folder. GNOME Files tells you that the file cannot go to the trash and offers to delete it at once. google-drive-ocamlfuse turns a delete into a move to the Google Drive trash. You restore the file in Google Drive for 30 days. A `rm` in the terminal does the same.
+
+The GIO mount option `x-gvfs-notrash` does not work here, because `fusermount` drops `x-*` mount options. When an existing `.Trash-<uid>` folder holds no files, the script removes it first. When it holds trashed files, the script logs a warning and does not change it. Move or delete the files, then run `gdrive-mount --label <label>`.
+
 ### Expired or revoked sign-in
 
 When Google rejects the stored refresh token (`Invalid refresh token. Quitting.` in the log), re-authorise the affected account by hand:

@@ -184,6 +184,61 @@ clear_stale_mount() {
   fi
 }
 
+# Stop the desktop trash on the mount. GNOME (GIO) trashes files on a mount
+# into the folder .Trash-<uid> at the top of the mount, and google-drive-ocamlfuse
+# uploads that folder and the trashed files to Google Drive. An empty file with
+# that name blocks the folder: trashing then fails and GNOME Files offers to
+# delete at once, which google-drive-ocamlfuse turns into a move to the Google
+# Drive trash. The GIO mount option x-gvfs-notrash does not work here, because
+# fusermount drops x-* options. An existing trash folder is removed only when
+# it holds no files.
+block_desktop_trash() {
+  local label="${1}"
+  local trash="${MOUNT_BASE}/${label}/.Trash-${UID}"
+  local output
+
+  if [[ -f "${trash}" && ! -L "${trash}" ]]; then
+    return 0
+  fi
+  if [[ -d "${trash}" && ! -L "${trash}" ]]; then
+    if ! output="$(find "${trash}" -depth -type d -empty -delete 2>&1)"; then
+      log "warn" "${label}: cannot remove the empty folders in ${trash}${output:+: ${output}}"
+      return 1
+    fi
+    if [[ -e "${trash}" ]]; then
+      log "warn" "${label}: ${trash} holds trashed files. Move or delete them, then run: ${SCRIPT_NAME} --label ${label}"
+      return 1
+    fi
+    log "info" "${label}: removed the empty desktop trash folder ${trash}"
+  elif [[ -e "${trash}" || -L "${trash}" ]]; then
+    log "warn" "${label}: ${trash} is not a file or folder; the desktop trash is not blocked"
+    return 1
+  fi
+  if ! output="$( (: >"${trash}") 2>&1)"; then
+    log "warn" "${label}: cannot create ${trash}; the desktop trash is not blocked${output:+: ${output}}"
+    return 1
+  fi
+  log "info" "${label}: created ${trash} to block the desktop trash"
+}
+
+# Wait in the background until the label is mounted, then block the desktop
+# trash. For run_service, where google-drive-ocamlfuse stays in the foreground.
+block_desktop_trash_when_mounted() {
+  local label="${1}"
+  (
+    local waited=0
+    while ((waited < MOUNT_TIMEOUT)); do
+      if mountpoint -q "${MOUNT_BASE}/${label}" 2>/dev/null; then
+        block_desktop_trash "${label}"
+        exit "${?}"
+      fi
+      sleep 1
+      waited=$((waited + 1))
+    done
+    log "warn" "${label}: not mounted after ${MOUNT_TIMEOUT}s; the desktop trash is not blocked"
+  ) &
+}
+
 has_signin() {
   local label="${1}"
   grep -qs '^refresh_token=.' "$(state_dir "${label}")/state"
@@ -277,6 +332,7 @@ run_service() {
   trap "rm -f -- '${output_file}'; exit 143" TERM
 
   log "info" "${label}: service mounts at ${mountpoint}"
+  block_desktop_trash_when_mounted "${label}"
   # tee keeps the output in the journal and in a file for the checks below.
   google-drive-ocamlfuse -label "${label}" "${mountpoint}" 2>&1 | tee "${output_file}"
   google_status="${PIPESTATUS[0]}"
@@ -304,6 +360,7 @@ mount_google_drive() {
 
   if mountpoint -q "${mountpoint}" 2>/dev/null; then
     log "info" "${label}: already mounted at ${mountpoint}"
+    block_desktop_trash "${label}"
     return 0
   fi
 
@@ -333,6 +390,7 @@ mount_google_drive() {
     if mountpoint -q "${mountpoint}" 2>/dev/null; then
       log "info" "${label}: mounted"
       log_output "info" "${label}: google-drive-ocamlfuse output" "${output_file}"
+      block_desktop_trash "${label}"
       return 0
     fi
     if ! kill -0 "${pid}" 2>/dev/null; then
@@ -348,6 +406,7 @@ mount_google_drive() {
     if mountpoint -q "${mountpoint}" 2>/dev/null; then
       log "info" "${label}: mounted"
       log_output "info" "${label}: google-drive-ocamlfuse output" "${output_file}"
+      block_desktop_trash "${label}"
       return 0
     fi
     sleep 1
