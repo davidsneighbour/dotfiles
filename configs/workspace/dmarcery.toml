@@ -6,6 +6,8 @@ senders = [
   "noreply@dmarc.yahoo.com",
   "dmarcreport@microsoft.com",
 ]
+trash_imported = true        # shared default; it is false when you leave it out
 
 [[gmail.accounts]]
 address = "patrick@davidsneighbour.dev"
+trash_imported = false
