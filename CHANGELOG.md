@@ -1,5 +1,16 @@
 # Changelog
 
+## [3.4.1](https://github.com/davidsneighbour/dotfiles/compare/v3.4.0...v3.4.1) (2026-12-16)
+
+### Fix
+
+* **rofi:** show recently selected projects first ([70ada69](https://github.com/davidsneighbour/dotfiles/commit/70ada696c19988851bd5f86ebb53f15f0e69d0e7))
+
+### Build
+
+* **deps:** update dependencies ([a4c086e](https://github.com/davidsneighbour/dotfiles/commit/a4c086e51a4bb4fba7b3e100f3d56241b8099755))
+* **deps:** update dependencies ([53af86e](https://github.com/davidsneighbour/dotfiles/commit/53af86e7a537c9bc8fb35b5b016a58ea663c51dd))
+
 ## [3.4.0](https://github.com/davidsneighbour/dotfiles/compare/v3.3.0...v3.4.0) (2026-12-16)
 
 ### Feat
