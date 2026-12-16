@@ -138,7 +138,7 @@ Suggested tags are created in Clockify only when submitted. **New tag** accepts 
 
 ## Nudge and status
 
-`status` reads only the local tracking state in `~/.cache/dnb-clockify/tracking-state.json`. It sends no API requests, without a network request. It also tracks active desktop time while no timer is running. Idle time is ignored when `xprintidle` is available. `status --sync` first asks Clockify for a running timer (one request), then prints the status.
+`status` reads only the local tracking state in `~/.cache/dnb-clockify/tracking-state.json`. It sends no API requests, so the [Argos top bar plugin](../../configs/workspace/argos/README.md#clockify) can call it every 30 seconds. It also tracks active desktop time while no timer is running. Idle time is ignored when `xprintidle` is available. `status --sync` first asks Clockify for a running timer (one request), then prints the status.
 
 The local tracking state holds the running timer, the end of the latest completed entry, the time of the last online check, and the time of the last local entry change. These events update it:
 
@@ -194,3 +194,5 @@ Use a higher `apiRequestsPerHour` only if the workspace has a paid plan.
 ## V1 limits
 
 This first version intentionally skips billing controls, reports, project inference, and a database. Clockify remains the source of truth.
+
+The [Argos top bar plugin](../../configs/workspace/argos/README.md#clockify) enables `status --remind` and polls every 30 seconds for full-hour desktop reminders after an hour without tracking. The reminder reads only the local tracking state. A running timer, an entry that ended in the past hour, or a local entry change in the past hour suppresses it.

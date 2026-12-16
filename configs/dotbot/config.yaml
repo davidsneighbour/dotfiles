@@ -64,6 +64,8 @@
     ~/.local/share/applications/org.cryptomator.Cryptomator.desktop: configs/workspace/storage/org.cryptomator.Cryptomator.desktop
 
     ~/.config/vale/.vale.ini: configs/workspace/vale.ini
+    # Argos top bar plugins (see configs/workspace/argos/README.md)
+    ~/.config/argos/clockify.r.30s+.sh: configs/workspace/argos/clockify.r.30s+.sh
     ~/.local/share/vale/styles/config/vocabularies/Local: configs/workspace/vale/vocabularies/Local
 
     # fonts (config.protected.yaml copies the licensed fonts into ~/.fonts/)

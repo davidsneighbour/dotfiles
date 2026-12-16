@@ -1379,7 +1379,7 @@ async function remindTracking(): Promise<void> {
       "--app-name=Clockify",
       "--urgency=normal",
       "Add your time tracking",
-      "No tracking in the past hour. Add an entry or start a timer with Clockify.",
+      "No tracking in the past hour. Add an entry or start a timer from the Clockify menu in the top bar.",
     ],
     { encoding: "utf8", timeout: 10_000 },
   );

@@ -29,6 +29,14 @@ Options: forwards all arguments to `fetch-and-run.sh` (`--verbose`, `--dry-run`,
 
 Requirements: Bash, network access, and the Rust installer prerequisites.
 
+## `50-argos.sh`
+
+Installs the [Argos](https://github.com/p-e-w/argos) GNOME Shell extension, which shows the [Argos plugins](../workspace/argos/README.md) in the top bar. It clones the repository into `~/.local/share/argos`, checks out a pinned, reviewed commit, links the extension into `~/.local/share/gnome-shell/extensions/`, and enables it. On Wayland, GNOME Shell finds the extension only after the next login; the script then prints the enable command to run. Run the script again to move to a new pinned commit.
+
+Options: `--verbose`, `--dry-run`, `--help`.
+
+Requirements: `git`, `gnome-extensions`, GNOME Shell 45 to 51, and network access.
+
 ## `50-chrome.sh`
 
 Downloads the latest Google Chrome stable `.deb` to a temp file and installs it with `dpkg`.

@@ -34,7 +34,8 @@
   cache anything that would let the local tool disagree with Clockify about what a client/project/entry
   actually is.
 * **API budget**: the Free plan allows 30 requests per hour per workspace. `status` and the reminder
-  must not call the API; they read `tracking-state.json`. Online
+  run every 30 seconds from the Argos top bar plugin (`configs/workspace/argos/`) and must never call
+  the API; they read `tracking-state.json`. Online
   running checks happen only on form open/activation (`refreshFormRunning`), form submit, `stop`,
   `prompt`, `form --restart`, and `status --sync`, and `syncRunning` debounces them. Every local entry
   change goes through `recordEntryChange()`. `apiRequest()` counts each request in
