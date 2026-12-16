@@ -26,6 +26,7 @@ A click on the icon opens a menu:
 * The first line shows the status, for example the running entry and its start time.
 * **Track time** opens the local Clockify form, the same as a left click on the `polybar` module did.
 * **Open Clockify website** opens `https://app.clockify.me/tracker` in the default browser, the same as a right click on the `polybar` module did.
+* The last item, `clockify.r.30s+.sh` in smaller text, comes from Argos itself. Argos adds it to every plugin menu, and a plugin cannot hide it. A click opens the script in the default application for shell scripts; it does not run the script.
 
 Argos cannot run an action from the panel button itself or tell a left click from a right click: a click always opens the menu. That is why both actions are menu items.
 
