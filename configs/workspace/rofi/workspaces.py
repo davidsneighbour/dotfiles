@@ -2,13 +2,56 @@
 """Choose a local project or VS Code workspace."""
 import argparse
 import ast
+import json
+import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 
 SCHEMA = 'org.gnome.settings-daemon.plugins.media-keys'
 CUSTOM = SCHEMA + '.custom-keybinding'
 BASE = '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/'
+RECENT_LIMIT = 20
+
+
+def history_path():
+    return Path(os.environ.get('XDG_STATE_HOME') or Path.home() / '.local/state') / 'dotfiles/workspaces-recent.json'
+
+
+def load_recent(path):
+    try:
+        recent = json.loads(path.read_text(encoding='utf-8'))
+        if not isinstance(recent, list) or not all(isinstance(item, str) for item in recent):
+            raise ValueError('Expected a list of project paths')
+        return list(dict.fromkeys(recent))[:RECENT_LIMIT]
+    except FileNotFoundError:
+        return []
+    except (OSError, ValueError) as error:
+        print(f'Workspace picker: Could not read recent projects: {error}', file=sys.stderr)
+        return []
+
+
+def recent_first(entries, recent):
+    ranks = {target: index for index, target in enumerate(recent)}
+    return sorted(entries, key=lambda item: (ranks.get(str(item[1]), len(ranks)), item[0].casefold()))
+
+
+def save_recent(path, target, recent):
+    temporary = None
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        updated = list(dict.fromkeys([str(target), *recent]))[:RECENT_LIMIT]
+        with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=path.parent, delete=False) as stream:
+            temporary = Path(stream.name)
+            json.dump(updated, stream)
+            stream.write('\n')
+        temporary.replace(path)
+    except OSError as error:
+        print(f'Workspace picker: Could not save recent projects: {error}', file=sys.stderr)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
 
 
 def gsettings(*args):
@@ -61,11 +104,13 @@ def main():
     if args.install_shortcut:
         install_shortcut()
         return 0
-    entries = projects(Path.home())
+    path = history_path()
+    recent = load_recent(path)
+    entries = recent_first(projects(Path.home()), recent)
     if not entries:
         raise RuntimeError('No projects found in ~/github.com or ~/gitlab.com')
     theme = Path(__file__).resolve().with_name('theme.rasi')
-    result = subprocess.run(['rofi', '-x11', '-normal-window', '-steal-focus', '-click-to-exit', '-hover-select', '-me-select-entry', '', '-me-accept-entry', 'MousePrimary', '-theme', str(theme), '-dmenu', '-i', '-format', 'i', '-p', 'Select project'], input='\n'.join(label for label, _ in entries) + '\n', text=True, capture_output=True)
+    result = subprocess.run(['rofi', '-x11', '-normal-window', '-steal-focus', '-click-to-exit', '-hover-select', '-me-select-entry', '', '-me-accept-entry', 'MousePrimary', '-theme', str(theme), '-dmenu', '-i', '-no-sort', '-format', 'i', '-p', 'Select project'], input='\n'.join(label for label, _ in entries) + '\n', text=True, capture_output=True)
     if result.returncode == 1:
         return 0
     if result.returncode != 0:
@@ -74,6 +119,7 @@ def main():
     if not 0 <= index < len(entries):
         raise RuntimeError('Rofi returned an invalid selection')
     subprocess.Popen(['code', '--new-window', str(entries[index][1])], start_new_session=True)
+    save_recent(path, entries[index][1], recent)
     return 0
 
 
