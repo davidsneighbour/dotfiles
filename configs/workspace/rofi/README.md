@@ -18,6 +18,6 @@ python3 -m unittest discover -s configs/workspace/rofi -p 'test_*.py'
 
 ## Browser picker
 
-Press Ctrl+Shift+Alt+B to choose an existing Chrome profile and open it in a new window on the current workspace. The first ten profiles have number key shortcuts.
+Press Ctrl+Shift+Alt+B to choose an existing Chrome profile and open it in a new window on the current workspace. The picker sorts profiles by the number at the start of their name, for example `1. Work`. Profiles without a number come last, in Chrome's own order. The test command in the workspace section also tests this order. The first ten profiles have number key shortcuts.
 
 Both pickers use `theme.rasi`. Register their shortcuts with `workspaces.py --install-shortcut` and `browsers.py --install-shortcut`.

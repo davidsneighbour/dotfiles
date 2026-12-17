@@ -5,6 +5,7 @@ import html
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -19,8 +20,16 @@ def profiles():
     cache = state.get('profile', {}).get('info_cache', {})
     order = state.get('profile', {}).get('profiles_order', [])
     names = list(dict.fromkeys([*order, *cache]))
-    return [(folder, cache[folder].get('name', folder)) for folder in names
-            if folder in cache and Path(folder).name == folder and (base / folder).is_dir()]
+    return by_number([(folder, cache[folder].get('name', folder)) for folder in names
+                      if folder in cache and Path(folder).name == folder and (base / folder).is_dir()])
+
+
+def by_number(entries):
+    """Sort profiles by the number at the start of their name; unnumbered ones follow in Chrome's order."""
+    def key(entry):
+        match = re.match(r'\s*(\d+)', entry[1])
+        return (0, int(match.group(1))) if match else (1, 0)
+    return sorted(entries, key=key)
 
 
 def main():
