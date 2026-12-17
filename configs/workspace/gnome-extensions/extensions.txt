@@ -5,3 +5,6 @@
 # https://extensions.gnome.org/extension/1462/panel-date-format/
 # The format is set in configs/dotbot/config.yaml.
 panel-date-format@keiii.github.com
+
+# https://extensions.gnome.org/extension/3193/blur-my-shell/
+blur-my-shell@aunetx
