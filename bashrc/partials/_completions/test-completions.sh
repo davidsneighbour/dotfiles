@@ -5,7 +5,7 @@ if [[ ${BASH_SOURCE[0]} != "${0}" ]]; then return 0; fi
 set -euo pipefail
 root=$(builtin cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." >/dev/null && builtin pwd)
 # shellcheck source=/dev/null
-source "${root}/partials/_completions/_help_completion.sh"
+source "${root}/partials/_completions/00-help-completion.sh"
 work=$(mktemp -d)
 trap 'rm -rf -- "${work}"' EXIT
 export DNB_TEST_CALLS="${work}/calls"
@@ -83,12 +83,12 @@ source "${root}/lib/00-core/dnb-core-source.bash"
 # shellcheck source=/dev/null
 source "${root}/partials/_functions/searchfor.bash"
 while IFS= read -r line; do
-  [[ ${line} == '# codex completion' ]] && break
+  [[ ${line} == '# end of the _completions loader'* ]] && break
   printf '%s\n' "${line}"
 done <"${root}/partials/completions" >"${work}/loader"
 BASHRC_PATH="${root}"
 # The loader must load the engine itself, whatever the locale's glob order.
-# UTF-8 locales sort `_help_completion.sh` after `commands.sh`; use one if installed.
+# Test with a UTF-8 locale when one is installed, because its sort order differs from C.
 unset -f dnb_register_completion
 collate=C
 if locale -a 2>/dev/null | grep -qx 'en_US.utf8'; then collate=en_US.UTF-8; fi

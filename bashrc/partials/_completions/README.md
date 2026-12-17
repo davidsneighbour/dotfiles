@@ -2,7 +2,7 @@
 
 The shared engine reads each registered command's `--help`. It supports executables in any language and sourced Bash functions. Register a command once in `commands.sh` with `dnb_register_completion command`. Do not list options there. Existing third-party completions retain their own definitions; migrate repository commands as their help is made compliant. `searchfor` is the first migrated function.
 
-The loader in `partials/completions` sources `_help_completion.sh` before all other files, because glob order depends on the locale. It skips `*.md` and `test-*` files.
+The loader in `partials/completions` sources the files in number order. The engine `00-help-completion.sh` comes first, because registration files need `dnb_register_completion`. It skips `*.md` and `test-*` files.
 
 ## Mandatory help contract
 

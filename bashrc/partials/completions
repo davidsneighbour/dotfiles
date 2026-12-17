@@ -1,19 +1,19 @@
 # shellcheck shell=bash
 # Bashrc partial (sourced by ~/.bashrc)
 
-# Load the help-driven engine first. Glob order depends on the locale (in
-# en_GB.UTF-8, `_help_completion.sh` sorts after `commands.sh`), and
-# registration files need `dnb_register_completion`.
-dnb_auto_source "${BASHRC_PATH}/partials/_completions/_help_completion.sh"
-
-# Documentation and tests live beside completion definitions; only source code files.
+# Load the completion files in number order. The help-driven engine
+# `00-help-completion.sh` comes first, because registration files such as
+# `commands.sh` need `dnb_register_completion`. Digits sort before letters in
+# every locale. Documentation and tests live beside completion definitions;
+# only source code files.
 for _dnb_completion_file in "${BASHRC_PATH}"/partials/_completions/*; do
   case "${_dnb_completion_file##*/}" in
-  *.md | test-* | _help_completion.sh) continue ;;
+  *.md | test-*) continue ;;
   esac
   dnb_auto_source "${_dnb_completion_file}"
 done
 unset _dnb_completion_file
+# end of the _completions loader (test-completions.sh reads up to this line)
 
 # codex completion loads from partials/_programs/520-codex.sh, after nvm puts
 # codex on PATH.
