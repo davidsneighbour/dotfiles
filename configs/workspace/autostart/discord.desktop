@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+# Start Discord at login, minimised to the tray. See README.md.
+Exec=/usr/bin/discord --start-minimized
+Icon=discord
+Hidden=false
+NoDisplay=false
+X-GNOME-Autostart-enabled=true
+Name=Discord
+Comment=Start Discord in the tray at login

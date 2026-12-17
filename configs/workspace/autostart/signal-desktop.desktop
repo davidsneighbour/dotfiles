@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+# Start Signal at login, in the tray. See README.md.
+Exec=/opt/Signal/signal-desktop --start-in-tray
+Icon=signal-desktop
+Hidden=false
+NoDisplay=false
+X-GNOME-Autostart-enabled=true
+Name=Signal
+Comment=Start Signal in the tray at login

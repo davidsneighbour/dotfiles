@@ -62,6 +62,9 @@
     # Cryptomator launchers with umask 077 (see configs/workspace/storage/README.md)
     ~/.config/autostart/Cryptomator.desktop: configs/workspace/storage/cryptomator-autostart.desktop
     ~/.local/share/applications/org.cryptomator.Cryptomator.desktop: configs/workspace/storage/org.cryptomator.Cryptomator.desktop
+    # Chat applications at login (see configs/workspace/autostart/README.md)
+    ~/.config/autostart/discord.desktop: configs/workspace/autostart/discord.desktop
+    ~/.config/autostart/signal-desktop.desktop: configs/workspace/autostart/signal-desktop.desktop
 
     ~/.config/vale/.vale.ini: configs/workspace/vale.ini
     # Argos top bar plugins (see configs/workspace/argos/README.md)
