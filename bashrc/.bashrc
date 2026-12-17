@@ -11,7 +11,12 @@ if [[ -r "${HOME}/.config/obsidian-local-rest-api/cert.pem" ]]; then
 fi
 
 # shell environment variables
-DNB_IS_INTERACTIVE=1
+# ~/.bash_profile sources this file in every login shell, also in
+# non-interactive ones (`bash -lc`), so read the real shell mode.
+case ${-} in
+*i*) DNB_IS_INTERACTIVE=1 ;;
+*) DNB_IS_INTERACTIVE=0 ;;
+esac
 DNB_NAMESPACE=davidsneighbour
 DOTFILES_PATH="${HOME}/.dotfiles"
 BASHRC_PATH="${DOTFILES_PATH}/bashrc"

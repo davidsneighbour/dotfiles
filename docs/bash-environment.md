@@ -95,8 +95,8 @@ The environment defines the variable: `DNB_IS_INTERACTIVE`.
 
 ### Where it is defined
 
-* `.bashrc`: `export DNB_IS_INTERACTIVE=1`
-* `.profile`: `export DNB_IS_INTERACTIVE=0`
+* `.profile`: sets `DNB_IS_INTERACTIVE=0`.
+* `.bashrc`: sets and exports `DNB_IS_INTERACTIVE` from the shell mode in `$-`: `1` for an interactive shell, `0` otherwise. `.bash_profile` sources `.bashrc` in every login shell, also in non-interactive ones such as `bash -lc`.
 
 ## Interactive detection helper
 
