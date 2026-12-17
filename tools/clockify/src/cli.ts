@@ -1373,21 +1373,46 @@ async function remindTracking(): Promise<void> {
   if (state.lastEntryEnd !== null && Date.parse(state.lastEntryEnd) > cutoff) {
     return;
   }
-  const result = spawnSync(
-    "notify-send",
-    [
-      "--app-name=Clockify",
-      "--urgency=normal",
-      "Add your time tracking",
-      "No tracking in the past hour. Add an entry or start a timer from the Clockify menu in the top bar.",
-    ],
-    { encoding: "utf8", timeout: 10_000 },
-  );
-  if (result.status !== 0) {
+  if (!(await sendReminderNotification())) {
     console.error("Clockify: tracking reminder could not be sent.");
     return;
   }
   await writeJsonFile(reminderPath, { hour });
+}
+
+// The gjs helper waits up to an hour for the click, so it runs detached; a
+// click opens the form. See click-notification.js for why not notify-send.
+// Resolves false when the notification fails during the first second.
+async function sendReminderNotification(): Promise<boolean> {
+  const child = spawn(
+    "gjs",
+    [
+      "-m",
+      join(import.meta.dirname, "click-notification.js"),
+      "Add your time tracking",
+      "No tracking in the past hour. Click to open the form, or start a timer from the Clockify menu in the top bar.",
+      process.execPath,
+      "--experimental-strip-types",
+      join(import.meta.dirname, "cli.ts"),
+      "form",
+      "--open",
+      "--quiet",
+    ],
+    { detached: true, stdio: "ignore" },
+  );
+  const sent = await new Promise<boolean>((resolve) => {
+    const timer = setTimeout(() => resolve(true), 1_000);
+    child.once("error", () => {
+      clearTimeout(timer);
+      resolve(false);
+    });
+    child.once("exit", (code) => {
+      clearTimeout(timer);
+      resolve(code === 0);
+    });
+  });
+  child.unref();
+  return sent;
 }
 
 async function commandStatus(

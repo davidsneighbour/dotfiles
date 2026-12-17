@@ -34,7 +34,7 @@ Argos cannot run an action from the panel button itself or tell a left click fro
 
 The plugin runs `dnb-clockify status --json --remind` every 30 seconds and each time the menu opens. The status reads only the local tracking state and sends no Clockify API requests; see [API rate limits](../../../tools/clockify/README.md#api-rate-limits).
 
-`--remind` sends a desktop notification at the full hour when no timer is running, the latest entry ended at least one hour ago, and no entry was changed through the local tool in the past hour. It repeats at the next full hours while these conditions hold. The reminder sends at most once per hour and only during the first minute of the hour. Argos starts the next interval only after a run ends, so a 60-second interval drifts and can miss that minute; 30 seconds cannot.
+`--remind` sends a desktop notification at the full hour when no timer is running, the latest entry ended at least one hour ago, and no entry was changed through the local tool in the past hour. It repeats at the next full hours while these conditions hold. The reminder sends at most once per hour and only during the first minute of the hour. A click on the notification opens the form. The click works for one hour; after that, the notification stays in the message list but does nothing. Argos starts the next interval only after a run ends, so a 60-second interval drifts and can miss that minute; 30 seconds cannot.
 
 ### Form and refresh
 
