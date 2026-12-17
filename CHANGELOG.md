@@ -1,5 +1,19 @@
 # Changelog
 
+## [3.5.0](https://github.com/davidsneighbour/dotfiles/compare/v3.4.1...v3.5.0) (2026-12-17)
+
+### Feat
+
+* **clockify:** open the form from a click on the tracking reminder ([9c2eb67](https://github.com/davidsneighbour/dotfiles/commit/9c2eb67e70609385fd897e8e3af73f3d6b9087df))
+* **dotbot:** set the GNOME top bar clock format ([8a23b58](https://github.com/davidsneighbour/dotfiles/commit/8a23b589cb1b029390df9d150a77e9723f8cb2ca))
+* **dotbot:** start Discord and Signal in the tray at login ([ed04208](https://github.com/davidsneighbour/dotfiles/commit/ed0420854d4bd55c052bc08de102656af4b3c00d))
+* **installs:** add Blur my Shell to the GNOME extension list ([5f6f512](https://github.com/davidsneighbour/dotfiles/commit/5f6f512f6c1d136c45581b4f5af98159e251159e))
+* **installs:** install GNOME Shell extensions from a list ([237e270](https://github.com/davidsneighbour/dotfiles/commit/237e270006f72f7dd7cdbf47c315702b06652ded))
+
+### Fix
+
+* **rofi:** sort Chrome profiles by the number in their name ([1a07055](https://github.com/davidsneighbour/dotfiles/commit/1a070553b37c15232569f1871761c3ec56672e1f))
+
 ## [3.4.1](https://github.com/davidsneighbour/dotfiles/compare/v3.4.0...v3.4.1) (2026-12-16)
 
 ### Fix
