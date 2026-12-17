@@ -53,6 +53,16 @@ Options: `--verbose`, `--dry-run`, `--help`.
 
 Requirements: `wget`, `gpg`, `dpkg`, `apt`, `sudo`, and network access.
 
+## `50-gnome-extensions.sh`
+
+Installs and enables the GNOME Shell extensions in [`configs/workspace/gnome-extensions/extensions.txt`](../workspace/gnome-extensions/extensions.txt). The list has one extension UUID per line; a `#` starts a comment. To add an extension, copy its UUID from its page on extensions.gnome.org (or from `gnome-extensions list`) into the list, then run the script again.
+
+For each extension, the script asks extensions.gnome.org for the release for the running GNOME Shell version, downloads it, and installs it with `gnome-extensions install`. It does not change extensions that are already installed, unless you use `--update`. It continues after a failed extension and exits with a non-zero code at the end. On Wayland, GNOME Shell finds a new extension only after the next login; the script then prints the enable command to run. Argos is not in the list, because `50-argos.sh` installs it at a pinned commit.
+
+Options: `--list PATH`, `--update`, `--dry-run`, `--verbose`, `--quiet`, `--help`.
+
+Requirements: `curl`, `jq`, `gnome-extensions`, `gnome-shell`, and network access.
+
 ## `50-obsidian.sh`
 
 Downloads the latest Obsidian `.deb` from GitHub releases and optionally installs it with `dpkg`.

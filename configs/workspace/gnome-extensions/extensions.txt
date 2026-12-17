@@ -1,0 +1,7 @@
+# GNOME Shell extensions that configs/installs/50-gnome-extensions.sh installs
+# from extensions.gnome.org. One extension UUID per line. A "#" starts a comment.
+# Argos is not listed here: configs/installs/50-argos.sh installs it at a pinned commit.
+
+# https://extensions.gnome.org/extension/1462/panel-date-format/
+# The format is set in configs/dotbot/config.yaml.
+panel-date-format@keiii.github.com

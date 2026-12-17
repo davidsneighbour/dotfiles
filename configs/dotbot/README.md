@@ -15,7 +15,7 @@ Vault application settings are not managed by the protected profile. Keep the op
 
 Links in the default profiles use Dotbot's `create`, `relink`, and `force` options. Review destination files before running the setup on another system. The AI profile restores the skills in `configs/agents/skills-lock.json`; see [agent configuration](../agents/README.md).
 
-The main profile sets the top bar clock format of the Panel Date Format GNOME extension (`panel-date-format@keiii.github.com`) with `dconf`. It does not install the extension. To change the format, edit the `dconf write` step in `config.yaml` and run `dotfiles` again.
+The main profile sets the top bar clock format of the Panel Date Format GNOME extension (`panel-date-format@keiii.github.com`) with `dconf`. It does not install the extension; [`configs/installs/50-gnome-extensions.sh`](../installs/DOCUMENTATION.md#50-gnome-extensionssh) does. To change the format, edit the `dconf write` step in `config.yaml` and run `dotfiles` again.
 
 The main profile also includes the [msgvault cron profile](../../tools/msgvault/cron.yaml), which restores mailbox sync every two minutes and backup every three hours.
 
