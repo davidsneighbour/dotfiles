@@ -96,3 +96,9 @@
         dconf write /org/gnome/shell/extensions/panel-date-format/format "'%A, %d. %B %Y — %I:%M %p (week %V)'"
       stdout: true
       stderr: true
+    - description: Hide the trash icon and mounted drives in the GNOME dock (Dash to Dock)
+      command: |-
+        gsettings set org.gnome.shell.extensions.dash-to-dock show-trash false
+        gsettings set org.gnome.shell.extensions.dash-to-dock show-mounts false
+      stdout: true
+      stderr: true

@@ -17,6 +17,8 @@ Links in the default profiles use Dotbot's `create`, `relink`, and `force` optio
 
 The main profile sets the top bar clock format of the Panel Date Format GNOME extension (`panel-date-format@keiii.github.com`) with `dconf`. It does not install the extension; [`configs/installs/50-gnome-extensions.sh`](../installs/DOCUMENTATION.md#50-gnome-extensionssh) does. To change the format, edit the `dconf write` step in `config.yaml` and run `dotfiles` again.
 
+The main profile also hides the trash icon and the mounted drives (USB, network, and external disks) in the GNOME dock. It sets `show-trash` and `show-mounts` of `org.gnome.shell.extensions.dash-to-dock` to `false` with `gsettings`.
+
 The main profile also includes the [msgvault cron profile](../../tools/msgvault/cron.yaml), which restores mailbox sync every two minutes and backup every three hours.
 
 The local cron plugin supports managed entries with stable IDs. Validate changes with `npm run test:dotbot-crontab`; this test does not alter the installed cron jobs.
