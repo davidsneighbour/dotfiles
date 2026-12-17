@@ -8,6 +8,8 @@ This folder contains program initialisation snippets. They are Bash shell-defini
 
 Runs Homebrew's `brew shellenv bash` and evaluates the output.
 
+In interactive shells, it also sources every completion script in `${HOMEBREW_PREFIX}/etc/bash_completion.d`. Homebrew packages such as `gh`, `gum`, and `glow` install their Bash completion there. The scripts stay in that folder and are not copied into `_completions`, because they link to versioned package files that change with each `brew upgrade`. When the folder is missing, nothing happens.
+
 Requirements: Linuxbrew/Homebrew installed at `/home/linuxbrew/.linuxbrew/bin/brew`.
 
 ## `110-nvm.sh`
