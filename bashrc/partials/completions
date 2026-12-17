@@ -15,7 +15,7 @@ for _dnb_completion_file in "${BASHRC_PATH}"/partials/_completions/*; do
 done
 unset _dnb_completion_file
 
-# codex completion loads from partials/_programs/130-codex.sh, after nvm puts
+# codex completion loads from partials/_programs/520-codex.sh, after nvm puts
 # codex on PATH.
 
 # enable programmable completion features

@@ -4,9 +4,25 @@ This document is the top-level map for everything under `bashrc`. The implementa
 
 ## Startup model
 
+### Startup order
+
+The number prefixes in `lib/NN-*/` and `partials/_programs/NNN-*` decide the order of the steps that depend on each other. See [the stage table](./partials/DOCUMENTATION_programs.md#stages-and-numbers).
+
+Interactive shell (`~/.bashrc`):
+
+1. `~/.bashrc` sets `DNB_IS_INTERACTIVE`, `DOTFILES_PATH`, and `BASHRC_PATH`, loads `lib/*/*.bash`, and sources `bashrc`.
+2. `bashrc` loads `${HOME}/.env` and applies the static shell settings (history, shell options, GPG, colours, and similar).
+3. `bashrc` builds `PATH`: the dotfiles `bin` folder, the folders in `configs/workspace/paths`, `helpers`, and `${DENO_INSTALL}/bin`. Then it runs the environment stage `partials/_programs/1*` (Homebrew, nvm, cargo, user tool folders). Then `dnb_path_sanitise` removes duplicate and missing folders. This is the last `PATH` change.
+4. `bashrc` sources the partials `functions`, `exports`, `aliases`, `completions`, `prompt`, and `topical`, in this order. Because `PATH` is complete, partials can check for tools such as `gum`.
+5. `bashrc` runs the interactive stage `partials/_programs/[2-9]*`: completions (`5xx`), tools that wrap completions (`6xx`, `fzf`), other integrations (`7xx`, `zoxide`), and the prompt (`9xx`, Starship) last.
+
+Login shell (`~/.bash_profile`): `~/.profile` loads the library and runs only the environment stage `partials/_programs/1*`. Then `~/.bashrc` runs as above. The library loads once per shell process. The environment stage runs again in `bashrc`, so that the folders that `bashrc` adds come after Homebrew and nvm in `PATH`, as in a non-login shell.
+
+Each step runs once per shell. Do not add `PATH` changes or tool setup to `~/.bashrc`, `~/.profile`, or `~/.bash_profile`. Add a numbered file to `partials/_programs/` instead.
+
 ### `bashrc`
 
-Primary interactive Bash startup file. It returns immediately for non-interactive shells, resolves `DOTFILES_PATH`, sets `BASHRC_PATH`, loads all Bash libraries from `lib/*/*.bash`, sources `${HOME}/.env` with auto-export enabled, and then sources selected partials: `partials/bash`, `partials/functions`, `partials/exports`, `partials/aliases`, `partials/completions`, and `partials/prompt` when those files exist and are readable.
+Primary interactive Bash startup file. It returns immediately for non-interactive shells, resolves `DOTFILES_PATH`, sets `BASHRC_PATH`, and loads all Bash libraries from `lib/*/*.bash` when `~/.bashrc` has not loaded them. Then it runs the steps in [Startup order](#startup-order).
 
 Runtime behaviour and requirements:
 
@@ -14,9 +30,8 @@ Runtime behaviour and requirements:
 * Uses `${HOME}/.dotfiles` when present; otherwise derives the repository path from the file location.
 * Requires readable library files for shared `dnb_*` functions.
 * Optionally loads `${HOME}/.env`.
-* Optionally initialises `zoxide` when installed.
-* Adds Bun, configured system paths, Android SDK paths, npm global paths, `/opt/firefox/firefox`, and `bashrc/helpers` to `PATH` when applicable.
-* Sets `GPG_TTY`, updates the GPG agent terminal when `gpg-connect-agent` exists, configures umask/history/shell options, enables bash-completion, sets Go/Perl/Pager variables, and configures coloured man pages.
+* Adds the dotfiles `bin` folder, the folders in `configs/workspace/paths`, `bashrc/helpers`, and `${DENO_INSTALL}/bin` to `PATH` when they exist.
+* Sets `GPG_TTY`, updates the GPG agent terminal when `gpg-connect-agent` exists, configures umask/history/shell options, sets Go/Perl/Pager variables, and configures coloured man pages. `partials/completions` enables bash-completion.
 
 ### `.bashrc`
 
@@ -53,7 +68,7 @@ Partials are sourced shell definitions:
 * [`partials/exports`](./partials/DOCUMENTATION.md#exports) — exported environment defaults.
 * [`partials/completions`](./partials/DOCUMENTATION.md#completions) and [`partials/_completions/`](./partials/DOCUMENTATION_completions.md) — programmable completions and completion integrations.
 * [`partials/prompt`](./partials/DOCUMENTATION.md#prompt) — prompt-adjacent colour setup.
-* [`partials/_programs/`](./partials/DOCUMENTATION_programs.md) — optional program initialisation snippets; these are documented but not automatically sourced by the current top-level loader unless another loader includes them.
+* [`partials/_programs/`](./partials/DOCUMENTATION_programs.md): numbered program initialisation snippets. The number range decides the stage: `1xx` for `PATH` and environment, `5xx` to `9xx` for interactive integrations.
 
 ## Helper commands
 

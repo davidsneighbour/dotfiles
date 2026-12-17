@@ -151,18 +151,18 @@ language runtimes
 tool integrations
 ```
 
+The number prefix of a file decides its stage and its order:
+
+* `1xx`: environment stage (`PATH` and environment variables). `.profile` and `bashrc` run it.
+* `5xx` to `9xx`: interactive stage (completions, then tools that wrap completions, then other integrations, then the prompt last). Only `bashrc` runs it.
+
+See [the stage table](../bashrc/partials/DOCUMENTATION_programs.md#stages-and-numbers) for details.
+
 These scripts should:
 
-* be idempotent
-* not assume interactive shells unless explicitly required
-* guard interactive-only behaviour using `dnb_is_interactive`99999999999999
-Example:
-
-```plaintext
-if dnb_is_interactive; then
-  enable-completions
-fi
-```
+* be idempotent, because a login shell runs the environment stage twice
+* use the number range of their stage instead of `dnb_is_interactive` checks
+* use a number after the snippets they depend on, for example above `100` for tools from Homebrew
 
 ## Runtime initialisation strategy
 

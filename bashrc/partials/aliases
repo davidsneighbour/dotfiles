@@ -6,7 +6,7 @@
 dnb_auto_source "${BASHRC_PATH}"/partials/_aliases/*.bash
 
 # reload the profile
-alias reload='. ~/.bashrc'
+alias reload='unset __DNB_LIB_LOADED; . ~/.bashrc'
 
 # change into a directory and run nvm and git if present
 # see _functions/change_directory for details

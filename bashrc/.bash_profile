@@ -11,6 +11,5 @@ if [[ -f "${HOME}/.bashrc" ]]; then
   source "${HOME}/.bashrc"
 fi
 
-
-# Added by Antigravity CLI installer
-export PATH="/home/patrick/.local/bin:$PATH"
+# Do not add PATH changes here: ~/.profile and ~/.bashrc run
+# partials/_programs/130-user-paths.sh for installer PATH lines.

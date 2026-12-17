@@ -20,11 +20,15 @@ export DNB_IS_INTERACTIVE DNB_NAMESPACE DOTFILES_PATH BASHRC_PATH
 # set to 0 or 1 to regulate verbosity
 export DNB_VERBOSE=1
 
-# load the library functions
-for FILE in "${BASHRC_PATH}"/lib/*/*.bash; do
-  # shellcheck disable=SC1090
-  [[ -f "${FILE}" && -r "${FILE}" ]] && source "${FILE}"
-done
+# load the library functions (once per shell process; a login shell has
+# already loaded them from ~/.profile)
+if [[ "${__DNB_LIB_LOADED:-}" != "1" ]]; then
+  for FILE in "${BASHRC_PATH}"/lib/*/*.bash; do
+    # shellcheck disable=SC1090
+    [[ -f "${FILE}" && -r "${FILE}" ]] && source "${FILE}"
+  done
+  __DNB_LIB_LOADED=1
+fi
 
 # Startup trace: with DNB_VERBOSE above 1, the startup output also goes to the
 # shared daily logfile (~/.logs/YYYYMMDD.log) as one entry.
@@ -38,19 +42,10 @@ if [[ "${DNB_IS_INTERACTIVE}" == "1" ]]; then
   source "${BASHRC_PATH}"/bashrc
 fi
 
-# load the bash programs configuration
-for FILE in "${BASHRC_PATH}"/partials/_programs/*; do
-  # shellcheck disable=SC1090
-  [ -f "${FILE}" ] && source "${FILE}"
-done
+# bashrc runs partials/_programs in numbered stages. Do not add PATH changes or
+# tool setup here: installers that append lines to this file (opencode,
+# Antigravity CLI) belong in partials/_programs/130-user-paths.sh.
 export PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=ubuntu24.04-x64
-
-# opencode
-export PATH="${HOME}/.opencode/bin:${PATH}"
-
-
-# Added by Antigravity CLI installer
-export PATH="${HOME}/.local/bin:${PATH}"
 
 # End the startup trace (does nothing when it was not started).
 dnb_log_capture_stop

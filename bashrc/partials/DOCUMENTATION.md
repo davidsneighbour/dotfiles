@@ -76,4 +76,4 @@ Requirements: Bash, `tput`, `dircolors`, and GNU colour-capable coreutils/grep f
 
 ## Program initialisation partials
 
-Program startup snippets live in `_programs/` and are documented in [`DOCUMENTATION_programs.md`](./DOCUMENTATION_programs.md). `bashrc/bashrc` sources every file in `_programs/` near the end of interactive shell startup.
+Program startup snippets live in `_programs/` and are documented in [`DOCUMENTATION_programs.md`](./DOCUMENTATION_programs.md). Their number prefix decides the stage: `bashrc/bashrc` runs `_programs/1*` before it cleans up `PATH` and before the partials, and `_programs/[2-9]*` after the partials.

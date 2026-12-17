@@ -34,7 +34,7 @@ Requirements: Bash completion and `caniuse-cmd`/`caniuse` where used (commonly i
 
 ### `codex`
 
-The `codex` completion does not load from this folder. It loads from `partials/_programs/130-codex.sh`, after nvm puts `codex` on `PATH`. See [the programs documentation](DOCUMENTATION_programs.md#130-codexsh).
+The `codex` completion does not load from this folder. It loads from `partials/_programs/520-codex.sh`, after nvm puts `codex` on `PATH`. See [the programs documentation](DOCUMENTATION_programs.md#520-codexsh).
 
 ### `gh`
 

@@ -1,6 +1,18 @@
 #!/bin/bash
 # shellcheck shell=bash
 
+# Interactive Bash startup. ~/.bashrc sources this file.
+#
+# Order (see bashrc/DOCUMENTATION.md#startup-order):
+#   1. libraries and ~/.env
+#   2. static shell settings
+#   3. PATH: dotfiles folders, then the environment stage _programs/1*,
+#      then dnb_path_sanitise as the last PATH change
+#   4. partials (functions, exports, aliases, completions, prompt, topical)
+#   5. the interactive stage _programs/[2-9]*: completions (5xx), tools that
+#      wrap completions (6xx), integrations (7xx), prompt (9xx, last)
+# The number prefix of a _programs file decides its stage and its order.
+
 # if not running interactively, don't do anything
 case ${-} in
 *i*) ;;
@@ -22,17 +34,17 @@ fi
 
 BASHRC_PATH="${DOTFILES_PATH}/bashrc"
 
-# add symlink directory to path
-dnb_path_add_if_missing --dir "${DOTFILES_PATH}/bin"
-
-force_color_prompt=yes
-export force_color_prompt
-
-# load the library functions
-for FILE in "${BASHRC_PATH}"/lib/*/*.bash; do
-  # shellcheck disable=SC1090
-  [[ -f "${FILE}" && -r "${FILE}" ]] && source "${FILE}"
-done
+# 1. Libraries and ~/.env
+# ~/.bashrc and ~/.profile load the library first; load it here only when this
+# file is sourced on its own. The marker is not exported, so every new shell
+# process loads the library again.
+if [[ "${__DNB_LIB_LOADED:-}" != "1" ]]; then
+  for FILE in "${BASHRC_PATH}"/lib/*/*.bash; do
+    # shellcheck disable=SC1090
+    [[ -f "${FILE}" && -r "${FILE}" ]] && source "${FILE}"
+  done
+  __DNB_LIB_LOADED=1
+fi
 
 # export the .env file
 FILE="${HOME}"/.env
@@ -44,22 +56,10 @@ if [[ -f "${FILE}" && -r "${FILE}" ]]; then
 fi
 unset FILE
 
-# load the partials
-for FILE in "${BASHRC_PATH}"/partials/{functions,exports,aliases,completions,prompt,topical}; do
-  # this routine ranges through a folder of filenames that we don't explicitly know (@davidsneighbour)
-  # shellcheck source=/dev/null # we know the file is there from the loop above and readable
-  [[ -f "${FILE}" && -r "${FILE}" ]] && source "${FILE}"
-done
-unset FILE
+# 2. Static shell settings
 
-export NVM_DIR="${HOME}/.nvm"
-
-# Zoxide
-if command -v zoxide >/dev/null 2>&1; then
-  eval "$(zoxide init bash)"
-elif [[ -n "${DNB_VERBOSE}" ]]; then
-  dnb_log info "zoxide is not installed. Skipping zoxide initialization."
-fi
+force_color_prompt=yes
+export force_color_prompt
 
 # Ensure GPG can talk to the current terminal
 GPG_TTY=$(tty)
@@ -103,32 +103,6 @@ fi
 # set a fancy prompt
 export color_prompt=yes
 
-# enable programmable completion features (you don't need to enable
-# this, if it's already enabled in /etc/bash.bashrc and /etc/profile
-# sources /etc/bash.bashrc).
-if ! shopt -oq posix; then
-  if [ -f /usr/share/bash-completion/bash_completion ]; then
-    source /usr/share/bash-completion/bash_completion
-  elif [ -f /etc/bash_completion ]; then
-    source /etc/bash_completion
-  fi
-fi
-
-# shellcheck disable=SC2154 # we know the variable is initialised
-FILE="${DOTFILES_PATH}/configs/workspace/paths"
-if test -f "${FILE}"; then
-  while IFS= read -r line; do
-    [ -n "${line}" ] || continue
-    [[ "${line}" == \#* ]] && continue
-    if [ -d "${line}" ]; then
-      dnb_path_add_if_missing --dir "${line}"
-    fi
-  done <"${FILE}"
-fi
-
-# adding helper commands to PATH
-dnb_path_add_if_missing --dir "${BASHRC_PATH}/helpers" --prepend
-
 # don't add jrnl entries to bash history
 HISTIGNORE="${HISTIGNORE}:jrnl *"
 
@@ -166,45 +140,47 @@ export HOSTFILE="${HOME}/.bash_hosts"
 # see https://wiki.archlinux.org/index.php/GTK+#Suppress_warning_about_accessibility_bus
 export NO_AT_BRIDGE=1
 
+# 3. PATH
+
+# add symlink directory to path
+dnb_path_add_if_missing --dir "${DOTFILES_PATH}/bin"
+
+# shellcheck disable=SC2154 # we know the variable is initialised
+FILE="${DOTFILES_PATH}/configs/workspace/paths"
+if test -f "${FILE}"; then
+  while IFS= read -r line; do
+    [ -n "${line}" ] || continue
+    [[ "${line}" == \#* ]] && continue
+    if [ -d "${line}" ]; then
+      dnb_path_add_if_missing --dir "${line}"
+    fi
+  done <"${FILE}"
+fi
+unset FILE line
+
+# adding helper commands to PATH
+dnb_path_add_if_missing --dir "${BASHRC_PATH}/helpers" --prepend
+
 dnb_path_add_if_missing --dir "${DENO_INSTALL}/bin"
+
+# Environment stage: _programs/1* (Homebrew, nvm, cargo, user tool folders).
+# These prepend to PATH, so they come before the folders above. Partials and
+# the interactive stage need these tools, so this stage runs before them.
+dnb_auto_source "${BASHRC_PATH}/partials/_programs" "1*"
 
 # cleanup and export the PATH, no more `PATH=...` after this line
 dnb_path_sanitise
 export PATH
 
-for FILE in "${BASHRC_PATH}"/partials/_programs/*; do
+# 4. Partials
+for FILE in "${BASHRC_PATH}"/partials/{functions,exports,aliases,completions,prompt,topical}; do
   # this routine ranges through a folder of filenames that we don't explicitly know (@davidsneighbour)
-  # shellcheck source=/dev/null
+  # shellcheck source=/dev/null # we know the file is there from the loop above and readable
   [[ -f "${FILE}" && -r "${FILE}" ]] && source "${FILE}"
 done
 unset FILE
 
-# starship setup
-# see https://starship.rs/config
-export STARSHIP_CACHE="${HOME}/.cache/starship"
-export STARSHIP_CONFIG="${HOME}/.config/starship.toml"
-
-# Initialise once per shell, even when a parent exported the old marker.
-if [[ "${BASHRC_LOADED_PID:-}" != "${BASHPID}" ]]; then
-  BASHRC_LOADED_PID="${BASHPID}"
-  export -n BASHRC_LOADED_PID
-  if command -v starship >/dev/null 2>&1; then
-    eval "$(starship init bash)"
-  elif [[ -n "${DNB_VERBOSE}" ]]; then
-    dnb_log info "Starship is not installed. Skipping prompt setup."
-  fi
-else
-  if [[ -n "${DNB_VERBOSE}" ]]; then
-    dnb_log info "Skipping Starship initialization on sourced .bashrc"
-  fi
-fi
-
-## This is the "add this snippet to your .bashrc" part of the workspace
-## @todo move stuff where it belongs
-if [[ -r "${HOME}/.cargo/env" ]]; then
-  # shellcheck source=/dev/null
-  . "${HOME}/.cargo/env"
-fi
-## end of workspace snippets
+# 5. Interactive stage: _programs/[2-9]* in number order.
+dnb_auto_source "${BASHRC_PATH}/partials/_programs" "[2-9]*"
 
 return 0
