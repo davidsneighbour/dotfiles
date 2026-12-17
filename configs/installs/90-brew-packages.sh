@@ -20,6 +20,7 @@ BREW_PACKAGES=(
   yamllint
   sass/sass/sass
   shellcheck
+  shfmt
   zizmor
 )
 
