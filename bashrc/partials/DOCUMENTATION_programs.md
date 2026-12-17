@@ -15,3 +15,17 @@ Requirements: Linuxbrew/Homebrew installed at `/home/linuxbrew/.linuxbrew/bin/br
 Exports `NVM_DIR=${HOME}/.nvm`, sources `${NVM_DIR}/nvm.sh` when present, sources NVM Bash completion in interactive shells, and runs `nvm use --silent` in interactive shells when `nvm` is available.
 
 Requirements: `nvm` installed under `${HOME}/.nvm`. Optional completion requires `${NVM_DIR}/bash_completion`.
+
+## `120-fzf.sh`
+
+Runs `fzf --bash` and evaluates the output. See the [shell integration setup](https://github.com/junegunn/fzf#setting-up-shell-integration). This adds fuzzy completion with `**<TAB>` and these key bindings:
+
+* Ctrl+T inserts files and folders.
+* Ctrl+R searches the command history.
+* Alt+C changes to a folder.
+
+When `fzf` is missing, the snippet logs a short note if `DNB_VERBOSE` is set and continues.
+
+This snippet is in `_programs` and not in `_topical`. `bashrc/bashrc` sources the `_topical` partials before `100-brew.sh` adds Homebrew to `PATH`. In `_topical`, a fresh login shell cannot find `fzf` and skips the integration.
+
+Requirements: a version of `fzf` that supports `--bash`, installed through Homebrew (`configs/installs/90-brew-packages.sh`).
