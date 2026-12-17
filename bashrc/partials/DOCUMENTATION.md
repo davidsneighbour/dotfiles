@@ -70,7 +70,7 @@ Documented in more detail: [`DOCUMENTATION_completions.md`](./DOCUMENTATION_comp
 
 ### `prompt`
 
-Configures colour support for prompt-adjacent tools. It checks `tput`, enables colour aliases for `ls`, `dir`, `vdir`, `grep`, `fgrep`, and `egrep` when `dircolors` is available, and exports `GCC_COLORS`.
+Sets up prompt-adjacent tools. It checks `tput`, sets the `vdir` alias when `dircolors` is available, and exports `GCC_COLORS`. The `grep`, `fgrep`, and `egrep` aliases (`--color=auto`) come from `aliases`.
 
 Requirements: Bash, `tput`, `dircolors`, and GNU colour-capable coreutils/grep for the aliases to be effective.
 
