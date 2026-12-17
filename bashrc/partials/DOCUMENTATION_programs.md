@@ -31,3 +31,11 @@ When `fzf` is missing, the snippet logs a short note if `DNB_VERBOSE` is set and
 This snippet is in `_programs` and not in `_topical`. `bashrc/bashrc` sources the `_topical` partials before `100-brew.sh` adds Homebrew to `PATH`. In `_topical`, a fresh login shell cannot find `fzf` and skips the integration.
 
 Requirements: a version of `fzf` that supports `--bash`, installed through Homebrew (`configs/installs/90-brew-packages.sh`).
+
+## `130-codex.sh`
+
+In interactive shells, runs `codex completion bash` and evaluates the output. When `codex` is missing, the snippet logs a short note if `DNB_VERBOSE` is set and continues.
+
+This snippet is in `_programs` and not in `partials/completions`. `codex` is a global npm package, so it is on `PATH` only after `110-nvm.sh` selects the Node version. `partials/completions` loads before that.
+
+Requirements: the `codex` CLI, installed as a global npm package for the nvm default Node version.
