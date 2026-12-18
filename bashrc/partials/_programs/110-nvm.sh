@@ -11,9 +11,9 @@ if declare -F nvm >/dev/null; then
     PATH="${NVM_BIN}:${PATH}"
     export PATH
   fi
-elif [[ -s "${NVM_DIR}/nvm.sh" ]]; then
-  # shellcheck source=/dev/null
-  \. "${NVM_DIR}/nvm.sh"
+elif dnb_optional --name nvm --file "${NVM_DIR}/nvm.sh" --purpose 'Node.js versions and global npm tools'; then
+  # shellcheck source=/dev/null disable=SC2154 # set by dnb_optional
+  \. "${DNB_OPTIONAL_PATH}"
 fi
 
 # Use the version from a .nvmrc file in the start folder, if there is one.

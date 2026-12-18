@@ -20,6 +20,19 @@ A rebase conflict stops before checks or publication. Resolve it with `git rebas
 
 Source functions in `git-rebase-push`: `print_help` prints safe help, `die` reports an error and exits, and `run` executes an argument array and stops on failure.
 
+## List missing optional programs
+
+`optional-tools` shows which optional programs the Bash startup looks for but cannot find. For a missing program, the startup skips the code for it, for example the `fzf` key bindings or the `codex` completion. The helper starts a new login shell in a clean environment, as after a fresh login, and lists the checks that this shell ran.
+
+```bash
+optional-tools --missing
+optional-tools --all
+```
+
+Each row names the program, the command or file that the startup looks for, what the startup uses it for, and the file and line of the check. The exit status is 0 when no program is missing, 2 when at least one is missing, and 1 for usage errors. Without options, the helper prints its help.
+
+The list contains only checks that use `dnb_optional`. When you add startup code that runs only when a program is installed, check the program with `dnb_optional` (see [`lib/README.md`](../lib/README.md)), so that `optional-tools` lists it.
+
 ## Find desktop launchers
 
 `find-launcher` lists the desktop launcher files (`*.desktop`) that contain a text. It searches `${XDG_DATA_HOME:-~/.local/share}/applications` and the `applications` folder below each entry of `XDG_DATA_DIRS`. `~/.local/share/applications` and `/usr/share/applications` are always included. The search follows subfolders and symlinked launchers, for example Flatpak exports. It ignores case and treats the text as a fixed string.

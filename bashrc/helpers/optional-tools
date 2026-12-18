@@ -1,0 +1,169 @@
+#!/bin/bash
+#
+# optional-tools
+#
+# List the optional programs that the Bash startup checks, and show which ones
+# are missing. The startup files check each program with dnb_optional and
+# skip the code for a missing one. This helper starts a new login shell in a
+# clean environment, as after a fresh login, and reads those checks.
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+# load the library functions
+for FILE in "${SCRIPT_DIR}"/../lib/*/*.bash; do
+  # shellcheck disable=SC1090
+  [[ -f "${FILE}" && -r "${FILE}" ]] && source "${FILE}"
+done
+
+# Marks the start of the records in the output of the probe shell, because
+# startup files can also print to stdout.
+readonly RECORDS_MARKER='--- dnb optional records ---'
+
+print_help() {
+  cat <<EOF
+Usage: $(basename "$0") [options]
+
+Description:
+  List the optional programs that the Bash startup checks, and show which ones
+  are missing. If a program is missing, the startup skips the code for it
+  (for example fzf key bindings or codex completion).
+  The helper starts a new interactive login shell in a clean environment
+  (bash -lic, as after a fresh login) and reads the checks that it ran.
+  Without options, it prints this help.
+
+Options:
+      --missing           List the missing programs
+      --all               List all checked programs, with their status
+      --current-env       Start the shell with the current environment instead
+                          of a clean one
+      --verbose           Show the probe command on stderr
+      --quiet             Do not print the summary line
+  -h, --help              Show help without side effects
+
+Columns:
+  STATUS     found or missing (only with --all)
+  PROGRAM    name of the program
+  CHECKED    command name, or the file the startup looks for
+  USED FOR   what the startup does with the program
+  WHERE      startup file and line of the check
+
+Exit status:
+  0 no program is missing, 1 usage error or the probe shell failed,
+  2 at least one program is missing.
+
+Examples:
+  $(basename "$0") --missing
+  $(basename "$0") --all
+EOF
+}
+
+# Run a new interactive login shell and print its dnb_optional records.
+run_probe() {
+  local use_current_env="${1}" verbose="${2}"
+  local -a probe=(bash -lic "printf '%s\n' '${RECORDS_MARKER}'; dnb_optional_records")
+
+  if [[ "${use_current_env}" != 'true' ]]; then
+    probe=(env -i
+      "HOME=${HOME}"
+      "USER=${USER:-$(id -un)}"
+      "LOGNAME=${LOGNAME:-$(id -un)}"
+      "TERM=${TERM:-xterm-256color}"
+      "LANG=${LANG:-C.UTF-8}"
+      'PATH=/usr/local/bin:/usr/bin:/bin'
+      "${probe[@]}")
+  fi
+
+  if [[ "${verbose}" == 'true' ]]; then
+    dnb_ui_info "Probe: ${probe[*]}"
+  fi
+
+  # The startup messages of the probe shell are not part of the result.
+  timeout 60 "${probe[@]}" </dev/null 2>/dev/null |
+    sed -n "/^${RECORDS_MARKER}\$/,\$p" | sed '1d'
+}
+
+main() {
+  local mode='' use_current_env='false' quiet='false' verbose='false'
+
+  if [[ "$#" -eq 0 ]]; then
+    print_help
+    exit 0
+  fi
+
+  while [[ "$#" -gt 0 ]]; do
+    case "${1}" in
+    -h | --help)
+      print_help
+      exit 0
+      ;;
+    --missing) mode='missing' ;;
+    --all) mode='all' ;;
+    --current-env) use_current_env='true' ;;
+    --verbose) verbose='true' ;;
+    --quiet)
+      quiet='true'
+      export DNB_UI_QUIET=1
+      ;;
+    *)
+      printf 'Error: unknown option: %s\n\n' "${1}" >&2
+      print_help >&2
+      exit 1
+      ;;
+    esac
+    shift
+  done
+
+  if [[ -z "${mode}" ]]; then
+    printf 'Error: choose --missing or --all\n\n' >&2
+    print_help >&2
+    exit 1
+  fi
+
+  local records
+  records="$(run_probe "${use_current_env}" "${verbose}")" || true
+  if [[ -z "${records}" ]]; then
+    dnb_ui_error "The probe shell returned no records. Run: bash -lic 'dnb_optional_records'"
+    exit 1
+  fi
+
+  local table status name kind checked purpose where
+  local total=0 missing=0
+  table="$(mktemp)"
+  trap 'rm -f -- "${table}"' EXIT
+
+  if [[ "${mode}" == 'all' ]]; then
+    printf 'STATUS\tPROGRAM\tCHECKED\tUSED FOR\tWHERE\n' >"${table}"
+  else
+    printf 'PROGRAM\tCHECKED\tUSED FOR\tWHERE\n' >"${table}"
+  fi
+
+  # Sort missing programs first, then by name.
+  while IFS=$'\t' read -r status name kind checked purpose where; do
+    [[ -n "${status}" ]] || continue
+    total=$((total + 1))
+    [[ "${status}" == 'missing' ]] && missing=$((missing + 1))
+    [[ "${kind}" == 'command' ]] && checked="command ${checked}"
+    if [[ "${mode}" == 'all' ]]; then
+      printf '%s\t%s\t%s\t%s\t%s\n' "${status}" "${name}" "${checked}" "${purpose:--}" "${where}" >>"${table}"
+    elif [[ "${status}" == 'missing' ]]; then
+      printf '%s\t%s\t%s\t%s\n' "${name}" "${checked}" "${purpose:--}" "${where}" >>"${table}"
+    fi
+  done < <(printf '%s\n' "${records}" | sort -t $'\t' -k1,1r -k2,2)
+
+  if [[ "$(wc -l <"${table}")" -gt 1 ]]; then
+    dnb_ui_table --input "${table}"
+  fi
+
+  if [[ "${quiet}" != 'true' ]]; then
+    if [[ "${missing}" -eq 0 ]]; then
+      dnb_ui_success "All ${total} checked optional programs are present."
+    else
+      dnb_ui_warning "${missing} of ${total} checked optional programs are missing."
+    fi
+  fi
+
+  [[ "${missing}" -eq 0 ]] || exit 2
+}
+
+main "$@"

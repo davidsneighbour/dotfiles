@@ -20,6 +20,8 @@ Login shell (`~/.bash_profile`): `~/.profile` loads the library and runs only th
 
 Each step runs once per shell. Do not add `PATH` changes or tool setup to `~/.bashrc`, `~/.profile`, or `~/.bash_profile`. Add a numbered file to `partials/_programs/` instead.
 
+Startup code that runs only when a program is installed checks the program with `dnb_optional`. To list the programs that the startup skips, run `optional-tools --missing` (see [`helpers/README.md`](./helpers/README.md#list-missing-optional-programs)).
+
 ### `bashrc`
 
 Primary interactive Bash startup file. It returns immediately for non-interactive shells, resolves `DOTFILES_PATH`, sets `BASHRC_PATH`, and loads all Bash libraries from `lib/*/*.bash` when `~/.bashrc` has not loaded them. Then it runs the steps in [Startup order](#startup-order).

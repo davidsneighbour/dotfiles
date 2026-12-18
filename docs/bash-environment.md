@@ -163,6 +163,7 @@ These scripts should:
 * be idempotent, because a login shell runs the environment stage twice
 * use the number range of their stage instead of `dnb_is_interactive` checks
 * use a number after the snippets they depend on, for example above `100` for tools from Homebrew
+* check optional programs with `dnb_optional`, so that `optional-tools --missing` lists the programs that the startup skips
 
 ## Runtime initialisation strategy
 

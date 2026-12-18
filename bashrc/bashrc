@@ -64,7 +64,7 @@ export force_color_prompt
 # Ensure GPG can talk to the current terminal
 GPG_TTY=$(tty)
 export GPG_TTY
-if command -v gpg-connect-agent >/dev/null 2>&1; then
+if dnb_optional --command gpg-connect-agent --purpose 'tell the GPG agent about this terminal'; then
   gpg-connect-agent updatestartuptty /bye >/dev/null
 fi
 
@@ -93,7 +93,9 @@ shopt -s no_empty_cmd_completion # don't try to complete empty cmds
 shopt -s progcomp_alias          # allow alias expansion in programmable completion
 
 # make less more friendly for non-text input files, see lesspipe(1)
-[ -x /usr/bin/lesspipe ] && eval "$(SHELL=/bin/sh lesspipe)"
+if dnb_optional --name lesspipe --executable /usr/bin/lesspipe --purpose 'less reads non-text files'; then
+  eval "$(SHELL=/bin/sh lesspipe)"
+fi
 
 # set variable identifying the chroot you work in (used in the prompt below)
 if [ -z "${debian_chroot:-}" ] && [ -r /etc/debian_chroot ]; then

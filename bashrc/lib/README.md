@@ -30,6 +30,7 @@ done
 * `dnb_log_header`
 * `dnb_ui_*` terminal UI facade and `dnb_ui_export_tokens` (see [`../../docs/terminal-ui.md`](../../docs/terminal-ui.md) and the colour overview in [`../../docs/colours.md`](../../docs/colours.md))
 * `dnb_check_requirements`
+* `dnb_optional`, `dnb_optional_records` (check an optional program at shell startup and record the result for the `optional-tools` helper; see [Optional programs](#optional-programs))
 * `dnb_log_init`, `dnb_log`, `dnb_log_stdin`, `dnb_log_capture_start`, `dnb_log_capture_stop`, `dnb_log_file`, `dnb_log_slug` (shared daily logfile `~/.logs/YYYYMMDD.log`; see [Logging](#logging))
 * `dnb_load_env`
 * `dnb_path_contains`
@@ -77,3 +78,19 @@ printf 'Log: %s\n' "$(dnb_log_init)"
 * `DNB_LOG_SUFFIX=NAME` writes to `~/.logs/YYYYMMDD-NAME.log` instead, with the same format and locking. Use it only for sources with too much output for the shared file: `msgvault` (msgvault sync, about 40 MB a day).
 * `dnb_log_capture_start [--slug SLUG] LEVEL TITLE` copies all later output of the current shell, and `dnb_log_capture_stop` writes the copy as one entry. The shell startup trace uses it (`bashrc/.bashrc` and `bashrc/.profile`, with `DNB_VERBOSE` above 1).
 * For cron jobs, pipes, and other languages, use [`dnb-log`](../helpers/dnb-log) (`--message`, `--stdin`, `--run -- COMMAND`, `--path`). Node and TypeScript code imports `dnbLog` and `dnbLogPath` from [`bashrc/helpers/_lib/dnb-log.ts`](../helpers/_lib/dnb-log.ts), which calls `dnb-log`.
+
+## Optional programs
+
+Startup code that runs only when a program is installed checks the program with `dnb_optional` instead of `command -v` or a file test. The function returns 0 when the program is present and 1 when it is missing. It sets `DNB_OPTIONAL_PATH` to the matched command path or file, and records the result in the shell. `dnb_optional_records` prints the records. The `optional-tools` helper reads them from a new login shell and lists the missing programs.
+
+```bash
+if dnb_optional --command fzf --purpose 'key bindings and fuzzy completion'; then
+  eval "$(fzf --bash)"
+fi
+
+if dnb_optional --name autojump --file /usr/share/autojump/autojump.bash --purpose 'autojump (j)'; then
+  source "${DNB_OPTIONAL_PATH}"
+fi
+```
+
+Use `--command` for a command on `PATH`, `--file` for a readable file, and `--executable` for an executable file. With more than one `--file` or `--executable`, the first match wins. Run `dnb_optional --help` for all options.

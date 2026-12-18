@@ -9,7 +9,7 @@ export STARSHIP_CONFIG="${HOME}/.config/starship.toml"
 if [[ "${BASHRC_LOADED_PID:-}" != "${BASHPID}" ]]; then
   BASHRC_LOADED_PID="${BASHPID}"
   export -n BASHRC_LOADED_PID
-  if command -v starship >/dev/null 2>&1; then
+  if dnb_optional --command starship --purpose 'prompt'; then
     eval "$(starship init bash)"
   elif [[ -n "${DNB_VERBOSE}" ]]; then
     dnb_log info "Starship is not installed. Skipping prompt setup."

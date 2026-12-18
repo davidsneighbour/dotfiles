@@ -259,6 +259,33 @@ Requirements:
 
 * bash, nvm, Node.js.
 
+### `optional-tools`
+
+Lists the optional programs that the Bash startup checks, and shows which ones are missing. Startup files check each optional program with `dnb_optional` (see [`lib/README.md`](../lib/README.md)) and skip the code for a missing one. The helper starts a new interactive login shell (`bash -lic`) in a clean environment, as after a fresh login, and reads the checks that this shell ran. Exits `2` when at least one program is missing.
+
+The table goes to stdout; the summary line goes to stderr.
+
+Example: `optional-tools --missing`
+
+CLI option notes:
+
+* --missing: list the missing programs.
+* --all: list all checked programs, with their status.
+* --current-env: start the shell with the current environment instead of a clean one.
+* --verbose: show the probe command on stderr.
+* --quiet: do not print the summary line.
+* --help: show help. Without options, the helper also prints its help.
+
+Functions/methods defined:
+
+* `print_help`
+* `run_probe`
+* `main`
+
+Requirements:
+
+* `bash`, `env`, and `timeout`.
+
 ### `registry.toml`
 
 Registry metadata for helper commands and their documented properties.

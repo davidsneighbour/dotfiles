@@ -25,7 +25,7 @@ export HOMEBREW_NO_ANALYTICS=1
 # dotfiles setup system
 # shellcheck disable=SC2154
 export DOTFILES_SETUPDIR="${DOTFILES_PATH}/setup"
-if command -v gum >/dev/null 2>&1; then
+if dnb_optional --command gum --purpose 'DOTFILES_GUM=true for the dotfiles setup'; then
 	DOTFILES_GUM=true
 else
 	DOTFILES_GUM=false

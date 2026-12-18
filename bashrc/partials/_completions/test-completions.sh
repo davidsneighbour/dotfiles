@@ -80,6 +80,9 @@ _dnb_help_complete
 # Exercise the real loader without starting unrelated external integrations.
 # shellcheck source=/dev/null
 source "${root}/lib/00-core/dnb-core-source.bash"
+# Completion files check optional programs with dnb_optional.
+# shellcheck source=/dev/null
+source "${root}/lib/00-core/dnb-core-optional.bash"
 # shellcheck source=/dev/null
 source "${root}/partials/_functions/searchfor.bash"
 while IFS= read -r line; do

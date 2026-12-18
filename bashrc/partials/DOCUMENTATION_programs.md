@@ -20,6 +20,8 @@ A login shell runs the environment stage twice, once from `~/.profile` and once 
 
 To add a snippet, choose the range for its stage. Then choose a number that puts it after the snippets it needs. For example, a tool that comes from Homebrew needs a number above `100`.
 
+When a snippet runs only if a program is installed, check the program with `dnb_optional` (see [`lib/README.md`](../lib/README.md#optional-programs)). Then `optional-tools --missing` lists the program when it is missing.
+
 ## `100-brew.sh`
 
 Runs Homebrew's `brew shellenv bash` and evaluates the output. This puts Homebrew on `PATH` and exports its variables, such as `HOMEBREW_PREFIX`.

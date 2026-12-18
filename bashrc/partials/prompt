@@ -8,7 +8,8 @@
 force_color_prompt=yes
 
 if [ -n "${force_color_prompt}" ]; then
-  if [ -x /usr/bin/tput ] && tput setaf 1 >&/dev/null; then
+  if dnb_optional --name tput --executable /usr/bin/tput --purpose 'colour prompt detection' &&
+    tput setaf 1 >&/dev/null; then
     # We have colour support; assume it's compliant with Ecma-48
     # (ISO/IEC-6429). (Lack of such support is extremely rare, and such
     # a case would tend to support setf rather than setaf.)
@@ -23,7 +24,7 @@ fi
 # `grep`, `fgrep`, and `egrep` use `--color=auto` from partials/aliases. This
 # file loads later, so an alias here would replace those. `--color=always`
 # would also put colour codes into pipes and files.
-if [ -x /usr/bin/dircolors ]; then
+if dnb_optional --name dircolors --executable /usr/bin/dircolors --purpose 'vdir colour alias'; then
   test -r ~/.dircolors && (eval "$(dircolors -b ~/.dircolors)" || eval "$(dircolors -b)")
   alias vdir='vdir --color=always'
 fi

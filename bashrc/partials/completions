@@ -20,33 +20,35 @@ unset _dnb_completion_file
 
 # enable programmable completion features
 if ! shopt -oq posix; then
-  if [ -f /usr/share/bash-completion/bash_completion ]; then
-    . /usr/share/bash-completion/bash_completion
-  elif [ -f /etc/bash_completion ]; then
-    . /etc/bash_completion
+  if dnb_optional --name bash-completion --file /usr/share/bash-completion/bash_completion \
+    --file /etc/bash_completion --purpose 'programmable completion for system commands'; then
+    # shellcheck source=/dev/null disable=SC2154 # set by dnb_optional
+    . "${DNB_OPTIONAL_PATH}"
   fi
 fi
 
 # The next line updates PATH for the Google Cloud SDK.
-if [ -f "${HOME}/.bin/google-cloud-sdk/path.bash.inc" ]; then
+if dnb_optional --name google-cloud-sdk --file "${HOME}/.bin/google-cloud-sdk/path.bash.inc" \
+  --purpose 'gcloud on PATH'; then
   # shellcheck source=/dev/null
   source "${HOME}/.bin/google-cloud-sdk/path.bash.inc"
 fi
 
 # The next line enables shell command completion for gcloud.
-if [ -f "${HOME}/.bin/google-cloud-sdk/completion.bash.inc" ]; then
+if dnb_optional --name google-cloud-sdk --file "${HOME}/.bin/google-cloud-sdk/completion.bash.inc" \
+  --purpose 'gcloud completion'; then
   # shellcheck source=/dev/null
   source "${HOME}/.bin/google-cloud-sdk/completion.bash.inc"
 fi
 
 # running autojump completion file
-if [ -f "/usr/share/autojump/autojump.bash" ]; then
+if dnb_optional --name autojump --file /usr/share/autojump/autojump.bash --purpose 'autojump (j) and its completion'; then
   # shellcheck source=/usr/share/autojump/autojump.bash
   source "/usr/share/autojump/autojump.bash"
 fi
 
 # initializes completion for grunt
-if hash grunt 2>/dev/null; then
+if dnb_optional --command grunt --purpose 'grunt completion'; then
   eval "$(grunt --completion=bash)"
 fi
 
