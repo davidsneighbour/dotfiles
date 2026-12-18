@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.7.0](https://github.com/davidsneighbour/dotfiles/compare/v3.6.0...v3.7.0) (2026-12-18)
+
+### Feat
+
+* **storage:** sync Google Drive down to the Storage drive ([fed32f7](https://github.com/davidsneighbour/dotfiles/commit/fed32f7087ec34d7a66b418c3431d315262fb78c))
+
 ## [3.6.0](https://github.com/davidsneighbour/dotfiles/compare/v3.5.0...v3.6.0) (2026-12-18)
 
 ### Feat
