@@ -1,5 +1,36 @@
 # Changelog
 
+## [3.6.0](https://github.com/davidsneighbour/dotfiles/compare/v3.5.0...v3.6.0) (2026-12-18)
+
+### Feat
+
+* **bashrc:** list optional programs that the startup skips ([f25dfd7](https://github.com/davidsneighbour/dotfiles/commit/f25dfd71a981e18c564754ebe2614e355077958e))
+* **bashrc:** load Bash completions installed by Homebrew packages ([36f8b87](https://github.com/davidsneighbour/dotfiles/commit/36f8b8702ff8d207afbddf9b9e3ed39ebf2ec66b))
+* **bashrc:** set up fzf key bindings and fuzzy completion ([8df774f](https://github.com/davidsneighbour/dotfiles/commit/8df774fead4a9ae8800970823db9a07b5c58ee80))
+* **dotbot:** hide the trash icon and mounted drives in the GNOME dock ([20b7acd](https://github.com/davidsneighbour/dotfiles/commit/20b7acd2de9a6a11bd9ec4898af04fa16f166ba6))
+
+### Fix
+
+* **autostart:** add discord autostart ([e35fabc](https://github.com/davidsneighbour/dotfiles/commit/e35fabc964d447214eae68b501269f5783a08323))
+* **bashrc:** keep grep colour automatic in pipes ([ae52be6](https://github.com/davidsneighbour/dotfiles/commit/ae52be6f4ea09bd974e427ed61da691223a9bc1b))
+* **bashrc:** load codex completion after nvm puts codex on PATH ([673ebe6](https://github.com/davidsneighbour/dotfiles/commit/673ebe6b325082d49ceb9ff0490203fac813050f))
+* **bashrc:** set DNB_IS_INTERACTIVE from the real shell mode ([f79bb57](https://github.com/davidsneighbour/dotfiles/commit/f79bb57a3e23ebb05b00e5b9318602fa70483ca6))
+* **brew:** add shfmt to brew package installs ([ca2c31f](https://github.com/davidsneighbour/dotfiles/commit/ca2c31fe67d7f5396e82a514a000aaff2fca9d94))
+
+### Refactor
+
+* **bashrc:** order completion files by number prefix ([2c5004d](https://github.com/davidsneighbour/dotfiles/commit/2c5004da341de30b1efb4dd3b0dfd178c2dd92e5))
+* **bashrc:** run startup steps once, in numbered stages ([65b8af5](https://github.com/davidsneighbour/dotfiles/commit/65b8af50d4d71f36f84323707efe4d354219e05f))
+
+### Docs
+
+* **fix:** update first steps docs ([4917aff](https://github.com/davidsneighbour/dotfiles/commit/4917aff514e0e82c3d67df24699e8aa5c0aeeac3))
+
+### Build
+
+* **deps:** update dependencies ([a5fa837](https://github.com/davidsneighbour/dotfiles/commit/a5fa83799ad8295848ceb3326a3cbb106525413b))
+* **nanny:** sync the version in the package fragment ([47de3d7](https://github.com/davidsneighbour/dotfiles/commit/47de3d75f708d71d64d891ae8bbca7a0d6d8ef9b))
+
 ## [3.5.0](https://github.com/davidsneighbour/dotfiles/compare/v3.4.1...v3.5.0) (2026-12-17)
 
 ### Feat
