@@ -49,3 +49,5 @@ Tailnet
 ufw
 Avahi
 Kodi
+Unsplash
+unsplash-wallpaper

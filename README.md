@@ -37,6 +37,8 @@ See [environment variables and recovery](docs/environment-variables.md) for Varl
 
 The workstation uses GNOME on Wayland. See [GNOME keyboard shortcuts](.agents/references/gnome-keybindings.md) for the workspace and browser pickers.
 
+Use [`/unsplash-wallpaper URL`](.agents/skills/unsplash-wallpaper/SKILL.md) to replace the [desktop wallpaper](configs/workspace/wallpaper/README.md), apply it to GNOME, and commit it.
+
 ## LICENSE
 
 As far as components of this project are licensable this is done so under the MIT License - see the [LICENSE](LICENSE.md) file for details. Again… use at your own risk.
