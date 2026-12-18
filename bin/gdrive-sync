@@ -1,0 +1,12 @@
+#!/bin/bash
+
+set -Eeuo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" >/dev/null && pwd)"
+DOTFILES_ROOT="$(cd "${SCRIPT_DIR}/.." >/dev/null && pwd)"
+
+if [[ ${#} -eq 0 ]]; then
+  set -- --help
+fi
+
+exec "${DOTFILES_ROOT}/configs/workspace/storage/gdrive-sync.sh" "$@"

@@ -21,4 +21,6 @@ The main profile also hides the trash icon and the mounted drives (USB, network,
 
 The main profile also includes the [msgvault cron profile](../../tools/msgvault/cron.yaml), which restores mailbox sync every two minutes and backup every three hours.
 
+It also includes the [Google Drive sync cron profile](../workspace/storage/cron.yaml), which syncs Google Drive down to the Storage drive every six hours and five minutes after boot.
+
 The local cron plugin supports managed entries with stable IDs. Validate changes with `npm run test:dotbot-crontab`; this test does not alter the installed cron jobs.

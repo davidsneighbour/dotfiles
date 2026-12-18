@@ -12,3 +12,4 @@ dnb_register_completion optional-tools
 dnb_register_completion send-to-accounting
 dnb_register_completion dnb-log
 dnb_register_completion https.sh
+dnb_register_completion gdrive-sync

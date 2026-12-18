@@ -1,0 +1,16 @@
+---
+# Google Drive sync (gdrive-sync.sh); preserves unrelated cron entries.
+# A run that finds a sync in progress exits at once, so a long sync is never
+# started twice. DNB_LOG_CONSOLE=off: everything goes to ~/.logs, nothing to cron mail.
+- plugins:
+    - configs/dotbot/plugins/crontab.py
+
+- crontab:
+    - id: gdrive-sync-periodic
+      cron: "0 */6 * * *"
+      comment: sync Google Drive down to the Storage drive every six hours
+      command: DNB_LOG_CONSOLE=off ${HOME}/.dotfiles/configs/workspace/storage/gdrive-sync.sh --run
+    - id: gdrive-sync-startup
+      cron: "@reboot"
+      comment: sync Google Drive down to the Storage drive five minutes after boot
+      command: sleep 300 && DNB_LOG_CONSOLE=off ${HOME}/.dotfiles/configs/workspace/storage/gdrive-sync.sh --run

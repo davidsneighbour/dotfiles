@@ -48,6 +48,46 @@ Both labels use a custom OAuth client (`client_id` in the label's `config`). If 
 
 Run `gdrive-mount --help` for all options.
 
+<!-- markdownlint-disable-next-line dnb-title-case-style -->
+## Google Drive sync
+
+[`gdrive-sync.sh`](gdrive-sync.sh) mirrors the rclone remote `gdrive:` into `/mnt/storage/GoogleDrive` with `rclone sync`. The remote has the scope `drive.readonly`, so the sync goes down only. It deletes local files that are not on Google Drive, and it overwrites local changes. Do not work on files in this folder until a check for local changes exists. Google Docs, Sheets, and Slides arrive as Office files (rclone default). Shared drives and "Shared with me" are not part of `gdrive:`.
+
+The [`gdrive-sync`](../../../bin/gdrive-sync) wrapper is available on `PATH`. With no arguments, it shows help.
+
+| Command | Effect |
+| --- | --- |
+| `gdrive-sync --start` | Start the sync in the background and return. Closing the terminal does not stop it. Use this for the first sync, which takes hours or days. |
+| `gdrive-sync --status` | Show whether a sync runs, its last progress line, the last result, and the rclone logfile. |
+| `gdrive-sync --stop` | Stop the running sync. rclone removes its unfinished `.partial` files. |
+| `gdrive-sync --restart` | Stop the running sync, then start it in the background. |
+| `gdrive-sync --run` | Run the sync in this terminal and wait for its end. Ctrl+C stops it. The cronjob uses this. |
+
+Only one sync runs at a time (lock in `~/.local/state/gdrive-sync/`). `--run` and `--start` while a sync runs report the running sync (PID and start time), start nothing, and exit with status 0. Only `--restart` and `--stop` stop a running sync. A stopped or failed sync is not lost: the next sync skips the files that are already complete.
+
+### Schedule
+
+The cron profile [`cron.yaml`](cron.yaml) runs `gdrive-sync.sh --run` every six hours and five minutes after boot. The main Dotbot profile includes it (see [`includes.yaml`](../../dotbot/includes.yaml)). To install only these two cron entries, run this from the repository root:
+
+```bash
+dotbot --base-directory "$PWD" --config-file configs/workspace/storage/cron.yaml
+```
+
+Before each sync, the script checks that `/mnt/storage` is mounted as `ext4` and responds, and that the target folder is on that mount. A missing drive never fills the empty folder below the mount point; the sync fails with an error. When rclone or the remote is missing, or Google Drive cannot be reached, the sync is skipped with a warning, and the next run tries again.
+
+### Logs
+
+| Logfile | Content |
+| --- | --- |
+| `~/.logs/YYYYMMDD-gdrive-sync.log` | All rclone output: errors, notices (for example duplicate names or files that cannot be exported), and a progress line every 10 minutes. |
+| `~/.logs/YYYYMMDD.log` (slug `gdrive/sync`) | Start, end, and a summary with the number of errors and notices and the first 20 of them. |
+
+Until one sync has finished with rclone exit status 0, every sync logs each file (rclone `-v`), so that the first sync can be checked file by file. Later syncs log only notices, errors, and progress. Add `--verbose` to log each file again and to show the rclone output in the terminal. To find unusual events in a log, search for `ERROR` and `NOTICE`:
+
+```bash
+grep -E 'ERROR|NOTICE' ~/.logs/*-gdrive-sync.log | grep -v ' ETA '
+```
+
 ## Cryptomator vault
 
 Cryptomator unlocks the vault `protected` at login and mounts it with FUSE at `~/.local/share/Cryptomator/mnt/protected`. The encrypted vault folder is `~/.protected/protected/`. `protected/` in this repository is a Git-ignored link to the mount, so the protected Dotbot links (`~/.ssh`, `~/.gnupg`, `~/.env`, and others) point into the vault. Run `system-checkup --check 30-private-vault` to check the mount. The vault cannot hold sockets or hard links: keep sockets in `${XDG_RUNTIME_DIR}`, for example the SSH `ControlPath`.
