@@ -103,6 +103,12 @@
       "skillPath": "plugins/reverse-engineering/skills/anti-reversing-techniques/SKILL.md",
       "computedHash": "125919b1816ea009c0342215309ce68419565cbf812f7ce107fc1675b7511fa3"
     },
+    "antialgorithm": {
+      "source": "mankidev/antialgorithm",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "40fd0b425be9d5766c4462cbbcf753de27d6d99699e79e7a0a24e8eaa6696085"
+    },
     "api-and-interface-design": {
       "source": "addyosmani/agent-skills",
       "sourceType": "github",
