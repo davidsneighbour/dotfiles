@@ -251,7 +251,7 @@
       "source": "nextlevelbuilder/ui-ux-pro-max-skill",
       "sourceType": "github",
       "skillPath": ".claude/skills/brand/SKILL.md",
-      "computedHash": "f268f297358631c2ac377120e6d4ecd96a5bee9dbfb5622132d3de7553b5dfac"
+      "computedHash": "49206ec2959c03d13f40d9338ceb9cc4736226acdc81555fd02262737a396d59"
     },
     "brand-landingpage": {
       "source": "wshobson/agents",
@@ -269,7 +269,7 @@
       "source": "addyosmani/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/browser-testing-with-devtools/SKILL.md",
-      "computedHash": "4d2eceecc4549d78faa293a28c6a662d0c060dffbfa1b8805ee7572fffea1d9a"
+      "computedHash": "363a31cba5e2b1ca73a752d9fd1fedc686f2f83428a2eed29cdcf6a92e4669e3"
     },
     "changelog-automation": {
       "source": "wshobson/agents",
@@ -317,7 +317,7 @@
       "source": "cli/cli",
       "sourceType": "github",
       "skillPath": ".github/skills/cli-exercise/SKILL.md",
-      "computedHash": "d0165bd816e2e6087ccc355bf97e1fd4c72ef4fe295738fb705f36b8fb49beb7"
+      "computedHash": "01375243f0ac5cff2669726dfa4e6454cf8d1462b24178a0bd20a9b632774f5e"
     },
     "co-marketing": {
       "source": "coreyhaines31/marketingskills",
@@ -335,7 +335,7 @@
       "source": "addyosmani/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/code-review-and-quality/SKILL.md",
-      "computedHash": "97c53b1bfe3d3834f447ac245256d4304fa3bbd393457e7fd02adb6d518202b7"
+      "computedHash": "028a53bd4bdcfa2a503a26af012155e22b1ac076df0fb5b61f50503b10f94989"
     },
     "code-review-excellence": {
       "source": "wshobson/agents",
@@ -407,7 +407,7 @@
       "source": "addyosmani/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/context-engineering/SKILL.md",
-      "computedHash": "7cea895d30d9b519abb3ddd7562d26ef91590ab4022d1460fed6ad70c264599a"
+      "computedHash": "cd5760df18bb0032fdf3d83f75bb8a9e4ff454367cb8059a337e832b2633f0c0"
     },
     "conversion-tracking": {
       "source": "coreyhaines31/marketingskills",
@@ -485,7 +485,7 @@
       "source": "addyosmani/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/debugging-and-error-recovery/SKILL.md",
-      "computedHash": "2e0d6e8f4649e7c898de0ab2ee2c686008d34e87f9a9b83c959049a87e3f95c2"
+      "computedHash": "1d10ce8ae1857fb072edeedbef8e8de8fda9a04e3cb46d4d7fb5013e87484bb3"
     },
     "debugging-strategies": {
       "source": "wshobson/agents",
@@ -527,13 +527,13 @@
       "source": "nextlevelbuilder/ui-ux-pro-max-skill",
       "sourceType": "github",
       "skillPath": ".claude/skills/design/SKILL.md",
-      "computedHash": "a2f5635ced0a45425f77c828797fb6219ef91d4590345683efcd7a28ebf7e6a3"
+      "computedHash": "cfa701bd81dd0e23947ab49bf6c452614533793240b34c516efb53c215874b69"
     },
     "design-system": {
       "source": "nextlevelbuilder/ui-ux-pro-max-skill",
       "sourceType": "github",
       "skillPath": ".claude/skills/design-system/SKILL.md",
-      "computedHash": "76333b2a5f07f5fb3c5cafa55c8a0b9d09cfd027ccc727307706e4b085276084"
+      "computedHash": "bbf18f71fded5b7d4edff05baab69b2d7c8eba70ea3f98f5d30b696ffdab7c9f"
     },
     "design-system-patterns": {
       "source": "wshobson/agents",
@@ -545,7 +545,7 @@
       "source": "Leonxlnx/taste-skill",
       "sourceType": "github",
       "skillPath": "skills/taste-skill/SKILL.md",
-      "computedHash": "acda6bf83f200405aa200eb245448fdc11cfce43d97bc2d9b8bf13a27f362d95"
+      "computedHash": "6777c203f57965ae2fb1ce06262e3fe16c948ce0be9cd82f14f92c3b6f2c7895"
     },
     "directory-submissions": {
       "source": "coreyhaines31/marketingskills",
@@ -563,7 +563,7 @@
       "source": "addyosmani/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/documentation-and-adrs/SKILL.md",
-      "computedHash": "d18839f61c631ba3b8c223e9ee159f454359cac9b8f0df8d39201298cd37f54c"
+      "computedHash": "e9b464c7946b5ac5632d1c2623c76a8d3bd5d42c3c6c6ca5cc14edf6c163f309"
     },
     "dotnet-backend-patterns": {
       "source": "wshobson/agents",
@@ -629,7 +629,7 @@
       "source": "wshobson/agents",
       "sourceType": "github",
       "skillPath": "plugins/backend-development/skills/event-store-design/SKILL.md",
-      "computedHash": "69ef518c047d7d9f630f022d60ace329f353a3b3b19193c8b4f11b0faf6c3348"
+      "computedHash": "676e9ba14180a78b606fdac99c3f69c1ce435ac056bce35be40641727c0e28a1"
     },
     "events": {
       "source": "coreyhaines31/marketingskills",
@@ -695,7 +695,7 @@
       "source": "cli/cli",
       "sourceType": "github",
       "skillPath": "skills/gh/SKILL.md",
-      "computedHash": "bec69da0c568c24709326af3a396bca6464fc069d6c0d991fb4ee7e0ce461d7a"
+      "computedHash": "f495b1a1581400f185e05dd26f53584c0e98dc4cdb129bc307bd4815193dc072"
     },
     "gh-skill": {
       "source": "cli/cli",
@@ -719,7 +719,7 @@
       "source": "addyosmani/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/git-workflow-and-versioning/SKILL.md",
-      "computedHash": "620a972a0163372c263bf3cd31e9766573353b6d93210ff34812e83c300fba89"
+      "computedHash": "933858832d47754c2cde4e13ba905552670f8bb11b7fedc4e3674983e78d76dc"
     },
     "github-actions-templates": {
       "source": "wshobson/agents",
@@ -887,7 +887,7 @@
       "source": "blader/humanizer",
       "sourceType": "github",
       "skillPath": "SKILL.md",
-      "computedHash": "e10e1211b9265ad641bc47ceb0c85933d93e55c751adb3037682e337df0981b7"
+      "computedHash": "3fc3cc6a9eee957717fea575741eb1a289f5d837126b1ab256137df6f911a9c9"
     },
     "hybrid-cloud-networking": {
       "source": "wshobson/agents",
@@ -899,7 +899,7 @@
       "source": "wshobson/agents",
       "sourceType": "github",
       "skillPath": "plugins/llm-application-dev/skills/hybrid-search-implementation/SKILL.md",
-      "computedHash": "c08422c3d75a09709912ed71e5568a737ad7bb3b3f01479520b44479cf31fafc"
+      "computedHash": "5a584e41d9733d38cc808621ffa4ac678f02d972c6415d062af5d49a299f0a1b"
     },
     "idea-refine": {
       "source": "addyosmani/agent-skills",
@@ -929,7 +929,7 @@
       "source": "wshobson/agents",
       "sourceType": "github",
       "skillPath": "plugins/incident-response/skills/incident-runbook-templates/SKILL.md",
-      "computedHash": "6b83f8e5f9ce1754b5148724f1fbec85d46f575415adba667f7e91564efca626"
+      "computedHash": "b287b070c398c2784acf7b6571d608570fa67d2a91fa0c15e230f6c6a7182f32"
     },
     "incremental-implementation": {
       "source": "addyosmani/agent-skills",
@@ -1133,7 +1133,7 @@
       "source": "googlechrome/modern-web-guidance",
       "sourceType": "github",
       "skillPath": "skills/modern-web-guidance/SKILL.md",
-      "computedHash": "e27e3ff8bc39a5a9808168d2f78335343af98436fa85550b68cc7d41a5414c5c"
+      "computedHash": "e923109f2efb9acbb1123d20904f2deab37b4ecddd36a74dc55432bbd63644f0"
     },
     "monorepo-management": {
       "source": "wshobson/agents",
@@ -1247,7 +1247,7 @@
       "source": "addyosmani/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/performance-optimization/SKILL.md",
-      "computedHash": "e9ed2227f03e36d09c7d6c65d5bd82e93b990bc8723f0c04010d306ca82bae5f"
+      "computedHash": "9e3b23f27ef5612107f07b734dca41de2322161cb5304e01e8d7b14b073a36fc"
     },
     "pick-ui-library": {
       "source": "emilkowalski/skills",
@@ -1277,7 +1277,7 @@
       "source": "wshobson/agents",
       "sourceType": "github",
       "skillPath": "plugins/incident-response/skills/postmortem-writing/SKILL.md",
-      "computedHash": "1653e6a216859f94116ae8e98eb14fa5bd856a4e91b6aeb357c64b616aca0b46"
+      "computedHash": "071cf4dd691baa61354d4574b6a185c7012b357afd1a3caf687aa77a74d00fa0"
     },
     "pptx-deck-context": {
       "source": "wshobson/agents",
@@ -1361,7 +1361,7 @@
       "source": "wshobson/agents",
       "sourceType": "github",
       "skillPath": "plugins/protect-mcp/skills/protect-mcp-setup/SKILL.md",
-      "computedHash": "8885a91b9b6aa7c32fb1aa741fe8f3ee382bf22f8f63536c9eadfebdbb127ac9"
+      "computedHash": "18f934615ecbf2649cf5c8cfad9a8e965dec11a894a8908c9791dbdd93cc4a95"
     },
     "protocol-reverse-engineering": {
       "source": "wshobson/agents",
@@ -1535,7 +1535,7 @@
       "source": "wshobson/agents",
       "sourceType": "github",
       "skillPath": "plugins/review-agent-governance/skills/review-agent-setup/SKILL.md",
-      "computedHash": "031c017dc9a557a5524fdd8c05f7414f7c97702a0ce3b4864bb9b382436500e1"
+      "computedHash": "96b25edf8c9ad016a83bdc3b5bee64e944fae91bd1e7615abd7a2b9418a798c5"
     },
     "review-animations": {
       "source": "emilkowalski/skills",
@@ -1643,7 +1643,7 @@
       "source": "addyosmani/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/shipping-and-launch/SKILL.md",
-      "computedHash": "2fdca878d8e34b7fda17d86d623abbbd758894489c92758e4b2fcda1e079c47d"
+      "computedHash": "7929211e48bdd0c77237ea29f558c4661d0b9d572d204404705e63b945156fef"
     },
     "signed-audit-trails-recipe": {
       "source": "wshobson/agents",
@@ -1679,7 +1679,7 @@
       "source": "wshobson/agents",
       "sourceType": "github",
       "skillPath": "plugins/observability-monitoring/skills/slo-implementation/SKILL.md",
-      "computedHash": "b8e3716ad01bb3f21ed27e9667062e0b89af98535d43449434124f8fb738648c"
+      "computedHash": "4628da4f87f5c4bd1ecb2cf27a9f73164320511bdeeb94a217a0172339dc5d64"
     },
     "sms": {
       "source": "coreyhaines31/marketingskills",
@@ -1715,7 +1715,7 @@
       "source": "addyosmani/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/source-driven-development/SKILL.md",
-      "computedHash": "1397b7866630cda47bb5659d1ebb250012ca930c8217bf12b78200345f3328f6"
+      "computedHash": "42391d224e3209d1656dd58acc1cb4c1400a98739350fe8af3097298a314dd53"
     },
     "spark-environment-setup": {
       "source": "wshobson/agents",
@@ -1871,7 +1871,7 @@
       "source": "wshobson/agents",
       "sourceType": "github",
       "skillPath": "plugins/javascript-typescript/skills/typescript-advanced-types/SKILL.md",
-      "computedHash": "8cbf2bf600f392d7260e476e3202932a876e2281cda3b15a8b6a5a43f383252d"
+      "computedHash": "3d8ad6e3d8b65735c5f6da816546ef5d7d70b838d92ed5903cc14e04ff72cb59"
     },
     "ui-research": {
       "source": "emilkowalski/skills",
@@ -1883,13 +1883,13 @@
       "source": "nextlevelbuilder/ui-ux-pro-max-skill",
       "sourceType": "github",
       "skillPath": ".claude/skills/ui-styling/SKILL.md",
-      "computedHash": "f5245c1c10b2cfa2ffe4bb2a29b149ccde63ae66540613af70f101e9a23563f0"
+      "computedHash": "66db39e6876e065c2039b725450fd636922fc85f0c1a9b835ed5627d9ed3972b"
     },
     "ui-ux-pro-max": {
       "source": "nextlevelbuilder/ui-ux-pro-max-skill",
       "sourceType": "github",
       "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
-      "computedHash": "df5d55989f52b88fd8212f5bf6e3994893c528eddb7699a582576c2628e517bf"
+      "computedHash": "35c1c9e7c74090d17854f00d99ee46eaf34ede6f1dea350c0511d42dd86a1d7f"
     },
     "unity-ecs-patterns": {
       "source": "wshobson/agents",
@@ -1901,7 +1901,7 @@
       "source": "heydamir/unslop",
       "sourceType": "github",
       "skillPath": "skills/unslop/SKILL.md",
-      "computedHash": "9a185defd7c852782c0c8d9b5445e8c62742a1c8148b0aae6e06c57c84547bed"
+      "computedHash": "a049f4f167ff2d8108ce50c4cb067b002855755ef0f3e2c76ae5424c0bd0b317"
     },
     "using-agent-skills": {
       "source": "addyosmani/agent-skills",
@@ -1955,7 +1955,7 @@
       "source": "wshobson/agents",
       "sourceType": "github",
       "skillPath": "plugins/accessibility-compliance/skills/wcag-audit-patterns/SKILL.md",
-      "computedHash": "3de7787d150fcbffdf6137180ea450bb676fca7ba1c7d70dc9a909c003795d5b"
+      "computedHash": "1f859a623289bb7df814f78f80b5b090da0ba40bc37a3eea9a1abf2acdda457d"
     },
     "web-component-design": {
       "source": "wshobson/agents",
