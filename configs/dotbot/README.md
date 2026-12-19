@@ -19,6 +19,8 @@ The main profile sets the top bar clock format of the Panel Date Format GNOME ex
 
 The main profile also hides the trash icon and the mounted drives (USB, network, and external disks) in the GNOME dock. It sets `show-trash` and `show-mounts` of `org.gnome.shell.extensions.dash-to-dock` to `false` with `gsettings`.
 
+The main profile sets `icon-saturation` of `org.gnome.shell.extensions.appindicator` to `1.0` with `gsettings`, displaying third-party tray icons in greyscale rather than colour.
+
 The main profile also includes the [msgvault cron profile](../../tools/msgvault/cron.yaml), which restores mailbox sync every two minutes and backup every three hours.
 
 It also includes the [Google Drive sync cron profile](../workspace/storage/cron.yaml), which syncs Google Drive down to the Storage drive every six hours and five minutes after boot.

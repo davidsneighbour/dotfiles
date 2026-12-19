@@ -102,3 +102,7 @@
         gsettings set org.gnome.shell.extensions.dash-to-dock show-mounts false
       stdout: true
       stderr: true
+    - description: Desaturate GNOME tray icons (Ubuntu AppIndicators)
+      command: gsettings set org.gnome.shell.extensions.appindicator icon-saturation 1.0
+      stdout: true
+      stderr: true
