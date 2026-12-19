@@ -235,6 +235,18 @@
       "skillPath": "plugins/block-no-verify/skills/block-no-verify-hook/SKILL.md",
       "computedHash": "796a1fb93f78fc484a1c3e6613bfab8eefb3f46c9d949b08550aafe5c2626d33"
     },
+    "brag": {
+      "source": "latent-spaces/brag",
+      "sourceType": "github",
+      "skillPath": "skills/brag/SKILL.md",
+      "computedHash": "f5c0c3e539afabe919a3612940c0471068e5ec5221a4ccc61601b99716748f3c"
+    },
+    "brag-slim": {
+      "source": "latent-spaces/brag",
+      "sourceType": "github",
+      "skillPath": "skills/brag-slim/SKILL.md",
+      "computedHash": "e549330e83966500082c7dec00c899690ac9dc5ccf383e5e216e0b0a943ed834"
+    },
     "brand": {
       "source": "nextlevelbuilder/ui-ux-pro-max-skill",
       "sourceType": "github",
