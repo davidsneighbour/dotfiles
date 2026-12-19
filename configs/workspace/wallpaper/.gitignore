@@ -1,0 +1,4 @@
+# Subscription images stay on this individual workstation.
+# The skill explicitly stages verified free photos only.
+current.jpg
+current.jpg.*.tmp
