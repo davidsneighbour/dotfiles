@@ -1,11 +1,29 @@
 {
   "version": 1,
   "skills": {
+    "ab-testing": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/ab-testing/SKILL.md",
+      "computedHash": "f0551db9de5f8003946096e09b27617c02ec660d816bdf44d24e3066cf74d442"
+    },
     "accessibility-compliance": {
       "source": "wshobson/agents",
       "sourceType": "github",
       "skillPath": "plugins/ui-design/skills/accessibility-compliance/SKILL.md",
       "computedHash": "e76877abeed83f3751d1e18c8205f02c8b5d3e7cc2e060670805b449f6faefdb"
+    },
+    "ad-creative": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/ad-creative/SKILL.md",
+      "computedHash": "d59ccb920a8307c38ff48a69de2a345d5f9caa5d50ac9da9778de4cc795fc950"
+    },
+    "ads": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/ads/SKILL.md",
+      "computedHash": "6111360d59eb7b5637b259294247566ba83ccbb680d13cd494a38bc7ef86b2ff"
     },
     "agentic-workflows": {
       "source": "cli/cli",
@@ -19,11 +37,23 @@
       "skillPath": "plugins/skill-forge-essentials/skills/ai-debt-detector/SKILL.md",
       "computedHash": "10ed4b31b5e05ed44777b739fbadbc89806141a6d9987c80cbefc976822f5cb2"
     },
+    "ai-seo": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/ai-seo/SKILL.md",
+      "computedHash": "f908c1ae3fc6c8774d3f01db2d3e9ab7037ce2c552fe01cfc1fec35a5a9f10c6"
+    },
     "airflow-dag-patterns": {
       "source": "wshobson/agents",
       "sourceType": "github",
       "skillPath": "plugins/data-engineering/skills/airflow-dag-patterns/SKILL.md",
       "computedHash": "86a8bc44c83f01dc9785e0d2bbf0f829db056a2f57945e9f4ce181c728efb2db"
+    },
+    "analytics": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/analytics/SKILL.md",
+      "computedHash": "1497b8680b087d1b7790e727d60061c8d53ae743d28022915dd58b193b816067"
     },
     "angular-migration": {
       "source": "wshobson/agents",
@@ -115,6 +145,12 @@
       "skillPath": "skills/ask-sonner/SKILL.md",
       "computedHash": "76a970baea6c22546328ba50d95c325bb554fbe5eba5629eff69a6f213977987"
     },
+    "aso": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/aso/SKILL.md",
+      "computedHash": "d11d991eb3cb6d45e47ebbdbcbce54115970d77a46765ddfabd3386b1a88d4bc"
+    },
     "async-python-patterns": {
       "source": "wshobson/agents",
       "sourceType": "github",
@@ -126,6 +162,12 @@
       "sourceType": "github",
       "skillPath": "plugins/security-scanning/skills/attack-tree-construction/SKILL.md",
       "computedHash": "50717e7f6abc31c74994383f8155584ab12bf0a2475caaf6c3923647b0f25e48"
+    },
+    "attribution": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/attribution/SKILL.md",
+      "computedHash": "40c6dd2822c21307a84833c5d1d37f5e88d14d613b208baf51f5e6adc41b0027"
     },
     "auth-implementation-patterns": {
       "source": "wshobson/agents",
@@ -241,6 +283,12 @@
       "skillPath": "skills/chrome-extensions/SKILL.md",
       "computedHash": "1e8525bb49647008dcd3a6b7e5d3c3207345f086e7a64d7e6d5bcc67dbba7a71"
     },
+    "churn-prevention": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/churn-prevention/SKILL.md",
+      "computedHash": "2004f49c0eff6fdc88e5d6518cf897d25e2ccbdeb1ca5185f883ea4aeb13607b"
+    },
     "ci-cd-and-automation": {
       "source": "addyosmani/agent-skills",
       "sourceType": "github",
@@ -258,6 +306,12 @@
       "sourceType": "github",
       "skillPath": ".github/skills/cli-exercise/SKILL.md",
       "computedHash": "d0165bd816e2e6087ccc355bf97e1fd4c72ef4fe295738fb705f36b8fb49beb7"
+    },
+    "co-marketing": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/co-marketing/SKILL.md",
+      "computedHash": "00343c48fa2044ece830f71667a4bbed7f0bcaf30b7cba9ed40fb0b5fca56978"
     },
     "code-review": {
       "source": "cli/cli",
@@ -283,11 +337,35 @@
       "skillPath": "skills/code-simplification/SKILL.md",
       "computedHash": "e4c1f0c12274be9981e1301bfbb9b3112b63e2209413071728b132c9b4ee2f5b"
     },
+    "cold-email": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/cold-email/SKILL.md",
+      "computedHash": "b733d5b52b7a9e2a82bdd7aa1c3e3fa39b90b92e5fd926ae403b38eeff68ca5d"
+    },
+    "community-marketing": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/community-marketing/SKILL.md",
+      "computedHash": "4c7bacda772590e455419b7f8bfb58c7a73bed2306b18e15454167a8fbeeb3ed"
+    },
     "competitive-landscape": {
       "source": "wshobson/agents",
       "sourceType": "github",
       "skillPath": "plugins/startup-business-analyst/skills/competitive-landscape/SKILL.md",
       "computedHash": "73b0b16b8e1f598c7540f405d430be570ad4909666b3755948f6b6982840c6b9"
+    },
+    "competitor-profiling": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/competitor-profiling/SKILL.md",
+      "computedHash": "09052589a99ce8b73eaa6ca90c30591f8e341b65e9e3a472ff08ea893d756738"
+    },
+    "competitors": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/competitors/SKILL.md",
+      "computedHash": "57c7563511c6738dbd6e22f6ce4428b6aa9b0a8cbb8017fb43b62829f2b3e39b"
     },
     "connectivity-triage": {
       "source": "wshobson/agents",
@@ -301,6 +379,12 @@
       "skillPath": "skills/constraint-driven-development/SKILL.md",
       "computedHash": "069b16cb617ff13c0d89b74acdcf5e05568d42b03441ab80119a21ee43490ae4"
     },
+    "content-strategy": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/content-strategy/SKILL.md",
+      "computedHash": "e993e1f7c7e99c3efb88598bf14cc761884d28af73e54176244a8f09d45e97f3"
+    },
     "context-driven-development": {
       "source": "wshobson/agents",
       "sourceType": "github",
@@ -313,6 +397,24 @@
       "skillPath": "skills/context-engineering/SKILL.md",
       "computedHash": "7cea895d30d9b519abb3ddd7562d26ef91590ab4022d1460fed6ad70c264599a"
     },
+    "conversion-tracking": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/conversion-tracking/SKILL.md",
+      "computedHash": "a3d86c856fc7974535d36c3c5e85a639284755c66ed7c6a49cb24dcbe84c69c0"
+    },
+    "copy-editing": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/copy-editing/SKILL.md",
+      "computedHash": "8619a731212c48ce8f0a42ab2bd01a262d668a73e6c0982163db08b670c693be"
+    },
+    "copywriting": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/copywriting/SKILL.md",
+      "computedHash": "d020c0359971da84c3077ac216e6b4d45fd46872c7629fb1e7506438054d73e1"
+    },
     "cost-optimization": {
       "source": "wshobson/agents",
       "sourceType": "github",
@@ -324,6 +426,18 @@
       "sourceType": "github",
       "skillPath": "plugins/backend-development/skills/cqrs-implementation/SKILL.md",
       "computedHash": "a03ac44d1fdf9f58d5516cd0609cb80f8cd4c06182fb3704710872afb5f84e6d"
+    },
+    "cro": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/cro/SKILL.md",
+      "computedHash": "b82b686acf4b94d8443770ac100cc2df800e7740782365c21df17791e9cf80ef"
+    },
+    "customer-research": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/customer-research/SKILL.md",
+      "computedHash": "d2f592d08471f4ae339ee0475cf2de58dcebae5e6ca7ad49becaa8f2bc9529fe"
     },
     "data-quality-frameworks": {
       "source": "wshobson/agents",
@@ -421,6 +535,12 @@
       "skillPath": "skills/taste-skill/SKILL.md",
       "computedHash": "acda6bf83f200405aa200eb245448fdc11cfce43d97bc2d9b8bf13a27f362d95"
     },
+    "directory-submissions": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/directory-submissions/SKILL.md",
+      "computedHash": "a6ba43b99a9a869ecbb8a12d8034709381723ac241982e3f6dd5595c70db153a"
+    },
     "distributed-tracing": {
       "source": "wshobson/agents",
       "sourceType": "github",
@@ -450,6 +570,12 @@
       "sourceType": "github",
       "skillPath": "plugins/developer-essentials/skills/e2e-testing-patterns/SKILL.md",
       "computedHash": "42d2ee79ee4ec62c04ce413dbd5dd80e9bf5c2c02a2daf8f37a421416365ffe5"
+    },
+    "emails": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/emails/SKILL.md",
+      "computedHash": "0fe639d57738566f9fd8b9089760004ef5d919ef12bd41f5a3d40f5bd0b56129"
     },
     "embedding-strategies": {
       "source": "wshobson/agents",
@@ -493,6 +619,12 @@
       "skillPath": "plugins/backend-development/skills/event-store-design/SKILL.md",
       "computedHash": "69ef518c047d7d9f630f022d60ace329f353a3b3b19193c8b4f11b0faf6c3348"
     },
+    "events": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/events/SKILL.md",
+      "computedHash": "6cf0a07742e7b2b09ed91896fd9a33fdb9e9d83a3b9a4a651a2adcee08ddc6b7"
+    },
     "fastapi-templates": {
       "source": "wshobson/agents",
       "sourceType": "github",
@@ -522,6 +654,12 @@
       "sourceType": "github",
       "skillPath": "skills/fix-layout-shift/SKILL.md",
       "computedHash": "22e853046e4101890fb572de3c423981e3ff0e6721b5e3591c48ac348cfa948c"
+    },
+    "free-tools": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/free-tools/SKILL.md",
+      "computedHash": "a73829d4fa2e184a9ce6b4206af438e86d01e1c6d454ce843fdf9398122c65ce"
     },
     "frontend-ui-engineering": {
       "source": "addyosmani/agent-skills",
@@ -757,6 +895,12 @@
       "skillPath": "skills/idea-refine/SKILL.md",
       "computedHash": "f4400771e231aeaa6d954cc41ea5845b71d96d8f4d1df5e312849cd75bff97dd"
     },
+    "image": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/image/SKILL.md",
+      "computedHash": "87f5d2ddc51bc3b11fb7c40c6ea535602bc51633f5c00bcf7152519a13434d49"
+    },
     "improve": {
       "source": "shadcn/improve",
       "sourceType": "github",
@@ -780,6 +924,12 @@
       "sourceType": "github",
       "skillPath": "skills/incremental-implementation/SKILL.md",
       "computedHash": "54ed2b3e2a0c6e57f8a783ada166790cdf8a68e58f4b75fc193940012b937159"
+    },
+    "influencer-marketing": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/influencer-marketing/SKILL.md",
+      "computedHash": "e4a776744d44bc2a765b265edfae8c2fc01f395fb9b8bedcd222996c122e8d6c"
     },
     "interaction-design": {
       "source": "wshobson/agents",
@@ -835,11 +985,29 @@
       "skillPath": "plugins/llm-application-dev/skills/langchain-architecture/SKILL.md",
       "computedHash": "f501513e1f06a524d7e90a070cb91d5a23df743ea02cb4d20fb3c1af1975eb71"
     },
+    "launch": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/launch/SKILL.md",
+      "computedHash": "80e1bbf108234d6d194c2fa0281902badf13055ba191cab59e189063eb648e4f"
+    },
+    "lead-magnets": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/lead-magnets/SKILL.md",
+      "computedHash": "169dd2bace01baf6bca5cda7aa4439649d20663a1805ac5c106deeeb6d353d87"
+    },
     "learn-taste": {
       "source": "emilkowalski/skills",
       "sourceType": "github",
       "skillPath": "skills/learn-taste/SKILL.md",
       "computedHash": "0aae7542b8d8447a720b55d399308248dbdd00f4dcdcdd077d2b05106f46960a"
+    },
+    "link-building": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/link-building/SKILL.md",
+      "computedHash": "8747f624fc6ffc34d8f4d81ac13584b5ff01a5a8dd6bba4311ac38f251c72283"
     },
     "linkerd-patterns": {
       "source": "wshobson/agents",
@@ -870,6 +1038,36 @@
       "sourceType": "github",
       "skillPath": "plugins/startup-business-analyst/skills/market-sizing-analysis/SKILL.md",
       "computedHash": "021dcf9177371137dd267d0550c82cd5956718650486ac9b916b0e224a71ffee"
+    },
+    "marketing-council": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/marketing-council/SKILL.md",
+      "computedHash": "b5115260c6df6ed85f097e9a8fc3ff873de986d004bd2776d14828ffc7eeb859"
+    },
+    "marketing-ideas": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/marketing-ideas/SKILL.md",
+      "computedHash": "2aec941eb62c74f8435fba0f8b69085ba78bbd99af1479634bf489b0cfdd4d3d"
+    },
+    "marketing-loops": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/marketing-loops/SKILL.md",
+      "computedHash": "f0a07cd1275e89a37f203be1f03c7fb63ea2337ff6a8612350d66ac21047b1c9"
+    },
+    "marketing-plan": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/marketing-plan/SKILL.md",
+      "computedHash": "c04846fa79af4de72f9b33e2f5ff6a27ec0c40478c3c878e767a014ff838007f"
+    },
+    "marketing-psychology": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/marketing-psychology/SKILL.md",
+      "computedHash": "172a25a97b4c7b67893d32322d83c82f982c9a96961ad9cfe139931fe67a0be7"
     },
     "memory-forensics": {
       "source": "wshobson/agents",
@@ -979,11 +1177,23 @@
       "skillPath": "skills/observability-and-instrumentation/SKILL.md",
       "computedHash": "cf43446255e412829d76cdd6a45c8a051dd83ec59cf3bb2d16fc3c2599353026"
     },
+    "offers": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/offers/SKILL.md",
+      "computedHash": "e74938ed039298dd9565cf7dac8b50647e24fb06d14b0a41b9b35b69d1db4349"
+    },
     "on-call-handoff-patterns": {
       "source": "wshobson/agents",
       "sourceType": "github",
       "skillPath": "plugins/incident-response/skills/on-call-handoff-patterns/SKILL.md",
       "computedHash": "e1b4ed4590705bb0371828e51f625bedb08f1213fcbfee229d4a205890b09fe2"
+    },
+    "onboarding": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/onboarding/SKILL.md",
+      "computedHash": "a68cb211414e4275cab13af213b2883eb0a71387d20cb6899c2f3302a60e9df9"
     },
     "openapi-spec-generation": {
       "source": "wshobson/agents",
@@ -1009,6 +1219,12 @@
       "skillPath": "plugins/payment-processing/skills/paypal-integration/SKILL.md",
       "computedHash": "dd80cfc7dd31d6d57af2eef7227a7ada6ba52c2682c4e1d9502ec0b35ee3502f"
     },
+    "paywalls": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/paywalls/SKILL.md",
+      "computedHash": "fbf72de43d2618fdf7a4beaa778254c2f80fe4768d451b3eb91483c710260306"
+    },
     "pci-compliance": {
       "source": "wshobson/agents",
       "sourceType": "github",
@@ -1032,6 +1248,12 @@
       "sourceType": "github",
       "skillPath": "skills/planning-and-task-breakdown/SKILL.md",
       "computedHash": "931226fae47ab1762144495c44288c3752e7c0273ce1e229f4a9cc0f00d44e1c"
+    },
+    "popups": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/popups/SKILL.md",
+      "computedHash": "5ba8f0db5b0abd5f7a3c032ef08f4caa48db0ef0b91a65c6a0c9b1ac483f3f16"
     },
     "postgresql-table-design": {
       "source": "wshobson/agents",
@@ -1081,6 +1303,24 @@
       "skillPath": "plugins/llm-finetuning/skills/preference-optimization/SKILL.md",
       "computedHash": "d6ee3201bf305c3a09ca5f1381bb7eb0402dd388dbcb93a8f61652cb317b5406"
     },
+    "pricing": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/pricing/SKILL.md",
+      "computedHash": "ea49ca9ef9aa887d750caa6a55f69519ee42730de8638d8a226aebfff407117a"
+    },
+    "product-marketing": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/product-marketing/SKILL.md",
+      "computedHash": "b722a5e74c41891f002d871a14c4e1b2f33255bc5e68fed773a9db442383a6b9"
+    },
+    "programmatic-seo": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/programmatic-seo/SKILL.md",
+      "computedHash": "aa0f63a206a8f42246d6ce3c914fcf5dcd376bd1d20949140087de7d7d03b475"
+    },
     "projection-patterns": {
       "source": "wshobson/agents",
       "sourceType": "github",
@@ -1099,6 +1339,12 @@
       "skillPath": "plugins/llm-application-dev/skills/prompt-engineering-patterns/SKILL.md",
       "computedHash": "6a8cf3a5e9120641c1c1953c870c156377c57be4a806e1df6fc5f073a41cc639"
     },
+    "prospecting": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/prospecting/SKILL.md",
+      "computedHash": "278a65bf1c3d26b28d7058443ec9244381310412a8d6cf2347932e7ad05a0449"
+    },
     "protect-mcp-setup": {
       "source": "wshobson/agents",
       "sourceType": "github",
@@ -1116,6 +1362,12 @@
       "sourceType": "github",
       "skillPath": "skills/prototype/SKILL.md",
       "computedHash": "0fe419ccbefb86aeafb7425cdb874662c197f1b65d17e1dae2a05c0c93475c5f"
+    },
+    "public-relations": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/public-relations/SKILL.md",
+      "computedHash": "cfbd0e93517352ccd3c572d44775842b9a2eb187dcccfa8fb186893d7b461bc9"
     },
     "python-anti-patterns": {
       "source": "wshobson/agents",
@@ -1243,6 +1495,12 @@
       "skillPath": "plugins/machine-learning-ops/skills/recsys-pipeline-architect/SKILL.md",
       "computedHash": "bbc6967af755bb29e1974ca919e4aec20319e083882c51325003b95f4bcdb548"
     },
+    "referrals": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/referrals/SKILL.md",
+      "computedHash": "9bdd0bb09feee31b81c9b0a962cf4d3e93bd30314c7edbc805d713557df6dfe4"
+    },
     "remove-animations": {
       "source": "emilkowalski/skills",
       "sourceType": "github",
@@ -1255,6 +1513,12 @@
       "skillPath": "plugins/ui-design/skills/responsive-design/SKILL.md",
       "computedHash": "794cc7f1b2f79d398135d19ef3fe32c406dde926b9bdf86ee3fe7b939a0be906"
     },
+    "reverse-engineer-marketing": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/reverse-engineer-marketing/SKILL.md",
+      "computedHash": "24140d33a854cb5cb0f82b9a694d2e9200d728fbab2ff19f66f6ce4219bec6a6"
+    },
     "review-agent-setup": {
       "source": "wshobson/agents",
       "sourceType": "github",
@@ -1266,6 +1530,12 @@
       "sourceType": "github",
       "skillPath": "skills/review-animations/SKILL.md",
       "computedHash": "6a54582e52a21dce84fc011706476dcd7866e355ed3f896f3f843a0ec0244aaf"
+    },
+    "revops": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/revops/SKILL.md",
+      "computedHash": "578ff73182d0c8bbd2b06cb9fdbc2d4bf9b548fd42429e3e9ea9e0a4868862a0"
     },
     "risk-metrics-calculation": {
       "source": "wshobson/agents",
@@ -1285,6 +1555,12 @@
       "skillPath": "plugins/backend-development/skills/saga-orchestration/SKILL.md",
       "computedHash": "bcd42ef77d312aa4fa2bbe9e33542bfdec8a4f4ffd97d215d081a798689a0784"
     },
+    "sales-enablement": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/sales-enablement/SKILL.md",
+      "computedHash": "9ef60be8663db8d05f729deeac1df51f359fd89053732c3c3e97eddf8d3ec0e2"
+    },
     "sast-configuration": {
       "source": "wshobson/agents",
       "sourceType": "github",
@@ -1296,6 +1572,12 @@
       "sourceType": "github",
       "skillPath": "plugins/ship-mate/skills/scan/SKILL.md",
       "computedHash": "871cf650f9c5a53fc2fb5520d8f299a4e51454edaee85ae3fd2cd5127d55e8a5"
+    },
+    "schema": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/schema/SKILL.md",
+      "computedHash": "bbc2f865dd2802842b541a3119a34961910c087a2bed4011f9922f618ff1d67b"
     },
     "screen-reader-testing": {
       "source": "wshobson/agents",
@@ -1320,6 +1602,12 @@
       "sourceType": "github",
       "skillPath": "plugins/security-scanning/skills/security-requirement-extraction/SKILL.md",
       "computedHash": "f47e7b78acead81ce5d7901660239079db5f62803e2196a19959cd4f19c6c434"
+    },
+    "seo-audit": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/seo-audit/SKILL.md",
+      "computedHash": "e41b8686a67b7d9ea421b25daf2b426882cfae3825908d18cc2829cbfdb35474"
     },
     "service-mesh-observability": {
       "source": "wshobson/agents",
@@ -1351,11 +1639,23 @@
       "skillPath": "plugins/signed-audit-trails/skills/signed-audit-trails-recipe/SKILL.md",
       "computedHash": "1636ec51896e5d1e013f6793879312ad4c92534d3fa4e864e4e80e05d0364481"
     },
+    "signup": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/signup/SKILL.md",
+      "computedHash": "e44616249cf0b198c40f0b241d6a22c2c96bfd70e25dbc067bb88910333f321b"
+    },
     "similarity-search-patterns": {
       "source": "wshobson/agents",
       "sourceType": "github",
       "skillPath": "plugins/llm-application-dev/skills/similarity-search-patterns/SKILL.md",
       "computedHash": "407f799354cd50f0588d37a576fc50c8e2ba536be90c600850265f8765286808"
+    },
+    "site-architecture": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/site-architecture/SKILL.md",
+      "computedHash": "75db95688f3d7f2cefe468b330ff8d65b1e55f7e91ca1a8c5c1b3f0d8f02f400"
     },
     "slides": {
       "source": "nextlevelbuilder/ui-ux-pro-max-skill",
@@ -1368,6 +1668,18 @@
       "sourceType": "github",
       "skillPath": "plugins/observability-monitoring/skills/slo-implementation/SKILL.md",
       "computedHash": "b8e3716ad01bb3f21ed27e9667062e0b89af98535d43449434124f8fb738648c"
+    },
+    "sms": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/sms/SKILL.md",
+      "computedHash": "9570c61e113507441c52347a2485947fe78e2270d17fa4351af497ae2b478cc9"
+    },
+    "social": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/social/SKILL.md",
+      "computedHash": "a1d097ba1cab219ebf706b66c1358d21e28abf497d22d3129e82f3029992e021"
     },
     "social-evidence-research": {
       "source": "wshobson/agents",
@@ -1602,6 +1914,12 @@
       "sourceType": "github",
       "skillPath": ".github/skills/vhs-demo/SKILL.md",
       "computedHash": "e82a6e3a6248fc69600385f70ddcfbd816dede2015bb09fcba13492ba10a54c6"
+    },
+    "video": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "skillPath": "skills/video/SKILL.md",
+      "computedHash": "3d2013bc16792718428b3610f49a6fe7b63cfd47dd8b3bc84af8d244d0f85ef5"
     },
     "vision-sft": {
       "source": "wshobson/agents",
