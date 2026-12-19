@@ -11,7 +11,7 @@ Both launchers use the paths of the `.deb` packages: `/usr/bin/discord` and `/op
 
 `--start-in-tray` also turns on the Signal tray icon for that session, whatever the tray option in the Signal settings is. When you close the window, Signal then stays in the tray.
 
-Do not turn on the "Open Discord" startup option in the Discord settings. Discord then writes its own `discord-stable.desktop` file, and Discord starts twice.
+Keep Discord's startup options managed here. Changing them in Discord can replace the linked launcher's `Exec` line and remove `--start-minimized`, or create a separate `discord-stable.desktop` file that starts Discord twice.
 
 The Cryptomator launcher has its own entry; see [storage](../storage/README.md#cryptomator-vault).
 
