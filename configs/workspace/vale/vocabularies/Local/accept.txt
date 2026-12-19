@@ -51,3 +51,5 @@ Avahi
 Kodi
 Unsplash
 unsplash-wallpaper
+Ardian
+Pranomo

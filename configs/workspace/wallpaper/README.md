@@ -2,10 +2,12 @@
 
 `current.jpg` is the single GNOME wallpaper. Each update replaces this file. Verified free photos can be tracked in Git; Unsplash+ photos stay local and Git-ignored. The photo has its own licence, separate from the repository's MIT licence.
 
-* Source: [Red Neon Motel Lights at Night](https://unsplash.com/photos/person-looking-at-neon-motel-sign-Z125T1fRntY).
-* Photographer: [William Corbett](https://unsplash.com/@channelraven).
-* Licence: [Unsplash License](https://unsplash.com/license).
-* Image: 1920 × 1080 JPEG, quality 90 before the commit image hook, with a centre crop.
+* Source: [Abstract green and yellow organic shapes](https://unsplash.com/photos/abstract-green-and-yellow-organic-shapes-bQlPxeD7Id4).
+* Photographer: [Ardian Pranomo](https://unsplash.com/@ardianpranomo).
+* Licence: [Unsplash+ License](https://unsplash.com/plus/license).
+* Image: 1920 × 1080 JPEG, quality 90, resized from the 5120 × 2880 original without cropping.
+* Applied: 19 December 2026, from the existing subscription download supplied by Patrick.
+* Storage: `current.jpg` stays on this workstation and is excluded from Git. The previous free photo remains only in Git history.
 
 Use [`/unsplash-wallpaper URL`](../../../.agents/skills/unsplash-wallpaper/SKILL.md) to download, crop, replace, apply, and commit a photo. The skill checks the live monitor size before preparing the image. It sets both light and dark GNOME backgrounds directly to this repository file and refreshes the fixed URI. Run it in the live GNOME session; no Dotbot run is required.
 
