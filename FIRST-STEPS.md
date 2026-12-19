@@ -113,7 +113,7 @@ nvm install 26
 
 ## 7. Dotfiles
 
-1. Run the `dotfiles` helper. The current configuration runs the main, protected, and AI profiles in that order. It can replace existing files and directories. The AI profile also restores and links tracked third-party skills.
+1. Before the first full run, prepare the AI checkout and its selected sources as described in [AI tooling selection](configs/ai-tooling/README.md). Load Node.js on PATH. Then run the `dotfiles` helper. The current configuration runs the main, protected, and AI profiles in that order. It can replace existing files and directories. The AI profile also restores and links tracked third-party skills.
 
    ```bash
    bash bashrc/helpers/dotfiles
@@ -132,14 +132,18 @@ nvm install 26
 
 ## 8. Agent tools
 
-1. Clone the skillwerk repository, then run `skillz` to link its skills for Claude, Codex, and other agents:
+The full Dotbot run uses the [machine profile](configs/ai-tooling/README.md). Before that run, clone `ai-tooling` and skillwerk beside dotfiles, check out the approved AI tooling revision, and run `npm ci` in ai-tooling. Only Anansi currently has an agreed profile.
 
-   ```bash
-   git clone git@github.com:davidsneighbour/skillwerk.git ~/github.com/davidsneighbour/skillwerk
-   skillz
-   ```
+```bash
+git clone git@github.com:davidsneighbour/ai-tooling.git ~/github.com/davidsneighbour/ai-tooling
+git clone git@github.com:davidsneighbour/skillwerk.git ~/github.com/davidsneighbour/skillwerk
+cd ~/github.com/davidsneighbour/ai-tooling
+npm ci
+./install.sh --profile "$HOME/.dotfiles/configs/ai-tooling/profiles/anansi.json" --dry-run
+./install.sh --profile "$HOME/.dotfiles/configs/ai-tooling/profiles/anansi.json" --yes
+```
 
-2. Install the Codex CLI for the active Node.js version with `npm install -g @openai/codex@latest`. Check it with `codex --version`.
+Check `codex --version`. After changing the nvm runtime, run `codex-update` to restore the committed version. To relink only maintained skills, run `skillz --profile "$HOME/.dotfiles/configs/ai-tooling/profiles/anansi.json" --yes`.
 
 ## 9. Docker
 

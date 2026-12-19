@@ -1,5 +1,1 @@
-#!/usr/bin/env -S node --experimental-strip-types
-
-import { main } from "./src/cli.ts";
-
-process.exitCode = await main();
+../../../../ai-tooling/bashrc/helpers/ai-usage/ai-usage.ts

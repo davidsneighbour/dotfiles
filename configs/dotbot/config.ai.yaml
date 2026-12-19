@@ -24,24 +24,13 @@
       path: ${HOME}/github.com/davidsneighbour/dotfiles-protected/ai-configs/claude/settings.json
     ~/.codex/config.toml:
       path: ${HOME}/github.com/davidsneighbour/dotfiles-protected/ai-configs/codex/config.toml
-    # assistant setup
-    ~/.claude/CLAUDE.md:
-      path: configs/agents/global-agents-instructions.md
-    ~/.codex/AGENTS.md:
-      path: configs/agents/global-agents-instructions.md
-    # Topic-specific global instructions, read on demand through the router
-    # table in global-agents-instructions.md.
-    ~/.config/agents/instructions:
-      path: configs/agents/instructions
-
-# Third-party agent skills: restore the skills recorded in
-# configs/agents/skills-lock.json (never updates them) and link them into
-# ~/.claude/skills and ~/.codex/skills. Unmanaged skills stay untouched. A
-# missing Node.js/npx, a failed restore, or a name conflict fails this step.
-# See configs/agents/README.md.
+# Shared instructions and skill links belong to the standalone installer.
 - shell:
-    - description: Restore tracked third-party agent skills and link them for Claude Code and Codex
-      command: /bin/bash configs/agents/install-skills.sh --install --yes
+    - description: Install selected standalone AI tooling
+      command: >-
+        /bin/bash "${HOME}/github.com/davidsneighbour/ai-tooling/install.sh"
+        --profile "${HOME}/.dotfiles/configs/ai-tooling/profiles/$(hostname).json"
+        --yes
       stdin: false
       stdout: true
       stderr: true

@@ -1,3 +1,1 @@
-Codex usage status
-5-hour limit: 23% used
-weekly limit: 64% used
+../../../../../../../ai-tooling/bashrc/helpers/ai-usage/tests/fixtures/codex/status.txt

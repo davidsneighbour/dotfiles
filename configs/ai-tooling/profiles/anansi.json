@@ -1,0 +1,6 @@
+{
+  "instructions": true,
+  "thirdPartySkills": true,
+  "maintainedSkills": true,
+  "tools": ["codex"]
+}
