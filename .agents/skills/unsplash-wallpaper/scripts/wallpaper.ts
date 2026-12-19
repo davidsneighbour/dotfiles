@@ -7,6 +7,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import sharp from "sharp";
+import { renderWallpaper } from "./wallpaper-image.ts";
 
 const root = fileURLToPath(new URL("../../../../", import.meta.url));
 const target = path.join(root, "configs/workspace/wallpaper/current.jpg");
@@ -74,22 +75,13 @@ async function main(): Promise<void> {
   const temporary = `${target}.${process.pid}.tmp`;
   try {
     if (values.input) {
-      const image = await sharp(values.input).rotate().toBuffer();
-      const metadata = await sharp(image).metadata();
-      if (
-        !metadata.width ||
-        !metadata.height ||
-        metadata.width < width ||
-        metadata.height < height
-      ) {
-        throw new Error(
-          "The source is smaller than the target. Download a larger image; do not upscale.",
-        );
-      }
-      await sharp(image)
-        .resize(width, height, { fit: "cover", position: values.position })
-        .jpeg({ quality: 90, mozjpeg: true })
-        .toFile(temporary);
+      const image = await renderWallpaper(
+        values.input,
+        width,
+        height,
+        values.position,
+      );
+      await writeFile(temporary, image);
       await rename(temporary, target);
     } else {
       await sharp(target).metadata();
