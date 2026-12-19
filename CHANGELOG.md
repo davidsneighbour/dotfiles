@@ -188,7 +188,7 @@
 * **backup:** use current workstation paths ([240b9df](https://github.com/davidsneighbour/dotfiles/commit/240b9dfc415c0db90f0cee042115052c04cb062c))
 * **bashrc:** initialise Starship in child shells ([e78689a](https://github.com/davidsneighbour/dotfiles/commit/e78689ab5b4eab30106c662a99990da7f99b55a1))
 * **bashrc:** stop exporting DO_NOT_TRACK and DISABLE_TELEMETRY ([87b428f](https://github.com/davidsneighbour/dotfiles/commit/87b428f00c1dcda2c4dda5639f77620ffc1e494a))
-* move locutus docker setups to anansi ([32bbf83](https://github.com/davidsneighbour/dotfiles/commit/32bbf83f1ed2585f112ce0588d49e5ce9f78954a))
+* move retired workstation docker setups to anansi ([32bbf83](https://github.com/davidsneighbour/dotfiles/commit/32bbf83f1ed2585f112ce0588d49e5ce9f78954a))
 * **ntfy:** use workstation hostname ([288759e](https://github.com/davidsneighbour/dotfiles/commit/288759ef4b657a1d001bdc760a261c2eda5575b8))
 * open workspace on single click ([95f46d8](https://github.com/davidsneighbour/dotfiles/commit/95f46d8a9c9b18d417c0a86a434d3bb79c0209e8))
 * restore workspace picker theme and focus ([cb9fc7b](https://github.com/davidsneighbour/dotfiles/commit/cb9fc7b99b56e6300abbbb7eb1a97deb93063d80))
