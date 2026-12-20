@@ -3,4 +3,20 @@
   // The preset ignores **/scratch/**. Do not set ignorePaths here: it is not
   // mergeable, so a local value replaces the preset's list.
   extends: ["github>davidsneighbour/renovate-config"],
+  // Override both schedules from the shared preset for this repository.
+  schedule: ["at any time"],
+  lockFileMaintenance: {
+    schedule: ["at any time"],
+  },
+  packageRules: [
+    {
+      matchDatasources: ["docker"],
+      minimumReleaseAge: "1 day",
+      // Use exactly 24 hours, without the default extra release-age buffer.
+      minimumReleaseAgeBuffer: null,
+      internalChecksFilter: "strict",
+      // Images without a release timestamp stay pending; do not bypass the delay.
+      minimumReleaseAgeBehaviour: "timestamp-required",
+    },
+  ],
 }
