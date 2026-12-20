@@ -1,5 +1,23 @@
 # Changelog
 
+## [3.9.0](https://github.com/davidsneighbour/dotfiles/compare/v3.8.0...v3.9.0) (2026-12-20)
+
+### Feat
+
+* **workspace:** replace Unsplash wallpaper ([46ce382](https://github.com/davidsneighbour/dotfiles/commit/46ce382f9f3cd7567f908e66c1ef70feb48a151c))
+
+### Fix
+
+* **containers:** update compatible Gotenberg image ([87f4dfe](https://github.com/davidsneighbour/dotfiles/commit/87f4dfe16ecc52e6895c5014cc7cf4b894818907))
+* **containers:** update Paperless stack image pins ([066e9c4](https://github.com/davidsneighbour/dotfiles/commit/066e9c4bc375bf6918b049d622d0b9bdefd919cb))
+* **workspace:** refresh followed sync status continuously ([e3c2648](https://github.com/davidsneighbour/dotfiles/commit/e3c264868e6813c1af44730ae3c1c7013e85f55d))
+* **workspace:** restore Discord tray startup during setup ([efe9a74](https://github.com/davidsneighbour/dotfiles/commit/efe9a745383b6cc89e7ab233ebe2c33f02bee385))
+
+### Build
+
+* **deps:** update budtmo/docker-android:emulator_14.0 docker digest to 777bdf6 ([#666](https://github.com/davidsneighbour/dotfiles/issues/666)) ([506e571](https://github.com/davidsneighbour/dotfiles/commit/506e5719e8496fc109c9c9df007ee44797f38795))
+* **deps:** update docker.io/apache/tika:latest docker digest to 12c38d0 ([#667](https://github.com/davidsneighbour/dotfiles/issues/667)) ([eb75fa1](https://github.com/davidsneighbour/dotfiles/commit/eb75fa1d0dea32cce64b7fdcf25ce9a5e3b21fce))
+
 ## [3.8.0](https://github.com/davidsneighbour/dotfiles/compare/v3.7.0...v3.8.0) (2026-12-20)
 
 ### Feat
