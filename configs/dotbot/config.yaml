@@ -75,6 +75,10 @@
     ~/.fonts: configs/fonts
 
 - shell:
+    - description: Restore Discord startup minimised to the tray
+      command: bash configs/workspace/autostart/fix-discord-launcher.sh --apply
+      stdout: true
+      stderr: true
     - description: Enable the Google Drive mounts and their monitor
       command: systemctl --user daemon-reload && systemctl --user enable --now gdrive-mount@pkollitsch.service gdrive-mount@davidsneighbour.service gdrive-monitor.timer
       stdout: true
