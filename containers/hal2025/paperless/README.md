@@ -7,7 +7,79 @@ This Compose stack runs Paperless with SQLite and the `broker`, `gotenberg`, and
 * The SQLite database and other Paperless data is in the named `data` volume. The `broker` service keeps its data in the named `redisdata` volume.
 * Media files are in `./media`, and export output is in `./export`.
 * Paperless consumes documents from `/mnt/storage/Paperless/consume`. Dotbot links `./consume` to that folder.
-* The [`backup`](backup) helper backs up the stack. The host-specific Dotbot configuration runs it every two hours.
+* The [`backup`](backup) helper creates a verified recovery bundle on the local NVMe drive. The existing host-specific cron job runs it every two hours.
+
+### Ownership
+
+Both `patrick` on HAL2025 and the Paperless container user use UID and GID
+`1000:1000`, as configured by `USERMAP_UID` and `USERMAP_GID` in
+`docker-compose.env`. The data, media, export and consumption directories must
+be writable by that identity. The export and backup directories have mode
+`0700`. Do not change ownership of the Redis volume.
+
+### Create a backup
+
+Run as `patrick`, from any working directory:
+
+```bash
+~/.dotfiles/containers/hal2025/paperless/backup
+```
+
+The script uses Paperless's [document exporter](https://docs.paperless-ngx.com/administration/#document-exporter)
+with fast DEFLATE compression, including originals, archive versions, thumbnails
+and database metadata. It checks the inner ZIP and the recovery bundle before
+publishing `backups/paperless-YYYYMMDDTHHMMSSZ.zip` atomically. No partial
+archive appears under that name. A lock prevents overlapping runs. The script
+logs success or failure to the shared daily log under `paperless/backup`.
+Use `--verbose` for additional exporter diagnostics.
+
+The recovery bundle contains:
+
+* `documents.zip`: the native Paperless export, including the version metadata.
+* `docker-compose.yaml` and `docker-compose.env`: the pinned deployment configuration.
+* `.env`: the actual private deployment settings and secret key.
+* `media/logo/`: the local branding files, if present.
+
+The outer ZIP is stored without recompressing the native ZIP. Both ZIPs are
+unencrypted; the export can contain confidential documents and credentials.
+Keep the backup directory private and each bundle at mode `0600`. Do not
+commit or share them. The old ZIP exports in `export/` are not modified
+except for restricting their permissions.
+
+The script no longer accepts custom service, target, prefix or timestamp
+options because the recovery bundle has a fixed layout and destination.
+It does not remove completed backups. Monitor space until Anansi has a
+verified off-host copy and a retention policy is agreed. The existing schedule
+is unchanged; no Anansi cron job has been installed.
+
+### Recover from a backup
+
+Use a fresh, empty installation with the exact Paperless version recorded in
+the bundle. Never import into the running production database.
+
+1. Extract the outer ZIP into a private directory (set `umask 077` first).
+   Restore the archived Compose files and `.env` (mode `0600`). Review host
+   paths, ports, canonical URLs and network configuration for the recovery host.
+2. Create empty data and media storage, an empty consumption directory and an
+   export directory owned by `1000:1000`. Restore `media/logo/` if included,
+   and copy `documents.zip` into the new installation's `export/` directory.
+3. Start the matching Compose stack with no access to production storage or
+   mail services. Do not create a new administrator or consume documents before
+   importing.
+4. Import the data and verify documents, counts, users, metadata and search:
+
+   ```bash
+   docker compose exec -T webserver document_importer /usr/src/paperless/export/documents.zip --no-progress-bar
+   ```
+
+5. Regenerate API tokens (the native exporter does not include them), check
+   mail settings and workflows before reconnecting external services, and
+   restore the private HTTPS configuration separately if needed.
+
+This is a logical recovery of Paperless, not a disk image. Redis task queues,
+unconsumed inbox files, runtime logs, derived caches and the host proxy settings
+are not part of the export. Search is rebuilt by the importer. Allow pending
+ingestion to finish before a planned migration.
 
 The images are pinned by digest, and `docker compose pull` fetches only the pinned digest. Merge the Renovate pull request and pull the repository before you run [`update.sh`](update.sh).
 

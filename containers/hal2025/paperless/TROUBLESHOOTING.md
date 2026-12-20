@@ -1,3 +1,17 @@
-## Data export is failing
+# Data export is failing
 
-Sometimes the file rights on the NFS are borked. In that case create the export symlink via `dotbot hal2025`, then delete the folder on the external drive, then run `backup` and the folder is recreated with proper file rights. Doing that manually for some reason fails.
+Run the [backup helper](backup) as `patrick` on HAL2025 with `--verbose`.
+It resolves its own Compose directory, so cron does not depend on a working
+directory. Check the shared daily log for `paperless/backup`.
+
+Check the mapped identity and storage permissions:
+
+```bash
+docker compose exec -T webserver id paperless
+docker compose exec -T --user 1000:1000 webserver stat -c '%a %u:%g %n' /usr/src/paperless/data /usr/src/paperless/media /usr/src/paperless/export /usr/src/paperless/consume
+```
+
+The mapped user must be able to write to all four directories. Do not delete
+existing data or exports to work around a permissions issue. The ZIP exporter
+does not accept `--compare-checksums`; that flag is for directory exports only.
+See the [backup and recovery procedure](README.md#create-a-backup).

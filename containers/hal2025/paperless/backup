@@ -1,81 +1,110 @@
 #!/bin/bash
 set -euo pipefail
+umask 077
 
-SCRIPT_NAME="$(basename "$0")"
+usage() {
+  cat <<'HELP'
+Usage: backup [options]
 
-print_help() {
-  cat <<EOF
-Usage: ${SCRIPT_NAME} [options]
+Create a private, verified Paperless recovery ZIP in the local backups directory.
+Run on the Docker host as the user mapped to Paperless (1000:1000).
 
 Options:
-  --service <name>       Docker Compose service name (default: webserver)
-  --target <path>        Export target path inside the container (default: ../export)
-  --prefix <string>      Zip filename prefix (default: paperless)
-  --timestamp <format>   date format (default: %Y%m%d-%H%M)
-  --no-progress-bar      Disable progress bar
-  --verbose              Print the generated docker command
-  --help                 Show this help and exit
-
-Result:
-  Creates: <prefix>-<timestamp>.zip
-  Example: paperless-20260126-0512.zip
-EOF
+  --verbose          Show exporter diagnostics.
+  --no-progress-bar  Accepted for compatibility; progress is always disabled.
+  --help             Show this help and exit.
+HELP
 }
 
-run_export() {
-  local service="webserver"
-  local target="../export"
-  local prefix="paperless"
-  local ts_format="%Y%m%d-%H%M"
-  local no_progress_bar="false"
-  local verbose="false"
+verbose=false
+for argument in "$@"; do
+  case "${argument}" in
+    --help) usage; exit 0 ;;
+    --verbose) verbose=true ;;
+    --no-progress-bar) ;;
+    *) printf 'Unknown option: %s\n' "${argument}" >&2; usage >&2; exit 2 ;;
+  esac
+done
 
-  while [[ $# -gt 0 ]]; do
-    case "$1" in
-      --service) service="${2:-}"; shift 2 ;;
-      --target) target="${2:-}"; shift 2 ;;
-      --prefix) prefix="${2:-}"; shift 2 ;;
-      --timestamp) ts_format="${2:-}"; shift 2 ;;
-      --no-progress-bar) no_progress_bar="true"; shift ;;
-      --verbose) verbose="true"; shift ;;
-      --help) print_help; return 0 ;;
-      *)
-        echo "Error: Unknown option '$1'" >&2
-        echo >&2
-        print_help >&2
-        return 2
-        ;;
-    esac
-  done
+SCRIPT_DIR="$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+REPO_ROOT="$(CDPATH='' cd -- "${SCRIPT_DIR}/../../.." && pwd -P)"
+for library in dnb-core-colors dnb-core-log dnb-core-ui-theme dnb-core-ui; do
+  # shellcheck disable=SC1090
+  source "${REPO_ROOT}/bashrc/lib/00-core/${library}.bash"
+done
+export DNB_LOG_SLUG='paperless/backup'
 
-  local stamp
-  stamp="$(date +"${ts_format}")"
-
-  local zip_name
-  zip_name="${prefix}-${stamp}"
-
-  local -a cmd=(
-    docker compose exec -T "${service}"
-    document_exporter "${target}"
-    --compare-checksums
-    --zip
-    --zip-name "${zip_name}"
-  )
-
-  if [[ "${no_progress_bar}" == "true" ]]; then
-    cmd+=(--no-progress-bar)
-  fi
-
-  if [[ "${verbose}" == "true" ]]; then
-    printf "Running: "
-    printf "%q " "${cmd[@]}"
-    printf "\n"
-  fi
-
-  "${cmd[@]}"
-  printf "Created export: %s/%s\n" "${target}" "${zip_name}"
-}
-
-if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
-  run_export "$@"
+cd -- "${SCRIPT_DIR}"
+if [[ "$(id -u):$(id -g)" != '1000:1000' ]]; then
+  dnb_ui_error 'Run the backup as the mapped Paperless user (1000:1000).'
+  exit 1
 fi
+for dependency in docker flock zip unzip; do
+  if ! command -v "${dependency}" >/dev/null 2>&1; then
+    dnb_ui_error "Required command is missing: ${dependency}"
+    exit 1
+  fi
+done
+if [[ ! -f .env || ! -r .env ]]; then
+  dnb_ui_error 'The private .env is missing or unreadable; cannot create a recovery bundle.'
+  exit 1
+fi
+
+install -d -m 0700 backups export
+exec 9>backups/.lock
+if ! flock -n 9; then
+  dnb_ui_warning 'Another Paperless backup is already running; skipping.'
+  exit 0
+fi
+
+stage=''
+bundle=''
+cleanup() {
+  local status=$?
+  if [[ -n "${stage}" ]]; then rm -rf -- "${stage}"; fi
+  if [[ -n "${bundle}" ]]; then rm -rf -- "${bundle}"; fi
+  if (( status != 0 )); then
+    dnb_ui_error "Paperless backup failed (exit ${status}); existing backups were preserved."
+  fi
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+dnb_ui_info 'Creating a Paperless recovery bundle.'
+docker compose config --quiet
+stage="$(mktemp -d "${SCRIPT_DIR}/export/.backup.XXXXXXXX")"
+bundle="$(mktemp -d "${SCRIPT_DIR}/backups/.backup.XXXXXXXX")"
+stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+name="paperless-${stamp}.zip"
+# ZIP exports are complete, not incremental. Use fast, broadly compatible
+# compression because the originals and archives are mostly already compressed.
+command=(docker compose exec -T webserver document_exporter
+  "/usr/src/paperless/export/${stage##*/}" --zip --zip-name documents
+  --zip-compression deflated --zip-compression-level 1 --no-progress-bar)
+if [[ "${verbose}" == false ]]; then command+=(--verbosity 0); fi
+"${command[@]}"
+unzip -tq "${stage}/documents.zip" >/dev/null
+unzip -p "${stage}/documents.zip" manifest.json >/dev/null
+unzip -p "${stage}/documents.zip" metadata.json >/dev/null
+
+# Include deployment secrets and the exact pinned Compose configuration.
+# Keep the bundle outside the container's export bind mount.
+mv -- "${stage}/documents.zip" "${bundle}/documents.zip"
+cp -- .env docker-compose.env docker-compose.yaml "${bundle}/"
+if [[ -d media/logo ]]; then
+  mkdir -p -- "${bundle}/media"
+  cp -R -- media/logo "${bundle}/media/"
+fi
+(
+  cd -- "${bundle}"
+  entries=(documents.zip .env docker-compose.env docker-compose.yaml)
+  if [[ -d media/logo ]]; then entries+=(media/logo); fi
+  zip -q -0 -r "${name}" "${entries[@]}"
+)
+chmod 0600 "${bundle}/${name}"
+unzip -tq "${bundle}/${name}" >/dev/null
+# Publish atomically, refusing to overwrite any previous backup.
+ln -- "${bundle}/${name}" "${SCRIPT_DIR}/backups/${name}"
+dnb_ui_success "Verified Paperless backup: ${name}"
+printf '%s\n' "${SCRIPT_DIR}/backups/${name}"

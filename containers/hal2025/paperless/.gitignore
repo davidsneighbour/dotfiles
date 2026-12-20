@@ -3,3 +3,6 @@ consume
 export
 media/documents
 media/media.lock
+
+/backups/
+/backup-export/

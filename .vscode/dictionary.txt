@@ -12,6 +12,7 @@ biomejs
 bordercolor
 bspwm
 budtmo
+CDPATH
 codepoint
 codepoints
 color
@@ -80,6 +81,7 @@ journalctl
 jsonnet
 jsonnetfmt
 Kando
+keyauthenticated
 keybinding
 keysym
 Kollitsch
@@ -94,6 +96,7 @@ lockscreen
 LOGLEVEL
 lucide
 mainbox
+mainrepo
 metube
 minimatch
 mkcert
@@ -118,6 +121,7 @@ openpencil
 openwebui
 orientalandbeyond
 Pango
+passwordless
 penpot
 pipefail
 pixelsize
@@ -133,6 +137,7 @@ Recordly
 recursivebrowser
 remarkignore
 remarkrc
+repoimage
 rofi
 roleplay
 rustup
@@ -159,11 +164,11 @@ stirlingtools
 subl
 sugarcoating
 sxhkd
+Takeout
 thailandiatour
 thailandiaviaggi
 thaitour
 thaiviaggi
-Takeout
 thunar
 Thunar
 timezone
@@ -174,9 +179,9 @@ undici
 updatestartuptty
 valkey
 Varlock
-Vocab
 vendored
 vite
+Vocab
 vulns
 webui
 windowcd
@@ -195,6 +200,3 @@ Xsettings
 xwininfo
 yarnpkg
 zseven
-mainrepo
-repoimage
-CDPATH
