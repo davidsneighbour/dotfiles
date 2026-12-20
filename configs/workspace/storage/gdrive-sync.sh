@@ -19,6 +19,8 @@ REPO_ROOT="$(cd "${SCRIPT_PATH%/*}/../../.." >/dev/null && pwd)"
 source "${REPO_ROOT}/bashrc/lib/00-core/dnb-core-colors.bash"
 # shellcheck source=bashrc/lib/00-core/dnb-core-log.bash
 source "${REPO_ROOT}/bashrc/lib/00-core/dnb-core-log.bash"
+# shellcheck source=bashrc/lib/00-core/dnb-core-ui-theme.bash
+source "${REPO_ROOT}/bashrc/lib/00-core/dnb-core-ui-theme.bash"
 # shellcheck source=bashrc/lib/00-core/dnb-core-ui.bash
 source "${REPO_ROOT}/bashrc/lib/00-core/dnb-core-ui.bash"
 # check_mount_responds
@@ -46,10 +48,11 @@ FIFO="${STATE_DIR}/rclone.fifo"
 
 # --log-format '' removes the rclone timestamp; dnb_log adds its own.
 # Progress is logged every 10 minutes, also without --verbose.
+STATS_INTERVAL=600
 RCLONE_OPTS=(
   --fast-list
   --log-format ''
-  --stats 10m --stats-one-line --stats-log-level NOTICE
+  --stats "${STATS_INTERVAL}s" --stats-one-line --stats-log-level NOTICE
   --contimeout 60s --timeout 5m
   --retries 3 --low-level-retries 10
 )
@@ -63,6 +66,7 @@ STATS_PATTERN='^NOTICE: +[0-9.]+ [A-Za-z]+ / [0-9.]+ [A-Za-z]+, (-|[0-9]+%),'
 
 ACTION=''
 VERBOSE=0
+FOLLOW=0
 # 1 when rclone logs every file: with --verbose, and until the first success.
 VERBOSE_RCLONE=0
 RCLONE_PID=''
@@ -75,7 +79,7 @@ LAST_STATS=''
 
 usage() {
   cat <<EOF
-Usage: ${SCRIPT_PATH##*/} <action> [--verbose]
+Usage: ${SCRIPT_PATH##*/} <action> [--follow] [--verbose]
 
 Description:
   Mirror the read-only rclone remote ${REMOTE} into ${TARGET_DIR}.
@@ -89,13 +93,15 @@ Options:
   --restart    Stop the running sync, then start it in the background.
   --stop       Stop the running sync.
   --status     Show the running sync, its progress, and the last result.
+  --follow     With --status, watch for changes until Ctrl+C.
+               Show a minute countdown to the next expected progress report.
   --verbose    Log every file (rclone -v) and show rclone output here.
                Until one sync has finished without errors, every sync does this.
   -h, --help   Show this help.
 
 Examples:
   gdrive-sync --start
-  gdrive-sync --status
+  gdrive-sync --status --follow
   gdrive-sync --restart --verbose
 
 Logs:
@@ -115,6 +121,14 @@ set_action() {
 }
 
 parse_args() {
+  # Help remains safe even when combined with invalid options.
+  local arg
+  for arg in "$@"; do
+    if [[ "${arg}" == --help || "${arg}" == -h ]]; then
+      usage
+      exit 0
+    fi
+  done
   if [[ "${#}" -eq 0 ]]; then
     usage
     exit 0
@@ -123,10 +137,7 @@ parse_args() {
     case "${1}" in
     --run | --start | --restart | --stop | --status) set_action "${1#--}" ;;
     --verbose) VERBOSE=1 ;;
-    --help | -h)
-      usage
-      exit 0
-      ;;
+    --follow) FOLLOW=1 ;;
     *)
       dnb_ui_error "Unknown option: ${1}"
       usage >&2
@@ -137,6 +148,11 @@ parse_args() {
   done
   if [[ -z "${ACTION}" ]]; then
     dnb_ui_error "Give an action: --run, --start, --restart, --stop, or --status."
+    usage >&2
+    exit 2
+  fi
+  if [[ "${FOLLOW}" -eq 1 && "${ACTION}" != status ]]; then
+    dnb_ui_error "Use --follow with --status."
     usage >&2
     exit 2
   fi
@@ -508,6 +524,53 @@ print_status() {
   printf 'rclone log:   %s\n' "$(DNB_LOG_SUFFIX="${LOG_SUFFIX}" dnb_log_file)"
 }
 
+# The countdown is an estimate of rclone's next report, not a sync ETA.
+# Poll each second, but print only changed snapshots and countdown minutes.
+follow_status() {
+  local previous_status=''
+  local previous_countdown=''
+  local status
+  local countdown
+  local started
+  local reported
+  local remaining
+
+  trap 'exit 130' INT
+  trap 'exit 143' TERM HUP
+  dnb_ui_subheading "Watching Google Drive sync. Press Ctrl+C to stop watching."
+  while :; do
+    status="$(print_status)"
+    if [[ "${status}" != "${previous_status}" ]]; then
+      printf '%s\n' "${status}"
+      previous_status="${status}"
+      previous_countdown=''
+    fi
+
+    countdown=''
+    if running_pid >/dev/null && [[ "${STATS_INTERVAL}" -gt 60 ]]; then
+      started="$(state_value "${PID_FILE}" started)"
+      reported="$(state_value "${PROGRESS_FILE}" time)"
+      # Ignore progress left by an earlier run, including during preflight.
+      if [[ "${started}" =~ ^[0-9]+$ ]]; then
+        if [[ ! "${reported}" =~ ^[0-9]+$ ]] || ((reported < started)); then
+          reported="${started}"
+        fi
+        remaining=$((reported + STATS_INTERVAL - $(date +%s)))
+        if [[ "${remaining}" -gt 0 ]]; then
+          countdown="Next progress report expected in $(((remaining + 59) / 60)) minute(s)."
+        else
+          countdown='Waiting for the next progress report from rclone.'
+        fi
+      fi
+    fi
+    if [[ -n "${countdown}" && "${countdown}" != "${previous_countdown}" ]]; then
+      dnb_ui_subheading "${countdown}"
+    fi
+    previous_countdown="${countdown}"
+    sleep 1
+  done
+}
+
 main() {
   parse_args "$@"
   case "${ACTION}" in
@@ -518,7 +581,13 @@ main() {
     start_background
     ;;
   stop) stop_sync ;;
-  status) print_status ;;
+  status)
+    if [[ "${FOLLOW}" -eq 1 ]]; then
+      follow_status
+    else
+      print_status
+    fi
+    ;;
   *)
     dnb_ui_error "Unknown action: ${ACTION}"
     return 2

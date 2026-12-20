@@ -59,11 +59,14 @@ The [`gdrive-sync`](../../../bin/gdrive-sync) wrapper is available on `PATH`. Wi
 | --- | --- |
 | `gdrive-sync --start` | Start the sync in the background and return. Closing the terminal does not stop it. Use this for the first sync, which takes hours or days. |
 | `gdrive-sync --status` | Show whether a sync runs, its last progress line, the last result, and the rclone logfile. |
+| `gdrive-sync --status --follow` | Show the current status, then show changes until Ctrl+C. |
 | `gdrive-sync --stop` | Stop the running sync. rclone removes its unfinished `.partial` files. |
 | `gdrive-sync --restart` | Stop the running sync, then start it in the background. |
 | `gdrive-sync --run` | Run the sync in this terminal and wait for its end. Ctrl+C stops it. The cronjob uses this. |
 
 Only one sync runs at a time (lock in `~/.local/state/gdrive-sync/`). `--run` and `--start` while a sync runs report the running sync (PID and start time), start nothing, and exit with status 0. Only `--restart` and `--stop` stop a running sync. A stopped or failed sync is not lost: the next sync skips the files that are already complete.
+
+Follow mode checks the saved state every second and prints a new status when it changes. While a sync runs, it shows an estimated countdown in minutes to the next rclone progress report, based on the last report or the sync start time. The report period is 10 minutes. When a report is overdue, it shows a waiting message. Ctrl+C ends the watcher.
 
 ### Schedule
 
