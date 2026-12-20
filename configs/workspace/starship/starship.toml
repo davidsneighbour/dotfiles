@@ -9,6 +9,8 @@ add_newline = true
 # A continuation prompt that displays two filled-in arrows
 continuation_prompt = '➜ '
 
+command_timeout = 5000
+
 # Replace the '❯' symbol in the prompt with '➜'
 [character]
 success_symbol = '[➜](bold green)'
@@ -46,6 +48,7 @@ when = "sudo -vn &>/dev/null"
 [custom.git_status]
 # Dots use 24-bit escapes for the Nosferatu red, yellow, and green from
 # [palettes.nosferatu]; Starship does not apply palette names to $output.
+
 command = '''
 git_status=$(git status --porcelain)
 # Untracked or Deleted (unstaged) files - Red
