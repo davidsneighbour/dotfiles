@@ -1,3 +1,4 @@
+anansi
 APIKEY
 aptget
 automount
@@ -63,6 +64,8 @@ Graphviz
 greensock
 gsap
 guake
+hal2025
+hal2026
 handoff
 hideemptyprojects
 hono
@@ -91,6 +94,7 @@ lockscreen
 LOGLEVEL
 lucide
 mainbox
+metube
 minimatch
 mkcert
 mktemp
