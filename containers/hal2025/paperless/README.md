@@ -11,6 +11,8 @@ This Compose stack runs Paperless with SQLite and the `broker`, `gotenberg`, and
 
 The images are pinned by digest, and `docker compose pull` fetches only the pinned digest. Merge the Renovate pull request and pull the repository before you run [`update.sh`](update.sh).
 
+Gotenberg stays on 8.40.0, the latest compatible version verified on 21 December 2026. Paperless 3.6.2 locks its Gotenberg client to version 1.0.0 and ships a Gotenberg 8 Compose configuration. [Gotenberg 9 changes the conversion API](https://github.com/gotenberg/gotenberg/releases/tag/v9.0.0); verify Paperless client support before upgrading to that major version.
+
 ## Private HTTPS
 
 Run [`https.sh`](https.sh) on HAL2025 to configure trusted HTTPS and check the result:
