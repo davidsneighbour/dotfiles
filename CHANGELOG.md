@@ -1,5 +1,44 @@
 # Changelog
 
+## [3.8.0](https://github.com/davidsneighbour/dotfiles/compare/v3.7.0...v3.8.0) (2026-12-20)
+
+### Feat
+
+* **agents:** use independent AI tooling installer ([22c897d](https://github.com/davidsneighbour/dotfiles/commit/22c897d67a536095ed11ee15d06b6862981550a7))
+* **workspace:** add Tasks to the Argos work menu ([d47b9db](https://github.com/davidsneighbour/dotfiles/commit/d47b9db8f52875321d6b414f7869748ae560764e))
+* **workspace:** add Unsplash wallpaper skill and apply motel photo ([38b421c](https://github.com/davidsneighbour/dotfiles/commit/38b421c7e085b130f0334fc8f480fd447b2a5959))
+* **workspace:** centre window in Unsplash wallpaper ([a454099](https://github.com/davidsneighbour/dotfiles/commit/a454099cccc296661af37da8115e42de63ff199c))
+* **workspace:** follow Google Drive sync status ([ef8333f](https://github.com/davidsneighbour/dotfiles/commit/ef8333f2f25fdf7b2a0ff3afa8b356a7ea8e4a03))
+* **workspace:** replace wallpaper with local Unsplash+ photo ([fbe50f5](https://github.com/davidsneighbour/dotfiles/commit/fbe50f542ed29bc98d59068e3a5b14c27441cfc5))
+* **workspace:** report Google Drive sync differences and errors ([96067aa](https://github.com/davidsneighbour/dotfiles/commit/96067aaea35c66211a6861b30d6bebd04f398f31))
+
+### Fix
+
+* **dotbot:** add taskbar icon saturation setting ([5be2f52](https://github.com/davidsneighbour/dotfiles/commit/5be2f52042bf7375d46fbc351624f76fecbcf3f2))
+* **nanny:** preserve the current package version ([0b6e854](https://github.com/davidsneighbour/dotfiles/commit/0b6e8543999c45e9f309a58086cc81910010bdd3))
+* **workspace:** encode wallpaper once and bound image diagnostics ([90d91ae](https://github.com/davidsneighbour/dotfiles/commit/90d91ae2f45068485e00e343f7ccab13277e91b6))
+* **workspace:** start Discord minimised at login ([491b19a](https://github.com/davidsneighbour/dotfiles/commit/491b19aef169cdd283e7f58ec70836d9b78aa105))
+* **workspace:** support authorised Unsplash Plus wallpaper downloads ([c6f13f5](https://github.com/davidsneighbour/dotfiles/commit/c6f13f58145a60db276157738f44aa8ef07a3c25))
+
+### Docs
+
+* **agents:** require hash comparison for wallpaper image checks ([0379728](https://github.com/davidsneighbour/dotfiles/commit/0379728b17116c6d578e03b3378e02439abc3096))
+* **general:** record current machines and legacy policy ([fcd4f78](https://github.com/davidsneighbour/dotfiles/commit/fcd4f780fba2b5838d8af654ccd282ab95c44b9b))
+
+### Build
+
+* **deps:** update dependencies ([f32cfce](https://github.com/davidsneighbour/dotfiles/commit/f32cfce5231df2389afefa83115ad8ba2694c96e))
+* **nanny:** sync the TypeScript fragment version ([432f60b](https://github.com/davidsneighbour/dotfiles/commit/432f60b04a777c36073ba13f8573622434d59320))
+
+### Chore
+
+* **agents:** refresh skill lock hashes ([d61b40a](https://github.com/davidsneighbour/dotfiles/commit/d61b40a1007cf585558d3c45dffdd4aa01708237))
+* **agents:** track 2 skills from latent-spaces/brag ([ce5bb30](https://github.com/davidsneighbour/dotfiles/commit/ce5bb30bf42eb778d84ad272d4ff30848dea63ca))
+* **agents:** track 23 skills from emilkowalski/skills ([7a270da](https://github.com/davidsneighbour/dotfiles/commit/7a270da3d2300fb18634b5553a3e5507e84187b4))
+* **agents:** track 53 skills from coreyhaines31/marketingskills ([d087843](https://github.com/davidsneighbour/dotfiles/commit/d0878439f5cd2875d3159142c4ce244e0e58eb57))
+* **agents:** track the antialgorithm skill ([64227fc](https://github.com/davidsneighbour/dotfiles/commit/64227fc57d8a6c79c8e225ab44a4107c73e23659))
+* **agents:** track the prompt-master skill ([5640900](https://github.com/davidsneighbour/dotfiles/commit/5640900c20f2e753b20e5aee261bd753cbaf07c9))
+
 ## [3.7.0](https://github.com/davidsneighbour/dotfiles/compare/v3.6.0...v3.7.0) (2026-12-18)
 
 ### Feat
