@@ -59,7 +59,7 @@ The [`gdrive-sync`](../../../bin/gdrive-sync) wrapper is available on `PATH`. Wi
 | --- | --- |
 | `gdrive-sync --start` | Start the sync in the background and return. Closing the terminal does not stop it. Use this for the first sync, which takes hours or days. |
 | `gdrive-sync --status` | Show whether a sync runs, its last progress line, the last result, and the rclone logfile. |
-| `gdrive-sync --status --follow` | Show the current status, then show changes until Ctrl+C. |
+| `gdrive-sync --status --follow` | Refresh the current status every five seconds until Ctrl+C, including while idle. |
 | `gdrive-sync --check` | Compare Google Drive with the local folder and show matching, missing, different, and unreadable file counts. |
 | `gdrive-sync --diff` | Run the same comparison and also list paths for missing, different, or unreadable files. |
 | `gdrive-sync --last-errors` | Show errors, warnings, and notices from the last completed sync, with repeated messages counted together. |
@@ -69,7 +69,7 @@ The [`gdrive-sync`](../../../bin/gdrive-sync) wrapper is available on `PATH`. Wi
 
 Only one sync runs at a time (lock in `~/.local/state/gdrive-sync/`). `--run` and `--start` while a sync runs report the running sync (PID and start time), start nothing, and exit with status 0. Only `--restart` and `--stop` stop a running sync. A stopped or failed sync is not lost: the next sync skips the files that are already complete.
 
-Follow mode checks the saved state every second and prints a new status when it changes. While a sync runs, it shows an estimated countdown in minutes to the next rclone progress report, based on the last report or the sync start time. The report period is 10 minutes. When a report is overdue, it shows a waiting message. Ctrl+C ends the watcher.
+Follow mode prints a fresh status with an update timestamp every five seconds, including when the saved state is unchanged or no sync is running. While a sync runs, each refresh shows an estimated countdown in minutes and seconds to the next rclone progress report, based on the last report or the sync start time. rclone writes progress every 10 minutes, so several display refreshes can show the same saved progress. When a report is overdue, the watcher shows a waiting message. Ctrl+C ends the watcher.
 
 ### Compare the local copy
 

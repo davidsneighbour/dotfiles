@@ -49,6 +49,7 @@ FIFO="${STATE_DIR}/rclone.fifo"
 # --log-format '' removes the rclone timestamp; dnb_log adds its own.
 # Progress is logged every 10 minutes, also without --verbose.
 STATS_INTERVAL=600
+FOLLOW_INTERVAL=5
 RCLONE_OPTS=(
   --fast-list
   --log-format ''
@@ -97,8 +98,8 @@ Options:
   --diff         Compare and also list different, missing, or unreadable files.
   --last-errors  Show errors, warnings, and notices from the last completed run,
                  with a count for each repeated message.
-  --follow       With --status, watch for changes until Ctrl+C.
-                 Show a minute countdown to the next expected progress report.
+  --follow       With --status, refresh every ${FOLLOW_INTERVAL} seconds until Ctrl+C,
+                 including while idle. Show the next expected progress countdown.
   --verbose      Log every file (rclone -v) and show rclone output here.
                  Until one sync has finished without errors, every sync does this.
   -h, --help     Show this help.
@@ -660,29 +661,21 @@ last_errors() {
     awk '{ print; seen = 1 } END { if (!seen) print "No diagnostic messages found in the available logs." }'
 }
 
-# The countdown is an estimate of rclone's next report, not a sync ETA.
-# Poll each second, but print only changed snapshots and countdown minutes.
+# Refresh even when the saved state is unchanged or no sync is running.
+# The countdown estimates when rclone will write its next progress report.
 follow_status() {
-  local previous_status=''
-  local previous_countdown=''
-  local status
-  local countdown
   local started
   local reported
   local remaining
+  local countdown
 
   trap 'exit 130' INT
   trap 'exit 143' TERM HUP
   dnb_ui_subheading "Watching Google Drive sync. Press Ctrl+C to stop watching."
   while :; do
-    status="$(print_status)"
-    if [[ "${status}" != "${previous_status}" ]]; then
-      printf '%s\n' "${status}"
-      previous_status="${status}"
-      previous_countdown=''
-    fi
+    printf '\nUpdated:      %s\n' "$(date '+%F %T')"
+    print_status
 
-    countdown=''
     if running_pid >/dev/null && [[ "${STATS_INTERVAL}" -gt 60 ]]; then
       started="$(state_value "${PID_FILE}" started)"
       reported="$(state_value "${PROGRESS_FILE}" time)"
@@ -693,17 +686,15 @@ follow_status() {
         fi
         remaining=$((reported + STATS_INTERVAL - $(date +%s)))
         if [[ "${remaining}" -gt 0 ]]; then
-          countdown="Next progress report expected in $(((remaining + 59) / 60)) minute(s)."
+          printf -v countdown 'Next progress report expected in %dm %02ds.' \
+            "$((remaining / 60))" "$((remaining % 60))"
         else
           countdown='Waiting for the next progress report from rclone.'
         fi
+        dnb_ui_subheading "${countdown}"
       fi
     fi
-    if [[ -n "${countdown}" && "${countdown}" != "${previous_countdown}" ]]; then
-      dnb_ui_subheading "${countdown}"
-    fi
-    previous_countdown="${countdown}"
-    sleep 1
+    sleep "${FOLLOW_INTERVAL}"
   done
 }
 
