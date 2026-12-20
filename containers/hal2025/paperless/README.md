@@ -17,6 +17,12 @@ Both `patrick` on HAL2025 and the Paperless container user use UID and GID
 be writable by that identity. The export and backup directories have mode
 `0700`. Do not change ownership of the Redis volume.
 
+### LAN consumption share
+
+HAL2025 exports only its local consumption directory to Anansi using NFSv4 over the LAN. Keep `/mnt/storage/Paperless/consume` on the local NVMe filesystem. Do not restore the old reverse mount from Anansi over `/mnt/storage`.
+
+The [NFS server configuration](nfs-server.conf) and [export definition](nfs.exports) are tracked here. See the [Paperless consumption mount guide](../../../configs/workspace/storage/paperless-nfs.md) for both hosts' installation, verification, troubleshooting and legacy mount recovery.
+
 ### Create a backup
 
 Run as `patrick`, from any working directory:

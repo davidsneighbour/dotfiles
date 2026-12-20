@@ -1,0 +1,2 @@
+# Anansi LAN address only; never export the parent storage directory.
+/mnt/storage/Paperless/consume 192.168.1.201(rw,sync,no_subtree_check,root_squash)

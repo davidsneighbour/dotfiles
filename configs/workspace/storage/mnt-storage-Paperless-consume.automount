@@ -1,0 +1,11 @@
+[Unit]
+Description=Automount Paperless consumption directory on HAL2025
+RequiresMountsFor=/mnt/storage
+ConditionPathIsMountPoint=/mnt/storage
+
+[Automount]
+Where=/mnt/storage/Paperless/consume
+TimeoutIdleSec=5min
+
+[Install]
+WantedBy=multi-user.target

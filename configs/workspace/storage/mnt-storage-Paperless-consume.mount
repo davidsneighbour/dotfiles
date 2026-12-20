@@ -1,0 +1,11 @@
+[Unit]
+Description=Paperless consumption directory on HAL2025 (LAN)
+RequiresMountsFor=/mnt/storage
+ConditionPathIsMountPoint=/mnt/storage
+
+[Mount]
+What=192.168.1.21:/mnt/storage/Paperless/consume
+Where=/mnt/storage/Paperless/consume
+Type=nfs
+Options=vers=4.2,proto=tcp,hard,nosuid,nodev,noexec
+TimeoutSec=15s

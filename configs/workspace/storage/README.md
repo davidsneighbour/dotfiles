@@ -163,6 +163,12 @@ Run these steps once, in your own terminal. rclone stores the Dropbox sign-in to
 2. Unpack it into a new, empty folder: `tar -xf vault-YYYY-MM-DD.tar -C <folder>`.
 3. In Cryptomator, add the existing vault from `<folder>/vault.cryptomator`, and unlock it with the vault password or the recovery key. Both are in Enpass, outside the vault and the GNOME keyring.
 
+## Paperless consumption directory
+
+Anansi mounts HAL2025's Paperless inbox over the local network at `/mnt/storage/Paperless/consume`. The existing `~/Downloads/Paperless` symbolic link points to that location.
+
+See the [Paperless consumption mount guide](paperless-nfs.md) for server and client setup, verification, troubleshooting, and the legacy reverse-mount conflict. The tracked [mount](mnt-storage-Paperless-consume.mount) and [automount](mnt-storage-Paperless-consume.automount) units are installed as system services on Anansi.
+
 ## Network share
 
 Samba (SMB) shares the external Storage drive `/mnt/storage` of anansi as `storage`. Linux, Android, Windows, and macOS devices can use it. The definition is [`samba-storage.conf`](samba-storage.conf):

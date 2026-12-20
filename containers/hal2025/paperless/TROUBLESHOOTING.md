@@ -1,4 +1,10 @@
-# Data export is failing
+# Troubleshooting
+
+## Consumption directory is unavailable
+
+See the [Paperless consumption mount guide](../../../configs/workspace/storage/paperless-nfs.md#troubleshooting) for checks on Anansi and HAL2025, including the legacy reverse mount and file ownership.
+
+## Data export is failing
 
 Run the [backup helper](backup) as `patrick` on HAL2025 with `--verbose`.
 It resolves its own Compose directory, so cron does not depend on a working
