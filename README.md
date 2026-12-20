@@ -25,7 +25,7 @@ See the preceding note. If you are still here, then you are interested in how I 
 
 ## Setup and update
 
-Follow [the first steps](FIRST-STEPS.md) to set up a new workstation and to update an existing one.
+Follow [the first steps](FIRST-STEPS.md) to set up a new workstation and to update an existing one. For the Raspberry Pis, follow the [device-specific maintenance guides](configs/devices/raspberry-pi.md) instead.
 
 ## Protected configuration
 

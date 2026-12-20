@@ -1,6 +1,6 @@
-# Device setup archives
+# Devices
 
-This directory stores compressed setup bundles for single devices. Each bundle is used once, when a device is set up or rebuilt, so it is kept as an archive and not as extracted files in the repository.
+This directory records the supported devices and their maintenance procedures. Compressed setup bundles are used when a device is set up or rebuilt, so they are kept as archives rather than extracted files.
 
 ## Machine inventory
 
@@ -10,9 +10,10 @@ Patrick confirmed the following inventory on 19 December 2026. This records the 
 | --- | --- |
 | `anansi` | Main station and current computer. Uses GNOME on Wayland, rather than i3. |
 | `dionysus` | Side station and media computer, running Ubuntu 22.04 LTS on an old Mac. Do not upgrade to a later Ubuntu release. |
-| `hal2025` | Current machine; role and operating system are unspecified. |
-| `hal2026` | Current machine. The setup archive below identifies it as a Raspberry Pi 4. |
-| Two Raspberry Pi computers | Current devices. Their complete hostname mapping is unconfirmed; do not assume these are additional to the named machines. |
+| [`hal2025`](hal2025.md) | Pi 5 infrastructure node, Debian 12, 4 GB RAM, NVMe storage. |
+| [`hal2026`](hal2026.md) | Pi 4 in an Argon ONE V2 case, Debian 13, 8 GB RAM, microSD storage. |
+
+The two Raspberry Pi identities and their hardware were verified on 21 December 2026. Read the [shared Raspberry Pi maintenance guide](raspberry-pi.md) and the relevant machine record before updating either Pi.
 
 ### Legacy installation
 

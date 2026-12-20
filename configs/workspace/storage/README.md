@@ -114,7 +114,7 @@ grep -E 'ERROR|NOTICE' ~/.logs/*-gdrive-sync.log | grep -v ' ETA '
 
 ## Cryptomator vault
 
-Cryptomator unlocks the vault `protected` at login and mounts it with FUSE at `~/.local/share/Cryptomator/mnt/protected`. The encrypted vault folder is `~/.protected/protected/`. `protected/` in this repository is a Git-ignored link to the mount, so the protected Dotbot links (`~/.ssh`, `~/.gnupg`, `~/.env`, and others) point into the vault. Run `system-checkup --check 30-private-vault` to check the mount. The vault cannot hold sockets or hard links: keep sockets in `${XDG_RUNTIME_DIR}`, for example the SSH `ControlPath`.
+On Anansi, Cryptomator unlocks the vault `protected` at login and mounts it with FUSE at `~/.local/share/Cryptomator/mnt/protected`. The encrypted vault folder is `~/.protected/protected/`. `protected/` in this repository is a Git-ignored link to the mount, so the protected Dotbot links (`~/.ssh`, `~/.gnupg`, `~/.env`, and others) point into the vault. Run `system-checkup --check 30-private-vault` to check the mount. For the Raspberry Pi encrypted replicas and their manual unlock and refresh procedures, see [Raspberry Pi maintenance](../../devices/raspberry-pi.md#protected-vault). The vault cannot hold sockets or hard links: keep sockets in `${XDG_RUNTIME_DIR}`, for example the SSH `ControlPath`.
 
 The FUSE adapter of Cryptomator creates every new folder in the vault with the umask of the Cryptomator process, and ignores the mode that the program asks for. The GNOME session umask is `0002`, so new folders get `775`. SSH and GnuPG warn about, or refuse, folders that the group can write to. Both launchers therefore start Cryptomator with umask `077`:
 
