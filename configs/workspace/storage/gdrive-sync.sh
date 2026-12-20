@@ -88,21 +88,42 @@ Description:
   while a sync runs reports that sync and exits without an error.
 
 Options:
-  --run        Run the sync in this terminal and wait for its end (cronjob).
-  --start      Start the sync in the background and return.
-  --restart    Stop the running sync, then start it in the background.
-  --stop       Stop the running sync.
-  --status     Show the running sync, its progress, and the last result.
-  --follow     With --status, watch for changes until Ctrl+C.
-               Show a minute countdown to the next expected progress report.
-  --verbose    Log every file (rclone -v) and show rclone output here.
-               Until one sync has finished without errors, every sync does this.
-  -h, --help   Show this help.
+  --run          Run the sync in this terminal and wait for its end (cronjob).
+  --start        Start the sync in the background and return.
+  --restart      Stop the running sync, then start it in the background.
+  --stop         Stop the running sync.
+  --status       Show the running sync, its progress, and the last result.
+  --check        Compare Google Drive with the local folder and show counts.
+  --diff         Compare and also list different, missing, or unreadable files.
+  --last-errors  Show errors, warnings, and notices from the last completed run,
+                 with a count for each repeated message.
+  --follow       With --status, watch for changes until Ctrl+C.
+                 Show a minute countdown to the next expected progress report.
+  --verbose      Log every file (rclone -v) and show rclone output here.
+                 Until one sync has finished without errors, every sync does this.
+  -h, --help     Show this help.
 
 Examples:
   gdrive-sync --start
   gdrive-sync --status --follow
+  gdrive-sync --check
+  gdrive-sync --diff
+  gdrive-sync --last-errors
   gdrive-sync --restart --verbose
+
+Comparison markers (Google Drive is the source, local is the destination):
+  = path       Matching under rclone's size and available checksum checks.
+  + path       Only on Google Drive; missing locally.
+  - path       Only locally; missing on Google Drive.
+  * path       Present on both sides, but different.
+  ! path       Could not read or check the file.
+  --check shows counts for all markers; --diff also lists +, -, *, and ! paths.
+  Comparisons scan both sides without changing their files. Files without a
+  common checksum have limited content verification. Duplicate names and
+  Google document exports can also limit verification; review diagnostics.
+  A current comparison cannot identify which side changed or deleted a file.
+  Comparison exit status: 0 if rclone finds a match, non-zero for differences,
+  unavailable prerequisites, or errors. A partial report can accompany errors.
 
 Logs:
   rclone output    ~/.logs/YYYYMMDD-${LOG_SUFFIX}.log
@@ -135,7 +156,7 @@ parse_args() {
   fi
   while [[ "${#}" -gt 0 ]]; do
     case "${1}" in
-    --run | --start | --restart | --stop | --status) set_action "${1#--}" ;;
+    --run | --start | --restart | --stop | --status | --check | --diff | --last-errors) set_action "${1#--}" ;;
     --verbose) VERBOSE=1 ;;
     --follow) FOLLOW=1 ;;
     *)
@@ -147,7 +168,7 @@ parse_args() {
     shift
   done
   if [[ -z "${ACTION}" ]]; then
-    dnb_ui_error "Give an action: --run, --start, --restart, --stop, or --status."
+    dnb_ui_error "Give an action listed in --help."
     usage >&2
     exit 2
   fi
@@ -241,11 +262,15 @@ preflight() {
 
 # Make the target folder and make sure that it is on the expected mount.
 prepare_target() {
-  local mount
   mkdir -p -- "${TARGET_DIR}"
+  check_target_mount
+}
+
+check_target_mount() {
+  local mount
   mount="$(findmnt -n -o TARGET -T "${TARGET_DIR}")"
   if [[ "${mount}" != "${MOUNT_POINT}" ]]; then
-    dnb_ui_error "${TARGET_DIR} is on ${mount}, not on ${MOUNT_POINT}. Not synced."
+    dnb_ui_error "${TARGET_DIR} is on ${mount}, not on ${MOUNT_POINT}. Check the target mount."
     return 1
   fi
 }
@@ -524,6 +549,117 @@ print_status() {
   printf 'rclone log:   %s\n' "$(DNB_LOG_SUFFIX="${LOG_SUFFIX}" dnb_log_file)"
 }
 
+# Keep the same comparison settings as the sync. Reports use stdout, while
+# rclone diagnostics remain on stderr. pipefail preserves a failed check.
+compare_files() {
+  local rc=0
+  local level_opts=()
+
+  preflight || return 1
+  if [[ ! -d "${TARGET_DIR}" ]]; then
+    dnb_ui_error "The local folder ${TARGET_DIR} is missing. Connect the expected drive or complete a sync first."
+    usage >&2
+    return 1
+  fi
+  check_target_mount || return 1
+  if running_pid >/dev/null; then
+    dnb_ui_warning "A sync is running. Files can change during this comparison; repeat it after the sync finishes."
+  fi
+  if [[ "${VERBOSE}" -eq 1 ]]; then
+    level_opts=(-v)
+  fi
+  dnb_ui_subheading "Comparing ${REMOTE} with ${TARGET_DIR}. This can take time."
+  rclone check "${level_opts[@]}" "${RCLONE_OPTS[@]}" --combined - -- "${REMOTE}" "${TARGET_DIR}" |
+    awk -v show_diff="${ACTION}" '
+      substr($0, 2, 1) == " " && substr($0, 1, 1) ~ /^[=+*!-]$/ {
+        marker = substr($0, 1, 1)
+        counts[marker]++
+        if (show_diff == "diff" && marker != "=") print
+      }
+      END {
+        printf "Matching (=):       %d\n", counts["="]
+        printf "Only on Drive (+):  %d\n", counts["+"]
+        printf "Only locally (-):   %d\n", counts["-"]
+        printf "Different (*):      %d\n", counts["*"]
+        printf "Check errors (!):   %d\n", counts["!"]
+      }
+    ' || rc="${?}"
+  printf 'Comparison exit:    %s\n' "${rc}"
+  if [[ "${rc}" -ne 0 ]]; then
+    dnb_ui_warning "Comparison found differences or could not finish. Review the counts and rclone diagnostics; the report can be partial."
+  fi
+  return "${rc}"
+}
+
+# Use the run's time window to support existing state files and runs that
+# cross midnight. Read compressed logs too, after normal log pruning.
+read_run_diagnostics() {
+  local cursor="${1}"
+  local finished="${2}"
+  local next_day
+  local until
+  local logfile
+
+  while [[ "${cursor}" -le "${finished}" ]]; do
+    next_day="$(date -d "$(date -d "@${cursor}" +%F) +1 day" +%s)"
+    until=$((next_day - 1))
+    if [[ "${finished}" -lt "${next_day}" ]]; then
+      until="${finished}"
+    fi
+    DNB_LOG_SUFFIX="${LOG_SUFFIX}" __dnb_log_path logfile "${cursor}"
+    if [[ ! -r "${logfile}" && -r "${logfile}.gz" ]]; then
+      logfile+='.gz'
+    fi
+    if [[ ! -r "${logfile}" ]]; then
+      dnb_ui_error "Cannot read ${logfile}. Diagnostics for the last run are incomplete; check retained logs and backups."
+      return 1
+    fi
+    if ! {
+      if [[ "${logfile}" == *.gz ]]; then
+        gzip -cd -- "${logfile}"
+      else
+        cat -- "${logfile}"
+      fi
+    } | LC_ALL=C awk -v day="$(LC_ALL=C date -d "@${cursor}" +%b%d)" \
+      -v first="$(date -d "@${cursor}" +%T)" -v last="$(date -d "@${until}" +%T)" \
+      -v stats_pattern="${STATS_PATTERN}" '
+        $1 == day && $2 >= first && $2 <= last && $4 == "[gdrive/sync]" {
+          sub(/^[^]]*] /, "")
+          if ($0 ~ /^(ERROR|CRITICAL|WARNING|WARN|NOTICE)[ :]/ && $0 !~ stats_pattern) print
+        }
+      '; then
+      dnb_ui_error "Could not read diagnostics from ${logfile}. Check the logfile and its compression."
+      return 1
+    fi
+    cursor="${next_day}"
+  done
+}
+
+last_errors() {
+  local record
+  local started
+  local finished
+  local result
+
+  if [[ ! -f "${LAST_RUN_FILE}" ]]; then
+    printf 'Last run: none\n'
+    return 0
+  fi
+  # Take one snapshot so that a completing sync cannot mix two runs.
+  record="$(cat -- "${LAST_RUN_FILE}")"
+  started="$(sed -n 's/^started=//p' <<<"${record}")"
+  finished="$(sed -n 's/^finished=//p' <<<"${record}")"
+  result="$(sed -n 's/^result=//p' <<<"${record}")"
+  if [[ ! "${started}" =~ ^[0-9]+$ || ! "${finished}" =~ ^[0-9]+$ ]] || ((finished < started)); then
+    dnb_ui_error "Invalid run times in ${LAST_RUN_FILE}. Restore the state file or check the daily logs directly."
+    return 1
+  fi
+  printf 'Last run: %s, %s to %s\n' "${result}" "$(format_time "${started}")" "$(format_time "${finished}")"
+  printf 'Count  Diagnostic message (including repeated attempts)\n'
+  read_run_diagnostics "${started}" "${finished}" | LC_ALL=C sort | uniq -c |
+    awk '{ print; seen = 1 } END { if (!seen) print "No diagnostic messages found in the available logs." }'
+}
+
 # The countdown is an estimate of rclone's next report, not a sync ETA.
 # Poll each second, but print only changed snapshots and countdown minutes.
 follow_status() {
@@ -581,6 +717,8 @@ main() {
     start_background
     ;;
   stop) stop_sync ;;
+  check | diff) compare_files ;;
+  last-errors) last_errors ;;
   status)
     if [[ "${FOLLOW}" -eq 1 ]]; then
       follow_status

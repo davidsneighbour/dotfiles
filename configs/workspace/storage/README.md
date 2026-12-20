@@ -51,7 +51,7 @@ Run `gdrive-mount --help` for all options.
 <!-- markdownlint-disable-next-line dnb-title-case-style -->
 ## Google Drive sync
 
-[`gdrive-sync.sh`](gdrive-sync.sh) mirrors the rclone remote `gdrive:` into `/mnt/storage/GoogleDrive` with `rclone sync`. The remote has the scope `drive.readonly`, so the sync goes down only. It deletes local files that are not on Google Drive, and it overwrites local changes. Do not work on files in this folder until a check for local changes exists. Google Docs, Sheets, and Slides arrive as Office files (rclone default). Shared drives and "Shared with me" are not part of `gdrive:`.
+[`gdrive-sync.sh`](gdrive-sync.sh) mirrors the rclone remote `gdrive:` into `/mnt/storage/GoogleDrive` with `rclone sync`. The remote has the scope `drive.readonly`, so the sync goes down only. It deletes local files that are not on Google Drive, and it overwrites local changes. Keep local edits in a separate working folder. Google Docs, Sheets, and Slides arrive as Office files (rclone default). Shared drives and "Shared with me" are not part of `gdrive:`.
 
 The [`gdrive-sync`](../../../bin/gdrive-sync) wrapper is available on `PATH`. With no arguments, it shows help.
 
@@ -60,6 +60,9 @@ The [`gdrive-sync`](../../../bin/gdrive-sync) wrapper is available on `PATH`. Wi
 | `gdrive-sync --start` | Start the sync in the background and return. Closing the terminal does not stop it. Use this for the first sync, which takes hours or days. |
 | `gdrive-sync --status` | Show whether a sync runs, its last progress line, the last result, and the rclone logfile. |
 | `gdrive-sync --status --follow` | Show the current status, then show changes until Ctrl+C. |
+| `gdrive-sync --check` | Compare Google Drive with the local folder and show matching, missing, different, and unreadable file counts. |
+| `gdrive-sync --diff` | Run the same comparison and also list paths for missing, different, or unreadable files. |
+| `gdrive-sync --last-errors` | Show errors, warnings, and notices from the last completed sync, with repeated messages counted together. |
 | `gdrive-sync --stop` | Stop the running sync. rclone removes its unfinished `.partial` files. |
 | `gdrive-sync --restart` | Stop the running sync, then start it in the background. |
 | `gdrive-sync --run` | Run the sync in this terminal and wait for its end. Ctrl+C stops it. The cronjob uses this. |
@@ -67,6 +70,22 @@ The [`gdrive-sync`](../../../bin/gdrive-sync) wrapper is available on `PATH`. Wi
 Only one sync runs at a time (lock in `~/.local/state/gdrive-sync/`). `--run` and `--start` while a sync runs report the running sync (PID and start time), start nothing, and exit with status 0. Only `--restart` and `--stop` stop a running sync. A stopped or failed sync is not lost: the next sync skips the files that are already complete.
 
 Follow mode checks the saved state every second and prints a new status when it changes. While a sync runs, it shows an estimated countdown in minutes to the next rclone progress report, based on the last report or the sync start time. The report period is 10 minutes. When a report is overdue, it shows a waiting message. Ctrl+C ends the watcher.
+
+### Compare the local copy
+
+`--check` and `--diff` run `rclone check` with Google Drive as the source and the local folder as the destination. They scan both sides without changing their files. The target drive must be mounted and the local folder must exist. A comparison can take time, including reading local files to calculate checksums. If a sync is running, the command warns that files can change during the comparison.
+
+| Marker | Meaning |
+| --- | --- |
+| `=` | Matching under rclone's size and available checksum checks. |
+| `+` | Only on Google Drive; missing locally. |
+| `-` | Only locally; missing on Google Drive. |
+| `*` | Present on both sides, but different. |
+| `!` | Could not read or check the file. |
+
+Both commands show counts for all markers. `--diff` also lists paths with `+`, `-`, `*`, or `!`. Files without a common checksum have limited content verification. Duplicate names and Google document exports can also limit verification; review rclone's diagnostics. The comparison shows the current differences. Determining which side changed or deleted a file requires a saved baseline from an earlier comparison.
+
+The commands return exit status 0 when rclone finds a match and a non-zero status for differences, unavailable prerequisites, or errors. A failed comparison can produce a partial report. Reports go to stdout, and diagnostics go to stderr.
 
 ### Schedule
 
@@ -90,6 +109,8 @@ Until one sync has finished with rclone exit status 0, every sync logs each file
 ```bash
 grep -E 'ERROR|NOTICE' ~/.logs/*-gdrive-sync.log | grep -v ' ETA '
 ```
+
+`gdrive-sync --last-errors` reads the daily rclone logs within the start and end times saved for the last completed sync. It includes errors, warnings, and notices, excludes progress reports, and counts identical messages together, including repeated retry attempts. It supports runs across midnight and retained `.log.gz` files. It also works with state saved before these report commands were added. If a required logfile is missing or unreadable, it reports incomplete diagnostics and exits with a non-zero status. It shows the last completed run while a new sync is running.
 
 ## Cryptomator vault
 
