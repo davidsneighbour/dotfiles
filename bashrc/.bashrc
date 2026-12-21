@@ -45,6 +45,11 @@ fi
 # shellcheck disable=SC1091
 if [[ "${DNB_IS_INTERACTIVE}" == "1" ]]; then
   source "${BASHRC_PATH}"/bashrc
+else
+  # Bash also sources ~/.bashrc for non-interactive SSH commands.
+  # Set the client endpoint without loading interactive integrations.
+  # shellcheck source=partials/_programs/140-ollama.sh
+  source "${BASHRC_PATH}/partials/_programs/140-ollama.sh"
 fi
 
 # bashrc runs partials/_programs in numbered stages. Do not add PATH changes or

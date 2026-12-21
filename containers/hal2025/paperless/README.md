@@ -112,6 +112,36 @@ The [private HTTPS proxy](https://tailscale.com/docs/features/tailscale-serve) p
 
 The tracked `docker-compose.env` sets the canonical HTTPS URL, accepted hostnames, additional trusted origins, and forwarded HTTPS header. The container binds HTTP port `3010` only on `127.0.0.1` and the existing LAN address `192.168.1.21`, leaving the mesh addresses free for HTTPS on the same port. Direct HTTP access on the existing LAN address remains available. Paperless uses HTTP locally; HTTPS terminates at the proxy. Update the explicit LAN binding and accepted host if the host's LAN address changes.
 
+## Local AI suggestions and retrieval
+
+Paperless uses Anansi's [shared Ollama service](../../../configs/ai-tooling/ollama/README.md) for AI suggestions. The tracked environment enables the native Ollama backend with the shared model alias `default` (currently `qwen3.5:4b`) at `http://192.168.1.201:11434`; no cloud key or separate inference container is needed. The retrieval-augmented generation (RAG) index uses `qwen3-embedding:0.6b` on the same LAN endpoint. Anansi performs model inference; the vector index remains in the local Paperless data volume on HAL2025.
+
+Before recreating the web server, verify the LAN endpoint from HAL2025 and confirm the model is installed. Validate the Compose configuration and recreate only the web server as described below. From the web server container, check connectivity with:
+
+```bash
+docker compose exec -T webserver python -c 'import urllib.request; print(urllib.request.urlopen("http://192.168.1.201:11434/api/tags", timeout=10).read().decode())'
+```
+
+Review the settings under Application Configuration in the Paperless administration interface: database settings can override the environment. Test AI suggestions on a sample document before accepting them. If Anansi is unavailable, the AI request will fail; regular document consumption and classification remain independent of the language model.
+
+### LLM index
+
+Install the embedding model on Anansi as documented in the [Ollama model setup](../../../configs/ai-tooling/ollama/README.md). Unlike the generation model, the embedding model is explicitly named because changing it requires rebuilding the vector index. The chunk size is 1024 and the index updates daily at 03:10 local time, between the two-hour backup runs. Keep Anansi awake for the scheduled update.
+
+The scheduler may start the initial index build immediately after enabling the embedding backend. Check the web server logs first and let any active indexing task finish. If the index is missing, or after changing the embedding model, build the index from HAL2025 during a maintenance window:
+
+```bash
+docker compose exec -T webserver document_llmindex rebuild --no-progress-bar
+```
+
+For a manual incremental update without rebuilding existing entries:
+
+```bash
+docker compose exec -T webserver document_llmindex update --no-progress-bar
+```
+
+Use a maintenance window for a full rebuild because it creates CPU load on Anansi and uses memory on HAL2025. The derived LLM index is not needed in the logical recovery ZIP; rebuild it after restoring Paperless. Check the web server logs if indexing fails. This enables similar documents and document chat with sources; verify answers against the original documents. See [Paperless AI features](https://docs.paperless-ngx.com/advanced_usage/#the-llm-index-rag-and-similar-documents).
+
 ## Secret key
 
 Paperless requires a persistent `PAPERLESS_SECRET_KEY`. Keep the value in the Git-ignored `.env` beside `docker-compose.yaml`, with file mode `0600`. Compose passes this one setting to the web server explicitly; `docker-compose.env` contains the shared non-secret settings. Compose stops with an actionable error when the key is empty or missing.

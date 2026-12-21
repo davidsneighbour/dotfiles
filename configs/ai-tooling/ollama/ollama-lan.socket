@@ -1,0 +1,12 @@
+[Unit]
+Description=Ollama API for the two HAL clients
+Wants=network-online.target
+After=network-online.target
+
+[Socket]
+ListenStream=192.168.1.201:11434
+IPAddressDeny=any
+IPAddressAllow=192.168.1.21/32 192.168.1.8/32 192.168.1.201/32
+
+[Install]
+WantedBy=sockets.target

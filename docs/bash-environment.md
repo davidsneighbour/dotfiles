@@ -84,7 +84,7 @@ Examples:
 * CI jobs
 * shell scripts invoked directly
 
-Scripts should bootstrap their environment explicitly if required.
+Scripts should bootstrap their environment explicitly if required. Bash remote command sessions that source `~/.bashrc` also receive the [Ollama client default](../configs/ai-tooling/ollama/README.md); ordinary cron jobs, services and containers must set their own environment.
 
 ## Interactive detection
 

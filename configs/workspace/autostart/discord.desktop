@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Exec=/usr/bin/discord --start-minimized
+Exec=/usr/share/discord/discord
 Hidden=false
 NoDisplay=false
 Name=Discord
