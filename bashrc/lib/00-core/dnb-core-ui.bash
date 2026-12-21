@@ -679,6 +679,39 @@ dnb_ui_spin() {
   "$@"
 }
 
+# __dnb_ui_status_enabled
+#
+# Return 0 when a live status line can be drawn: stderr is a terminal, the
+# format is automatic (not plain or JSON), and quiet mode is off.
+__dnb_ui_status_enabled() {
+  ! __dnb_ui_quiet && [[ -t 2 ]] && [[ "$(dnb_ui_mode)" == 'auto' ]]
+}
+
+# dnb_ui_status TEXT
+# dnb_ui_status --clear
+#
+# Show TEXT as one live status line on stderr. Each call replaces the line;
+# --clear removes it. Clear the line before other output. TEXT is cut to
+# the layout width, so that the line never wraps. Without a terminal, in
+# plain or JSON format, and in quiet mode, nothing is printed: callers that
+# need a record of the progress must also log it.
+dnb_ui_status() {
+  local text=''
+  local width=''
+
+  if [[ "${1-}" == '--clear' ]]; then
+    if __dnb_ui_status_enabled; then
+      printf '\r\033[K' >&2
+    fi
+    return 0
+  fi
+  text="${1-}"
+  __dnb_ui_check_text "${FUNCNAME[0]}" "${text}" || return 2
+  __dnb_ui_status_enabled || return 0
+  width="$(__dnb_ui_width)"
+  printf '\r\033[K%s' "${text:0:width-1}" >&2
+}
+
 # dnb_ui_table --input PATH [--stream stdout|stderr]
 #
 # Print a table from a tab-separated file; the first line is the header.

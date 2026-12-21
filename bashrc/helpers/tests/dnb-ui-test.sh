@@ -251,6 +251,16 @@ test_spin_preserves_streams() {
   assert_equal '1' "$(wc -l <"${WORK_DIR}/runs" | tr -d ' ')" 'spin runs the command once'
 }
 
+test_status_line_without_terminal() {
+  local out='' status=0
+  out="$(dnb_ui_status 'Copying 50%' 2>&1)"
+  assert_equal '' "${out}" 'status line prints nothing without a terminal'
+  out="$(dnb_ui_status --clear 2>&1)"
+  assert_equal '' "${out}" 'status clear prints nothing without a terminal'
+  dnb_ui_status $'bad\033[31m' 2>/dev/null || status=$?
+  assert_equal '2' "${status}" 'status line rejects control characters'
+}
+
 test_table_plain() {
   local out=''
   printf 'Name\tState\nalpha\tok\nb\tchanged\n' >"${WORK_DIR}/table.tsv"
@@ -309,6 +319,10 @@ test_pty_interaction() {
   [[ "${out}" == *"S=[\$'\\E[38;"* ]] || fail "pty style code: ${out}"
   out="$(run_in_pty '' 'dnb_ui_search --prompt Find --items-file /dev/null; echo "rc=$?"')"
   [[ "${out}" == *'rc=3'* ]] || fail "pty search without fzf: ${out}"
+  out="$(run_in_pty '' 'exec 2>&1; dnb_ui_status "Copying 50%"; dnb_ui_status --clear; echo "rc=$?"')"
+  [[ "${out}" == *$'\033[KCopying 50%'* && "${out}" == *'rc=0'* ]] || fail "pty status line: ${out}"
+  out="$(run_in_pty '' 'exec 2>&1; DNB_UI_QUIET=1 dnb_ui_status "Copying"; echo "[done]"')"
+  [[ "${out}" != *'Copying'* && "${out}" == *'[done]'* ]] || fail "pty status line in quiet mode: ${out}"
 }
 
 load_libs
@@ -323,6 +337,7 @@ test_logger
 test_logfile_format
 test_non_interactive_questions
 test_spin_preserves_streams
+test_status_line_without_terminal
 test_table_plain
 test_renderers_plain_when_redirected
 test_pty_interaction

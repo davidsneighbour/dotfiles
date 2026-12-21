@@ -43,6 +43,7 @@ Sourcing only defines functions and data. It prints nothing, starts no tools, an
 | `dnb_ui_filter --prompt T --option V ...` | value on stdout | Small type-ahead lists. Gum filter, or a numbered menu. |
 | `dnb_ui_search --prompt T --items-file P [--null]` | record on stdout | Large or dynamic lists through fzf. Records come from the file, never stdin. `--null` reads and prints NUL-delimited records for arbitrary filenames. |
 | `dnb_ui_spin --title T -- CMD ARG...` | child streams | Runs the command once and returns its exit status. Gum spinner on a terminal, else a static `→ T` line. Gum buffers child output until the end and gives the child no stdin. |
+| `dnb_ui_status TEXT`, `dnb_ui_status --clear` | stderr | One live status line, such as the progress of a long transfer. Each call replaces the line; `--clear` removes it. Clear it before other output. The text is cut to the layout width. Prints nothing without a terminal, in plain or JSON format, or in quiet mode, so log the progress elsewhere too. |
 | `dnb_ui_table --input P [--stream stdout\|stderr]` | chosen stream | Tab-separated input; first line is the header. Gum table on a colour terminal, else a space-aligned plain table. |
 | `dnb_ui_markdown --file P` | stdout | Glow with the derived style on a colour terminal, else the file unchanged. |
 | `dnb_ui_code --file P` | stdout | bat with the derived theme on a colour terminal, else the file unchanged. |
@@ -143,7 +144,7 @@ Gum, fzf, Glow, bat, and delta (`git-delta`) are optional and installed by [`con
 npm run test:ui   # bashrc/helpers/tests/dnb-ui-test.sh
 ```
 
-The test covers stream separation, JSON escaping, palette rows, both theme variants, modes, symbols, non-interactive failures, control-character rejection, spinner status and streams, plain tables, renderer fallbacks, and plain interactive paths in a pseudo-terminal (`script` from util-linux). Redirected-output checks explicitly redirect their streams, so the suite can also be launched from a real terminal.
+The test covers stream separation, JSON escaping, palette rows, both theme variants, modes, symbols, non-interactive failures, control-character rejection, spinner status and streams, the status line, plain tables, renderer fallbacks, and plain interactive paths in a pseudo-terminal (`script` from util-linux). Redirected-output checks explicitly redirect their streams, so the suite can also be launched from a real terminal.
 
 ## Migrated callers
 

@@ -18,6 +18,7 @@ Standalone helpers source, in this order: `dnb-core-colors`, `dnb-core-log`, `dn
 | Small type-ahead choice | `dnb_ui_filter --prompt T --option V ...` |
 | Large or dynamic list | `dnb_ui_search --prompt T --items-file P [--null]` (fzf) |
 | Long-running command | `dnb_ui_spin --title T -- CMD ARG...` |
+| Live progress of a running process | `dnb_ui_status TEXT`, then `dnb_ui_status --clear` |
 | Result table | `dnb_ui_table --input FILE.tsv [--stream stderr]` |
 | Colour parts of an own layout (cells) | `dnb_ui_style_code VAR ROLE` once, then pad before adding codes |
 | Markdown, source, diff | `dnb_ui_markdown`, `dnb_ui_code`, `dnb_ui_diff` with `--file P` |
