@@ -29,8 +29,8 @@ push_helper() {
     (
       exec 6>"${LOCK_FILE}"
       exec 5>"${PULL_LOCK_FILE}"
-      ! flock -n 6
-      ! flock -n 5
+      if flock -n 6; then exit 1; fi
+      if flock -n 5; then exit 1; fi
     )
     return 0
   }
@@ -105,5 +105,46 @@ grep -q '^Usage: gdrive-push' "${TEMP}/help"
   rc=0
   push_main --yes >/dev/null || rc="${?}"
   [[ "${rc}" -eq 2 ]]
+)
+# Duplicate choices require a second, explicit confirmation. Neither a matching
+# checksum nor selection alone authorises removal.
+(
+  PUSH_TEMP="$(mktemp -d "${STATE_DIR}/duplicate-test.XXXXXXXX")"
+  printf '[{"path":"folder/file.pdf","copies":[{"id":"older","size":3,"md5":"same","modified":"2020-01-01","dir":false},{"id":"newer","size":3,"md5":"same","modified":"2020-02-01","dir":false}]}]' >"${PUSH_TEMP}/groups.json"
+  dnb_ui_select() { printf 'Keep older\n'; }
+  dnb_ui_confirm() { return 1; }
+  push_helper() { touch -- "${TEMP}/duplicate-write"; }
+  rc=0
+  push_resolve_duplicates "${PUSH_TEMP}/groups.json" >/dev/null || rc="${?}"
+  [[ "${rc}" -eq 1 && ! -f "${TEMP}/duplicate-write" ]]
+  dnb_ui_confirm() { return 0; }
+  push_helper() {
+    [[ "${1}" == resolve-duplicate ]]
+    [[ "$(jq -r .keepId "${2}")" == older ]]
+    touch -- "${TEMP}/duplicate-write"
+  }
+  push_resolve_duplicates "${PUSH_TEMP}/groups.json" >/dev/null
+  [[ -f "${TEMP}/duplicate-write" && "${DUPLICATES_CHANGED}" -eq 1 ]]
+  rm -- "${TEMP}/duplicate-write"
+  # shellcheck disable=SC2329 # Called indirectly by push_resolve_duplicates.
+  dnb_ui_select() { printf 'Stop and keep all copies\n'; }
+  rc=0
+  push_resolve_duplicates "${PUSH_TEMP}/groups.json" >/dev/null || rc="${?}"
+  [[ "${rc}" -eq 1 && ! -f "${TEMP}/duplicate-write" ]]
+  push_cleanup
+)
+(
+  DRY_RUN=1
+  PUSH_TEMP="$(mktemp -d "${STATE_DIR}/duplicate-dry-run.XXXXXXXX")"
+  push_helper() {
+    printf '[{"path":"duplicate"}]' >"${2}.duplicates.json"
+    printf 'Duplicate path with metadata\n'
+    return 1
+  }
+  push_resolve_duplicates() { touch -- "${TEMP}/duplicate-asked"; }
+  rc=0
+  push_prepare_plan "${TEMP}/mirror/folder" folder >/dev/null || rc="${?}"
+  [[ "${rc}" -eq 1 && ! -f "${TEMP}/duplicate-asked" ]]
+  push_cleanup
 )
 dnb_ui_success 'Google Drive push CLI checks passed.'

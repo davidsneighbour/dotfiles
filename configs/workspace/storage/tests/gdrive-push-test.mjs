@@ -235,7 +235,7 @@ test("duplicate ancestors stop planning while native documents are preserved", (
     };
     assert.throws(
       () => plan(join(local, "parent/scope"), "parent/scope", duplicateParent),
-      /duplicate names/,
+      /Duplicate names/,
     );
     const native = (args, missing) => {
       const output = run(args, missing);

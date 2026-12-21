@@ -3,6 +3,11 @@ import { spawnSync } from "node:child_process";
 import { lstatSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import {
+  DuplicateError,
+  duplicateGroups,
+  resolveDuplicate,
+} from "./gdrive-duplicates.mjs";
 
 const remoteRoot = "gdrive-push:";
 const flags = [
@@ -73,11 +78,11 @@ function isNative(item) {
 }
 
 export function entries(items, allowNative = false) {
+  const duplicates = duplicateGroups(items);
+  if (duplicates.length) throw new DuplicateError(duplicates);
   const result = Object.create(null);
   for (const item of items) {
     safePath(item.Path, true);
-    if (Object.hasOwn(result, item.Path))
-      throw new Error(`Duplicate name: ${JSON.stringify(item.Path)}`);
     if (item.IsLink || (item.OrigID && item.OrigID !== item.ID)) {
       throw new Error(
         `Shortcut or symbolic link: ${JSON.stringify(item.Path)}`,
@@ -285,13 +290,18 @@ export function plan(localPath, relative, run = rclone) {
   let siblings;
   for (const [index, name] of components.entries()) {
     siblings = JSON.parse(
-      run(["lsjson", "--original", "--", `${remoteRoot}${parent}`]),
+      run([
+        "lsjson",
+        "--hash-type",
+        "MD5",
+        "--original",
+        "--",
+        `${remoteRoot}${parent}`,
+      ]),
     );
     const matching = siblings.filter((item) => item.Path === name);
     if (matching.length > 1)
-      throw new Error(
-        "The remote path has duplicate names. Resolve them in Google Drive first.",
-      );
+      throw new DuplicateError(duplicateGroups(matching), parent);
     if (index < components.length - 1) {
       const folder = matching[0];
       if (!folder?.IsDir || (folder.OrigID && folder.OrigID !== folder.ID)) {
@@ -303,7 +313,14 @@ export function plan(localPath, relative, run = rclone) {
       parents.push({ path: parent, id: folder.ID || "" });
     }
   }
-  const remote = snapshot(remotePath(relative), run);
+  let remote;
+  try {
+    remote = snapshot(remotePath(relative), run);
+  } catch (error) {
+    if (error instanceof DuplicateError)
+      throw new DuplicateError(error.groups, relative);
+    throw error;
+  }
   const { ignoredLocal, preserved } = preservation(
     relative,
     local,
@@ -374,7 +391,7 @@ export function apply(saved, run = rclone, notify = () => {}) {
   }
 }
 
-function main() {
+async function main() {
   const [action, file, localPath, relative] = process.argv.slice(2);
   if (action === "plan") {
     const saved = plan(resolve(localPath), relative);
@@ -393,6 +410,10 @@ function main() {
       );
     }
     console.log(`Changes: ${saved.operations.length}`);
+  } else if (action === "resolve-duplicate") {
+    const { group, keepId } = JSON.parse(readFileSync(file, "utf8"));
+    await resolveDuplicate(group, keepId);
+    console.log(`Kept ${keepId}; other approved copies moved to Trash.`);
   } else if (action === "apply") {
     apply(JSON.parse(readFileSync(file, "utf8")), rclone, (op) => {
       process.stderr.write(
@@ -410,8 +431,25 @@ if (
   import.meta.url === pathToFileURL(resolve(process.argv[1])).href
 ) {
   try {
-    main();
+    await main();
   } catch (error) {
+    if (error instanceof DuplicateError && process.argv[2] === "plan") {
+      writeFileSync(
+        `${process.argv[3]}.duplicates.json`,
+        JSON.stringify(error.groups),
+        { mode: 0o600 },
+      );
+      for (const group of error.groups) {
+        console.log(
+          `Duplicate path in the same folder: ${JSON.stringify(group.path)}`,
+        );
+        for (const copy of group.copies) {
+          console.log(
+            `  ID: ${copy.id || "unavailable"} | size: ${copy.size} bytes | MD5: ${copy.md5 || "unavailable"} | modified: ${copy.modified || "unavailable"} | ${copy.dir ? "folder" : "file"}`,
+          );
+        }
+      }
+    }
     process.stderr.write(`${error.message}\n`);
     process.exitCode = 1;
   }

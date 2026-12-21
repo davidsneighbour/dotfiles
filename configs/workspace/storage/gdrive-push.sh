@@ -8,6 +8,7 @@ source "${PUSH_SCRIPT_DIR}/gdrive-sync.sh"
 PUSH_HELPER="${PUSH_SCRIPT_DIR}/lib/gdrive-push.mjs"
 PUSH_TEMP=''
 PUSH_PID=''
+DUPLICATES_CHANGED=0
 
 push_usage() {
   cat <<'HELP'
@@ -19,8 +20,12 @@ Description:
   for confirmation (default: no). No changes start before confirmation.
   With no path, use the current folder inside the Google Drive mirror.
   Relative and absolute paths work as with gdrive-pull. The mirror root,
-  missing local sources, symbolic links, shortcuts, and duplicate names
-  are refused. The remote parent must exist. Native Google documents are
+  missing local sources, symbolic links, and shortcuts are refused.
+  Duplicate files are listed with size, MD5, dates, and Drive IDs. Choose
+  which copy to keep, then confirm the other copies going to Trash before
+  a fresh push preview. No automatic duplicate selection is made.
+  Duplicate folders require manual review. The remote parent must exist.
+  Native Google documents are
   preserved; their matched local exports and .desktop links are skipped.
   The preview lists preserved documents and skipped local files too.
   Both sides are checked again after confirmation. A changed plan stops.
@@ -91,6 +96,67 @@ push_helper() {
     fi
   fi
   return "${rc}"
+}
+
+# Duplicate cleanup is a separate, explicitly confirmed action. No ordinary
+# push operations start until a fresh plan has also been reviewed and confirmed.
+push_resolve_duplicates() {
+  local report="${1}"
+  local group
+  local id
+  local choice
+  local rc=0
+  local options
+  while IFS= read -r group; do
+    if ! jq -e 'all(.copies[]; .dir == false and (.id | test("^[A-Za-z0-9_-]+$")))' <<<"${group}" >/dev/null; then
+      dnb_ui_warning 'Duplicate folders or missing Drive IDs need manual review. No duplicate removed.'
+      return 1
+    fi
+    options=(--prompt 'Which duplicate copy should remain?' --option 'Stop and keep all copies')
+    while IFS= read -r id; do
+      options+=(--option "Keep ${id}")
+    done < <(jq -r '.copies[].id' <<<"${group}")
+    rc=0
+    choice="$(dnb_ui_select "${options[@]}")" || rc="${?}"
+    if [[ "${rc}" -ne 0 || "${choice}" == 'Stop and keep all copies' ]]; then
+      dnb_ui_info 'Duplicate review stopped. No further changes applied.'
+      return 1
+    fi
+    id="${choice#Keep }"
+    if ! jq -e --arg id "${id}" 'any(.copies[]; .id == $id)' <<<"${group}" >/dev/null; then
+      dnb_ui_error 'No valid copy was selected. Nothing removed.'
+      return 1
+    fi
+    jq -n --argjson group "${group}" --arg keepId "${id}" '{group: $group, keepId: $keepId}' >"${PUSH_TEMP}/duplicate-choice.json"
+    jq -r --arg keepId "${id}" '.copies[] | "\(if .id == $keepId then "keep " else "trash" end) ID \(.id) | size: \(.size) bytes | MD5: \(.md5 // "unavailable") | modified: \(.modified)"' <<<"${group}" >"${PUSH_TEMP}/duplicate-preview"
+    cat -- "${PUSH_TEMP}/duplicate-preview"
+    DNB_LOG_CONSOLE=off dnb_log_stdin info <"${PUSH_TEMP}/duplicate-preview"
+    if ! dnb_ui_confirm --prompt 'Keep the chosen copy and move the other listed copies to Trash?'; then
+      dnb_ui_info 'Duplicate cleanup cancelled. No further changes applied.'
+      return 1
+    fi
+    push_helper resolve-duplicate "${PUSH_TEMP}/duplicate-choice.json" || return 1
+    DUPLICATES_CHANGED=1
+  done < <(jq -c '.[]' "${report}")
+  dnb_ui_info 'Reviewed duplicate cleanup finished. The ordinary push still needs a fresh preview and confirmation.'
+}
+
+push_prepare_plan() {
+  local local_path="${1}"
+  local relative="${2}"
+  local report="${PUSH_TEMP}/plan.json.duplicates.json"
+  while :; do
+    rm -f -- "${report}"
+    if push_helper plan "${PUSH_TEMP}/plan.json" "${local_path}" "${relative}" >"${PUSH_TEMP}/preview"; then
+      return 0
+    fi
+    cat -- "${PUSH_TEMP}/preview"
+    DNB_LOG_CONSOLE=off dnb_log_stdin info <"${PUSH_TEMP}/preview"
+    if [[ ! -s "${report}" || "${DRY_RUN}" -eq 1 ]]; then
+      return 1
+    fi
+    push_resolve_duplicates "${report}" || return 1
+  done
 }
 
 push_main() {
@@ -172,7 +238,7 @@ push_main() {
   trap push_stop INT TERM HUP
   write_state "${STATE_DIR}/push" "pid=${$}" "path=${relative}" "started=$(date +%s)"
   dnb_ui_info "Preparing the full remote change list for ${relative}. This can take time; file contents are checked."
-  push_helper plan "${PUSH_TEMP}/plan.json" "${local_path}" "${relative}" >"${PUSH_TEMP}/preview" || return 1
+  push_prepare_plan "${local_path}" "${relative}" || return 1
   cat -- "${PUSH_TEMP}/preview"
   DNB_LOG_CONSOLE=off dnb_log_stdin info <"${PUSH_TEMP}/preview"
   if [[ "$(jq '.operations | length' "${PUSH_TEMP}/plan.json")" -eq 0 ]]; then
@@ -190,7 +256,11 @@ push_main() {
       dnb_ui_error 'Confirmation needs an interactive terminal. Run gdrive-push there; --dry-run works without one.'
       return 1
     fi
-    dnb_ui_info 'Push cancelled. Nothing changed.'
+    if [[ "${DUPLICATES_CHANGED}" -eq 1 ]]; then
+      dnb_ui_info 'Push cancelled. Reviewed duplicate cleanup remains; no ordinary push changes applied.'
+    else
+      dnb_ui_info 'Push cancelled. Nothing changed.'
+    fi
     return 0
   fi
   dnb_ui_info 'Checking the approved plan again, then applying its individual operations.'
