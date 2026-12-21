@@ -95,7 +95,7 @@ services:
 
   penpot-postgres:
     # secretlint-disable-next-line @secretlint/secretlint-rule-secp256k1-privatekey
-    image: postgres:15@sha256:64b99032e218b66b1d1a6334995056e1aa57f50a0c522cc856e72dff0e4b0d63
+    image: postgres:15@sha256:dc4093953f104054d485ef4829eb20b7e72d7aec8851de75408333d4002f9dcd
     container_name: penpot-postgres
     restart: unless-stopped
     stop_signal: SIGINT
