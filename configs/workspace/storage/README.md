@@ -113,6 +113,24 @@ Add `--dry-run` to see the changes first: it prints `download  <path>` and `dele
 
 A pull logs every file (rclone `-v`) to `~/.logs/YYYYMMDD-gdrive-sync.log`, and its progress every minute. The start and a summary go to `~/.logs/YYYYMMDD.log` (slug `gdrive/sync`). The pull has its own lock: one pull runs at a time, and `gdrive-sync --status` shows it. A pull does not change the state, the last result, or the progress of the full sync. It can run while the full sync runs; it then warns that both write into the mirror. The next full sync corrects a file that the two changed in between.
 
+### Files blocked as malware or spam
+
+When Google returns `cannotDownloadAbusiveFile`, the sync logs a warning with recovery commands and attempts one desktop notification per run. The last completed full run records the block in `gdrive-sync --status`. Use `gdrive-sync --last-errors` for its affected paths; pull errors are in the rclone log. The sync keeps its non-zero exit status and does not mark an incomplete mirror as successful.
+
+For a file whose warning you accept, add its exact path to `dotfiles.storage.googleDriveMirror.acknowledgedAbuseFiles` in [`configs/dotfiles.json`](../../dotfiles.json). Paths start at the mirror root, use `/`, and have no wildcard expansion. Missing or empty means no automatic acknowledgement. The configured compromised-site backup `_CLEANUP/Backup/Glacier/kevinchoosri.tar.gz` is acknowledged for archival download; the flagged WordPress plugins archive is not on the list.
+
+Before a full sync, each listed path is checked to be a file and gets a separate `rclone copyto --drive-acknowledge-abuse` attempt. A pull applies this only to listed files in its selected path, and `--dry-run` applies to both stages. rclone checks whether each copy is needed. The normal sync then runs without blanket acknowledgement. A failed acknowledged attempt keeps the overall result non-zero. Moved, deleted, or directory entries cause a failure; update the list when paths change. The list acknowledges a path, including future content at that path, so review it when replacing an archive.
+
+A flag can indicate a harmful file; its name or archive format does not establish that it is safe. Downloading a compromised-site backup does not make it safe to extract, serve, or execute. For a one-off attempt without a configuration entry, retry only that file:
+
+```bash
+gdrive-pull --path 'folder/trusted-backup.zip' --drive-acknowledge-abuse
+```
+
+To allow flagged downloads for one full sync, run `gdrive-sync --restart --drive-acknowledge-abuse`. The option also works with `--start` and `--run`, and reaches the background process. It does not change the rclone configuration or the persistent per-file list. Scheduled runs acknowledge only the configured files. [rclone documents this option](https://rclone.org/drive/#drive-acknowledge-abuse) as acknowledgement of the download risk. Google can still refuse access, for example because of ownership or permission restrictions. Acknowledgement does not scan, repair, or establish the safety of a file.
+
+Offline regression checks: `bash configs/workspace/storage/tests/gdrive-sync-test.sh` (from the repository root). They use a mocked transport and notification command, with no Drive access or downloads.
+
 ### Compare the local copy
 
 `--check` and `--diff` run `rclone check` with Google Drive as the source and the local folder as the destination. They scan both sides without changing their files. The target drive must be mounted and the local folder must exist. A comparison can take time, including reading local files to calculate checksums. If a sync is running, the command warns that files can change during the comparison.

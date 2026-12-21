@@ -120,6 +120,56 @@ test("configuration CLI validates and preserves files on failure", () => {
         ).stdout,
         `${expected}\n`,
       );
+    const acknowledgementPointer =
+      "/dotfiles/storage/googleDriveMirror/acknowledgedAbuseFiles";
+    for (const valid of [
+      [],
+      ["Backups/compromised-site.tar.gz"],
+      ["literal[*]?.zip"],
+    ]) {
+      assert.equal(
+        run(
+          "--action",
+          "set",
+          "--pointer",
+          acknowledgementPointer,
+          "--value",
+          JSON.stringify(valid),
+        ).status,
+        0,
+      );
+    }
+    const beforeInvalid = readFileSync(config, "utf8");
+    for (const invalid of [
+      null,
+      false,
+      "backup.zip",
+      [1],
+      [""],
+      ["/absolute.zip"],
+      ["../outside.zip"],
+      ["x/../outside.zip"],
+      ["./backup.zip"],
+      ["x//backup.zip"],
+      ["folder/"],
+      ["bad\npath.zip"],
+      ["bad\u0000path.zip"],
+      ["same.zip", "same.zip"],
+    ]) {
+      assert.equal(
+        run(
+          "--action",
+          "set",
+          "--pointer",
+          acknowledgementPointer,
+          "--value",
+          JSON.stringify(invalid),
+        ).status,
+        1,
+        JSON.stringify(invalid),
+      );
+      assert.equal(readFileSync(config, "utf8"), beforeInvalid);
+    }
     assert.equal(run("--help").status, 0);
     writeFileSync(config, "{");
     assert.equal(run("--action", "validate").status, 1);

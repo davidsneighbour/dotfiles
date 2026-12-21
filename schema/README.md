@@ -9,6 +9,7 @@ VS Code reads the local `$schema` reference and the workspace association for ho
 | Setting | Consumer | Behaviour |
 | --- | --- | --- |
 | `dotfiles.session.wallpaperImage` and `dotfiles.session.lockScreenImage` | None on GNOME | Legacy settings retained for compatibility. |
+| `dotfiles.storage.googleDriveMirror.acknowledgedAbuseFiles` | `gdrive-sync.sh` (`gdrive-sync`, `gdrive-pull`) | Optional list of exact file paths whose Google abuse warnings have been acknowledged. Paths start at the mirror root; no wildcard expansion. These files get separate acknowledged download attempts before the normal sync. Missing or empty means none. See [Files blocked as malware or spam](../configs/workspace/storage/README.md#files-blocked-as-malware-or-spam). |
 | `dotfiles.storage.googleDriveMirror.mountPoint` and `dotfiles.storage.googleDriveMirror.localRoot` | [`gdrive-sync.sh`](../configs/workspace/storage/gdrive-sync.sh) (`gdrive-sync`, `gdrive-pull`) | Local Google Drive mirror folder and the mount point of its drive. Both are required in the object. See [Mirror location](../configs/workspace/storage/README.md#mirror-location). |
 
 Image paths are strings. A relative path resolves from the repository root, and an absolute path is used as is. A leading `~` is rejected, because no tilde expansion occurs. Both settings are optional.

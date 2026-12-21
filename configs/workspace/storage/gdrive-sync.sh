@@ -86,6 +86,11 @@ STATS_PATTERN='^NOTICE: +[0-9.]+ [A-Za-z]+ / [0-9.]+ [A-Za-z]+, (-|[0-9]+%),'
 ACTION=''
 VERBOSE=0
 FOLLOW=0
+ACKNOWLEDGE_ABUSE=0
+ABUSE_DETECTED=0
+ACTIVE_ABUSE_ACKNOWLEDGEMENT=0
+ABUSE_OPTS=()
+ACKNOWLEDGED_ABUSE_FILES=()
 # 1 when rclone logs every file: with --verbose, and until the first success.
 VERBOSE_RCLONE=0
 RCLONE_PID=''
@@ -111,6 +116,8 @@ Usage: ${SCRIPT_PATH##*/} <action> [--follow] [--verbose]
 Description:
   Mirror the read-only rclone remote ${REMOTE} into the local mirror folder
   (${CONFIG_KEY}.localRoot in configs/dotfiles.json).
+  Configured acknowledgedAbuseFiles get separate acknowledged download
+  attempts before the normal sync. Other flagged files remain blocked.
   The sync goes down only: it deletes local files that are not on Google
   Drive and overwrites local changes. Only one sync runs at a time; a start
   while a sync runs reports that sync and exits without an error.
@@ -130,6 +137,8 @@ Options:
                  with a count for each repeated message.
   --follow       With --status, refresh every ${FOLLOW_INTERVAL} seconds until Ctrl+C,
                  including while idle. Show the next expected progress countdown.
+  --drive-acknowledge-abuse  Allow downloads flagged by Google as malware or spam
+                            for this run only. Use only for files you trust.
   --verbose      Log every file (rclone -v) and show rclone output here.
                  Until one sync has finished without errors, every sync does this.
   -h, --help     Show this help.
@@ -185,6 +194,8 @@ Description:
 Options:
       --path <path>  Folder or file to sync (same as the <path> argument).
       --dry-run      Show what would change and change nothing.
+      --drive-acknowledge-abuse  Allow flagged downloads for this pull only.
+                                Use only for files you trust.
       --verbose      Show every rclone line here instead of the progress display.
   -h, --help         Show this help.
 
@@ -252,6 +263,7 @@ parse_args() {
   while [[ "${#}" -gt 0 ]]; do
     case "${1}" in
     --run | --start | --restart | --stop | --status | --check | --diff | --last-errors | --pull) set_action "${1#--}" ;;
+    --drive-acknowledge-abuse) ACKNOWLEDGE_ABUSE=1 ;;
     --verbose) VERBOSE=1 ;;
     --follow) FOLLOW=1 ;;
     --dry-run) DRY_RUN=1 ;;
@@ -287,6 +299,18 @@ parse_args() {
     dnb_ui_error "Use --follow with --status."
     usage >&2
     exit 2
+  fi
+  if [[ "${ACKNOWLEDGE_ABUSE}" -eq 1 ]]; then
+    case "${ACTION}" in
+    run | start | restart | pull)
+      ABUSE_OPTS=(--drive-acknowledge-abuse)
+      ;;
+    *)
+      dnb_ui_error "Use --drive-acknowledge-abuse with --run, --start, --restart, or --pull."
+      usage >&2
+      exit 2
+      ;;
+    esac
   fi
 }
 
@@ -357,6 +381,30 @@ load_config() {
   fi
   MOUNT_POINT="$(config_path mountPoint)" || return 1
   TARGET_DIR="$(config_path localRoot)" || return 1
+  local paths
+  local path
+  if ! paths="$(jq -er '
+    .dotfiles.storage.googleDriveMirror |
+    (if has("acknowledgedAbuseFiles") then .acknowledgedAbuseFiles else [] end) |
+    if type == "array" and all(.[]; type == "string") and (unique | length) == length
+    then . else error("expected unique file paths") end | @json
+  ' -- "${CONFIG_FILE}" 2>/dev/null)"; then
+    dnb_ui_error "${CONFIG_KEY}.acknowledgedAbuseFiles must be an array of unique file paths."
+    return 1
+  fi
+  ACKNOWLEDGED_ABUSE_FILES=()
+  # Reject line breaks before reading the newline-separated paths.
+  if ! jq -e 'all(.[]; test("[\u0000-\u001f\u007f]") | not)' <<<"${paths}" >/dev/null; then
+    dnb_ui_error "Acknowledged file paths must not contain control characters."
+    return 1
+  fi
+  while IFS= read -r path; do
+    if [[ -z "${path}" || "${path}" == /* || "${path}" == */ || "${path}" == *//* || "/${path}/" == */./* || "/${path}/" == */../* ]]; then
+      dnb_ui_error "Acknowledged file paths must be exact, non-empty paths below the mirror root, without . or .. components."
+      return 1
+    fi
+    ACKNOWLEDGED_ABUSE_FILES+=("${path}")
+  done < <(jq -r '.[]' <<<"${paths}")
   if [[ "${TARGET_DIR}" != "${MOUNT_POINT%/}/"?* ]]; then
     dnb_ui_error "${CONFIG_KEY}.localRoot (${TARGET_DIR}) must be below mountPoint (${MOUNT_POINT}) in ${CONFIG_FILE}."
     return 1
@@ -445,6 +493,10 @@ count_pull_line() {
     DELETED_COUNT=$((DELETED_COUNT + 1))
     ;;
   'NOTICE: '*': Skipped copy as --dry-run is set'*)
+    # The normal dry-run sync reports this same unchanged plan afterwards.
+    if [[ "${ACTIVE_ABUSE_ACKNOWLEDGEMENT}" -eq 1 ]]; then
+      return 0
+    fi
     COPIED_COUNT=$((COPIED_COUNT + 1))
     path="${line#NOTICE: }"
     printf 'download  %s\n' "${path%: Skipped copy as --dry-run is set*}"
@@ -478,6 +530,88 @@ show_pull_progress() {
   fi
 }
 
+# Warn once per invocation, including when rclone repeats the same error.
+report_abuse_block() {
+  local message
+  if [[ "${ABUSE_DETECTED}" -eq 1 ]]; then
+    return 0
+  fi
+  ABUSE_DETECTED=1
+  if [[ "${ACKNOWLEDGE_ABUSE}" -eq 1 || "${ACTIVE_ABUSE_ACKNOWLEDGEMENT}" -eq 1 ]]; then
+    message='Google still refuses a flagged file despite --drive-acknowledge-abuse. Check file ownership and download permissions in Google Drive; acknowledgement cannot override every restriction.'
+  else
+    message='Google blocked a file as malware or spam. Review the file before downloading it. For a trusted file, use gdrive-pull --path <mirror-relative-path> --drive-acknowledge-abuse; for the whole mirror, use gdrive-sync --restart --drive-acknowledge-abuse. This option applies to that run only.'
+  fi
+  dnb_ui_status --clear
+  dnb_ui_warning "${message} See the rclone log for the affected paths; gdrive-sync --last-errors shows the last completed full run."
+  if command -v notify-send >/dev/null 2>&1; then
+    timeout 5s notify-send --app-name='Google Drive sync' --urgency=critical \
+      'Google Drive blocked a download' "${message}" ||
+      dnb_log warn 'Could not send the blocked-download desktop notification; see the sync log.'
+  fi
+}
+
+# Copy only configured, acknowledged files before the ordinary sync. Never
+# apply acknowledgement to a directory or expand paths as filter patterns.
+# A pull limits the list to the selected file or folder.
+sync_acknowledged_files() {
+  local scope="${1:-}"
+  local root
+  local destination
+  local stats_interval="${2:-${STATS_INTERVAL}}"
+  local path
+  local remote
+  local type
+  local rc=0
+  local result=0
+  local options=("${RCLONE_BASE_OPTS[@]}"
+    --stats "${stats_interval}s" --stats-one-line --stats-log-level NOTICE)
+
+  if [[ "${ACKNOWLEDGE_ABUSE}" -eq 1 ]]; then
+    return 0
+  fi
+  if [[ "${VERBOSE_RCLONE}" -eq 1 || "${ACTION}" == pull ]]; then
+    options+=(-v)
+  fi
+  if [[ "${DRY_RUN}" -eq 1 ]]; then
+    options+=(--dry-run)
+  fi
+  root="$(realpath -m -- "${TARGET_DIR}")"
+  for path in "${ACKNOWLEDGED_ABUSE_FILES[@]}"; do
+    if [[ -n "${scope}" && "${path}" != "${scope}" && "${path}" != "${scope}/"* ]]; then
+      continue
+    fi
+    destination="$(realpath -m -- "${TARGET_DIR}/${path}")"
+    if [[ "${destination}" != "${root}/"?* ]]; then
+      dnb_ui_error "Cannot acknowledge ${path}: its local path resolves outside the mirror."
+      result=1
+      continue
+    fi
+    remote="$(remote_path "${path}")"
+    type=''
+    if ! type="$(remote_type "${remote}")" || [[ "${type}" != file ]]; then
+      dnb_ui_error "Cannot acknowledge ${path}: the remote path must be an accessible file. Update ${CONFIG_KEY}.acknowledgedAbuseFiles if it was moved or removed."
+      result=1
+      continue
+    fi
+    dnb_ui_info "Attempting configured acknowledged file: ${path}"
+    ACTIVE_ABUSE_ACKNOWLEDGEMENT=1
+    rclone copyto "${options[@]}" --drive-acknowledge-abuse -- "${remote}" "${TARGET_DIR}/${path}" >"${FIFO}" 2>&1 8>&- 9>&- &
+    RCLONE_PID="${!}"
+    stream_rclone_log <"${FIFO}"
+    rc=0
+    wait "${RCLONE_PID}" || rc="${?}"
+    ACTIVE_ABUSE_ACKNOWLEDGEMENT=0
+    if [[ "${rc}" -ne 0 ]]; then
+      result="${rc}"
+    fi
+    if [[ "${STOP_REQUESTED}" -eq 1 ]]; then
+      return 143
+    fi
+  done
+  return "${result}"
+}
+
 # Write one rclone line to the rclone logfile. Errors are also shown here;
 # with --verbose, all lines are.
 log_rclone_line() {
@@ -489,6 +623,10 @@ log_rclone_line() {
   # (but not tabs, which the rclone stats use), so that no line can send
   # escape sequences to the terminal or the logfile.
   line="${line//[$'\x01'-$'\x08'$'\x0b'-$'\x1f'$'\x7f']/?}"
+
+  if [[ "${line}" == *cannotDownloadAbusiveFile* ]]; then
+    report_abuse_block
+  fi
 
   if [[ "${VERBOSE}" -eq 1 ]]; then
     console='on'
@@ -592,7 +730,7 @@ finish_run() {
     result='failed'
   fi
   write_state "${LAST_RUN_FILE}" "result=${result}" "exit=${rc}" "started=${started}" \
-    "finished=${finished}" "errors=${ERROR_COUNT}" "notices=${NOTICE_COUNT}" "stats=${LAST_STATS}"
+    "finished=${finished}" "errors=${ERROR_COUNT}" "notices=${NOTICE_COUNT}" "stats=${LAST_STATS}" "abuse_blocked=${ABUSE_DETECTED}"
 
   summary="after $(format_duration "$((finished - started))"): ${ERROR_COUNT} error(s), ${NOTICE_COUNT} notice(s)${LAST_STATS:+. ${LAST_STATS}}"
   for line in "${ERROR_LINES[@]}" "${NOTICE_LINES[@]}"; do
@@ -656,11 +794,13 @@ run_sync() {
 
   rm -f -- "${FIFO}"
   mkfifo -m 0600 -- "${FIFO}"
-  rclone sync "${level_opts[@]}" "${RCLONE_OPTS[@]}" -- "${REMOTE}" "${TARGET_DIR}" >"${FIFO}" 2>&1 9>&- &
-  RCLONE_PID="${!}"
-  stream_rclone_log <"${FIFO}"
-  rc=0
-  wait "${RCLONE_PID}" || rc="${?}"
+  sync_acknowledged_files || rc="${?}"
+  if [[ "${STOP_REQUESTED}" -eq 0 ]]; then
+    rclone sync "${level_opts[@]}" "${RCLONE_OPTS[@]}" "${ABUSE_OPTS[@]}" -- "${REMOTE}" "${TARGET_DIR}" >"${FIFO}" 2>&1 9>&- &
+    RCLONE_PID="${!}"
+    stream_rclone_log <"${FIFO}"
+    wait "${RCLONE_PID}" || rc="${?}"
+  fi
   finish_run "${rc}" "${started}"
   return "${rc}"
 }
@@ -837,11 +977,13 @@ run_pull() {
 
   rm -f -- "${FIFO}"
   mkfifo -m 0600 -- "${FIFO}"
-  rclone sync "${rclone_opts[@]}" -- "${remote}" "${destination}" >"${FIFO}" 2>&1 8>&- 9>&- &
-  RCLONE_PID="${!}"
-  stream_rclone_log <"${FIFO}"
-  rc=0
-  wait "${RCLONE_PID}" || rc="${?}"
+  sync_acknowledged_files "${relative}" "${stats_interval}" || rc="${?}"
+  if [[ "${STOP_REQUESTED}" -eq 0 ]]; then
+    rclone sync "${rclone_opts[@]}" "${ABUSE_OPTS[@]}" -- "${remote}" "${destination}" >"${FIFO}" 2>&1 8>&- 9>&- &
+    RCLONE_PID="${!}"
+    stream_rclone_log <"${FIFO}"
+    wait "${RCLONE_PID}" || rc="${?}"
+  fi
   dnb_ui_status --clear
   finish_pull "${rc}" "${started}" "${relative}"
   return "${rc}"
@@ -865,6 +1007,9 @@ start_background() {
   fi
   if [[ "${VERBOSE}" -eq 1 ]]; then
     args+=(--verbose)
+  fi
+  if [[ "${ACKNOWLEDGE_ABUSE}" -eq 1 ]]; then
+    args+=(--drive-acknowledge-abuse)
   fi
   # A new session without a terminal: closing the terminal does not stop it.
   DNB_LOG_CONSOLE=off setsid -f /bin/bash "${SCRIPT_PATH}" "${args[@]}" </dev/null >/dev/null 2>&1
@@ -940,6 +1085,9 @@ print_status() {
       "$(format_time "$(state_value "${LAST_RUN_FILE}" started)")" \
       "$(format_time "$(state_value "${LAST_RUN_FILE}" finished)")" \
       "$(state_value "${LAST_RUN_FILE}" errors)" "$(state_value "${LAST_RUN_FILE}" notices)"
+    if [[ "$(state_value "${LAST_RUN_FILE}" abuse_blocked)" == 1 ]]; then
+      printf 'Blocked:      Google refused flagged files. Review gdrive-sync --last-errors before retrying trusted files with --drive-acknowledge-abuse.\n'
+    fi
     value="$(state_value "${LAST_RUN_FILE}" stats)"
     if [[ -n "${value}" ]]; then
       printf 'Last stats:   %s\n' "${value}"
@@ -1136,4 +1284,6 @@ main() {
   esac
 }
 
-main "$@"
+if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
+  main "$@"
+fi

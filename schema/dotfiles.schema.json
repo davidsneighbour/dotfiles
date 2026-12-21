@@ -60,6 +60,16 @@
                 "localRoot": {
                   "$ref": "#/$defs/absolutePath",
                   "description": "Local folder that matches the root of Google Drive (rclone remote gdrive:). Must be below mountPoint. gdrive-pull resolves its paths against this folder."
+                },
+                "acknowledgedAbuseFiles": {
+                  "type": "array",
+                  "description": "Exact Google Drive file paths, relative to the mirror root, whose abuse warnings the user has acknowledged. gdrive-sync and gdrive-pull attempt these files separately with acknowledgement before the normal sync. Optional; missing or empty means no automatic acknowledgement. No wildcard expansion.",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^(?!.*(?:^|/)\\.{1,2}(?:/|$))[^/\\u0000-\\u001f\\u007f]+(?:/[^/\\u0000-\\u001f\\u007f]+)*$"
+                  },
+                  "examples": [["Backups/compromised-site.tar.gz"]]
                 }
               },
               "examples": [

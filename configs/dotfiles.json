@@ -5,7 +5,10 @@
     "storage": {
       "googleDriveMirror": {
         "mountPoint": "/mnt/storage",
-        "localRoot": "/mnt/storage/GoogleDrive"
+        "localRoot": "/mnt/storage/GoogleDrive",
+        "acknowledgedAbuseFiles": [
+          "_CLEANUP/Backup/Glacier/kevinchoosri.tar.gz"
+        ]
       }
     }
   }
