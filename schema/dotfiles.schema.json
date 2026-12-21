@@ -41,11 +41,47 @@
               "lockScreenImage": "/usr/share/backgrounds/warty-final-ubuntu.png"
             }
           ]
+        },
+        "storage": {
+          "type": "object",
+          "description": "Local storage locations that dotfiles scripts write to.",
+          "additionalProperties": false,
+          "properties": {
+            "googleDriveMirror": {
+              "type": "object",
+              "description": "Local, down-only mirror of Google Drive. Consumer: configs/workspace/storage/gdrive-sync.sh (commands gdrive-sync and gdrive-pull). The script refuses to sync when localRoot is not below mountPoint or when mountPoint is not mounted.",
+              "additionalProperties": false,
+              "required": ["mountPoint", "localRoot"],
+              "properties": {
+                "mountPoint": {
+                  "$ref": "#/$defs/absolutePath",
+                  "description": "Mount point of the drive that holds the mirror. A sync runs only when this path is mounted, so a missing drive never fills the empty folder below it."
+                },
+                "localRoot": {
+                  "$ref": "#/$defs/absolutePath",
+                  "description": "Local folder that matches the root of Google Drive (rclone remote gdrive:). Must be below mountPoint. gdrive-pull resolves its paths against this folder."
+                }
+              },
+              "examples": [
+                {
+                  "mountPoint": "/mnt/storage",
+                  "localRoot": "/mnt/storage/GoogleDrive"
+                }
+              ]
+            }
+          }
         }
       }
     }
   },
   "$defs": {
+    "absolutePath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^/",
+      "description": "Absolute path. No tilde or environment-variable expansion occurs. A trailing slash is ignored.",
+      "examples": ["/mnt/storage", "/mnt/storage/GoogleDrive"]
+    },
     "imagePath": {
       "type": "string",
       "minLength": 1,
@@ -68,6 +104,17 @@
         "session": {
           "wallpaperImage": "/usr/share/backgrounds/warty-final-ubuntu.png",
           "lockScreenImage": "/usr/share/backgrounds/warty-final-ubuntu.png"
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "dotfiles": {
+        "storage": {
+          "googleDriveMirror": {
+            "mountPoint": "/mnt/storage",
+            "localRoot": "/mnt/storage/GoogleDrive"
+          }
         }
       }
     }

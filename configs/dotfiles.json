@@ -1,5 +1,12 @@
 {
   "$schema": "../schema/dotfiles.schema.json",
   "schemaVersion": 1,
-  "dotfiles": {}
+  "dotfiles": {
+    "storage": {
+      "googleDriveMirror": {
+        "mountPoint": "/mnt/storage",
+        "localRoot": "/mnt/storage/GoogleDrive"
+      }
+    }
+  }
 }

@@ -51,7 +51,7 @@ Run `gdrive-mount --help` for all options.
 <!-- markdownlint-disable-next-line dnb-title-case-style -->
 ## Google Drive sync
 
-[`gdrive-sync.sh`](gdrive-sync.sh) mirrors the rclone remote `gdrive:` into `/mnt/storage/GoogleDrive` with `rclone sync`. The remote has the scope `drive.readonly`, so the sync goes down only. It deletes local files that are not on Google Drive, and it overwrites local changes. Keep local edits in a separate working folder. Google Docs, Sheets, and Slides arrive as Office files (rclone default). Shared drives and "Shared with me" are not part of `gdrive:`.
+[`gdrive-sync.sh`](gdrive-sync.sh) mirrors the rclone remote `gdrive:` into the local mirror folder with `rclone sync`. The folder and the drive that holds it are set in [`configs/dotfiles.json`](../../dotfiles.json) (see [Mirror location](#mirror-location)); on Anansi, the folder is `/mnt/storage/GoogleDrive`. The remote has the scope `drive.readonly`, so the sync goes down only. It deletes local files that are not on Google Drive, and it overwrites local changes. Keep local edits in a separate working folder. Google Docs, Sheets, and Slides arrive as Office files (rclone default). Shared drives and "Shared with me" are not part of `gdrive:`.
 
 The [`gdrive-sync`](../../../bin/gdrive-sync) wrapper is available on `PATH`. With no arguments, it shows help.
 
@@ -66,10 +66,52 @@ The [`gdrive-sync`](../../../bin/gdrive-sync) wrapper is available on `PATH`. Wi
 | `gdrive-sync --stop` | Stop the running sync. rclone removes its unfinished `.partial` files. |
 | `gdrive-sync --restart` | Stop the running sync, then start it in the background. |
 | `gdrive-sync --run` | Run the sync in this terminal and wait for its end. Ctrl+C stops it. The cronjob uses this. |
+| `gdrive-pull [<path>]` | Sync one folder or file only (`gdrive-sync --pull`). See [Sync one folder or file](#sync-one-folder-or-file). |
 
 Only one sync runs at a time (lock in `~/.local/state/gdrive-sync/`). `--run` and `--start` while a sync runs report the running sync (PID and start time), start nothing, and exit with status 0. Only `--restart` and `--stop` stop a running sync. A stopped or failed sync is not lost: the next sync skips the files that are already complete.
 
 Follow mode prints a fresh status with an update timestamp every five seconds, including when the saved state is unchanged or no sync is running. While a sync runs, each refresh shows an estimated countdown in minutes and seconds to the next rclone progress report, based on the last report or the sync start time. rclone writes progress every 10 minutes, so several display refreshes can show the same saved progress. When a report is overdue, the watcher shows a waiting message. Ctrl+C ends the watcher.
+
+### Mirror location
+
+`dotfiles.storage.googleDriveMirror` in [`configs/dotfiles.json`](../../dotfiles.json) sets the paths. Both are required absolute paths; see [the schema documentation](../../../schema/README.md).
+
+```json
+"storage": {
+  "googleDriveMirror": {
+    "mountPoint": "/mnt/storage",
+    "localRoot": "/mnt/storage/GoogleDrive"
+  }
+}
+```
+
+`localRoot` is the local folder that matches the root of `gdrive:`. It must be below `mountPoint`. The script reads the file with `jq`, not with the Node configuration CLI, because the cronjob has no Node on its `PATH`. A missing file, a missing value, or a `localRoot` outside `mountPoint` stops every action except `--help` with an error.
+
+### Sync one folder or file
+
+[`gdrive-pull`](../../../bin/gdrive-pull) syncs one folder or file down, in the foreground. Afterwards the local folder matches Google Drive: new and changed files are downloaded, and local files that are not on Google Drive are deleted. Nothing is uploaded. It is the same as `gdrive-sync --pull`.
+
+| Where you are | Command | Synced folder |
+| --- | --- | --- |
+| `/mnt/storage/GoogleDrive/Clients/APS` | `gdrive-pull` | `Clients/APS` |
+| `/mnt/storage/GoogleDrive/Clients/APS` | `gdrive-pull Projects` | `Clients/APS/Projects` |
+| anywhere outside the mirror | `gdrive-pull Clients/APS` | `Clients/APS` |
+| anywhere | `gdrive-pull /mnt/storage/GoogleDrive/Clients/APS` | `Clients/APS` |
+
+Path rules:
+
+* Without a path, the current folder is synced. Outside the mirror, this is an error, and the help is shown.
+* When the current folder is in the mirror, a relative path starts there, as in the shell (`..` works). Anywhere else, a relative path starts at the mirror root.
+* An absolute path must be in the mirror. The mirror root itself is refused; use `gdrive-sync --start` for the whole drive.
+* A file path syncs only that file; the other files in its folder do not change.
+* A path that is not on Google Drive is refused, and nothing is deleted. To remove such a file or folder locally, pull its parent folder.
+* `--path <path>` is the same as the path argument; use it for names that start with `-`.
+
+`gdrive-pull` with no arguments syncs the current folder and does not show help, unlike the other repository commands. `gdrive-pull --help` shows the help.
+
+Add `--dry-run` to see the changes first: it prints `download  <path>` and `delete    <path>` lines on stdout and changes nothing. In a terminal, a status line shows the transferred data, the speed, the time left, and the number of downloaded and deleted files. It is updated every second. `--verbose` shows every rclone line instead of the status line. Ctrl+C stops the pull; rclone removes its unfinished `.partial` files.
+
+A pull logs every file (rclone `-v`) to `~/.logs/YYYYMMDD-gdrive-sync.log`, and its progress every minute. The start and a summary go to `~/.logs/YYYYMMDD.log` (slug `gdrive/sync`). The pull has its own lock: one pull runs at a time, and `gdrive-sync --status` shows it. A pull does not change the state, the last result, or the progress of the full sync. It can run while the full sync runs; it then warns that both write into the mirror. The next full sync corrects a file that the two changed in between.
 
 ### Compare the local copy
 
@@ -95,7 +137,7 @@ The cron profile [`cron.yaml`](cron.yaml) runs `gdrive-sync.sh --run` every six 
 dotbot --base-directory "$PWD" --config-file configs/workspace/storage/cron.yaml
 ```
 
-Before each sync, the script checks that `/mnt/storage` is mounted as `ext4` and responds, and that the target folder is on that mount. A missing drive never fills the empty folder below the mount point; the sync fails with an error. When rclone or the remote is missing, or Google Drive cannot be reached, the sync is skipped with a warning, and the next run tries again.
+Before each sync and pull, the script checks that the configured `mountPoint` (`/mnt/storage`) is mounted as `ext4` and responds, and that the target folder is on that mount. A missing drive never fills the empty folder below the mount point; the sync fails with an error. When rclone or the remote is missing, or Google Drive cannot be reached, the sync is skipped with a warning, and the next run tries again.
 
 ### Logs
 

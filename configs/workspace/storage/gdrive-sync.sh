@@ -2,13 +2,17 @@
 #
 # gdrive-sync.sh - mirror Google Drive down to the Storage drive.
 #
-# Runs `rclone sync` from the read-only rclone remote `gdrive:` into
-# /mnt/storage/GoogleDrive. The sync goes down only: files that are not on
-# Google Drive are deleted from the local copy, and local changes are
-# overwritten. See README.md in this folder.
+# Runs `rclone sync` from the read-only rclone remote `gdrive:` into the local
+# mirror folder that dotfiles.storage.googleDriveMirror in configs/dotfiles.json
+# names. The sync goes down only: files that are not on Google Drive are
+# deleted from the local copy, and local changes are overwritten. See
+# README.md in this folder.
 #
 # The cronjob (cron.yaml in this folder) runs `--run`. A lock makes sure that
 # only one sync runs: every other start reports the running sync and exits 0.
+#
+# `--pull` (command gdrive-pull) syncs one folder or file of the mirror in the
+# foreground, with its own lock. It does not change the state of the full sync.
 
 set -Eeuo pipefail
 
@@ -28,12 +32,16 @@ source "${REPO_ROOT}/bashrc/lib/00-core/dnb-core-ui.bash"
 source "${REPO_ROOT}/tools/system-checkup/lib.sh"
 export DNB_LOG_SLUG='gdrive/sync'
 
-# The GDRIVE_SYNC_* overrides exist for tests.
+# The GDRIVE_SYNC_* overrides exist for tests. Tests point DOTFILES_CONFIG
+# (the same variable as scripts/dotfiles-config.sh) to their own configuration.
 REMOTE="${GDRIVE_SYNC_REMOTE:-gdrive:}"
-MOUNT_POINT="${GDRIVE_SYNC_MOUNT:-/mnt/storage}"
 MOUNT_FSTYPE="${GDRIVE_SYNC_FSTYPE-ext4}"
-TARGET_DIR="${MOUNT_POINT}/${GDRIVE_SYNC_FOLDER:-GoogleDrive}"
 STATE_DIR="${GDRIVE_SYNC_STATE_DIR:-${XDG_STATE_HOME:-${HOME}/.local/state}/gdrive-sync}"
+CONFIG_FILE="${DOTFILES_CONFIG:-${REPO_ROOT}/configs/dotfiles.json}"
+CONFIG_KEY='dotfiles.storage.googleDriveMirror'
+# Set by load_config from CONFIG_KEY.mountPoint and CONFIG_KEY.localRoot.
+MOUNT_POINT=''
+TARGET_DIR=''
 
 # rclone output goes to ~/.logs/YYYYMMDD-gdrive-sync.log; start, end, and
 # summary go to the shared daily logfile.
@@ -45,18 +53,28 @@ PROGRESS_FILE="${STATE_DIR}/progress"
 LAST_RUN_FILE="${STATE_DIR}/last-run"
 LAST_SUCCESS_FILE="${STATE_DIR}/last-success"
 FIFO="${STATE_DIR}/rclone.fifo"
+# A pull has its own lock, so that it can run while the full sync runs.
+PULL_LOCK_FILE="${STATE_DIR}/pull.lock"
+PULL_STATE_FILE="${STATE_DIR}/pull"
 
 # --log-format '' removes the rclone timestamp; dnb_log adds its own.
 # Progress is logged every 10 minutes, also without --verbose.
 STATS_INTERVAL=600
 FOLLOW_INTERVAL=5
-RCLONE_OPTS=(
+RCLONE_BASE_OPTS=(
   --fast-list
   --log-format ''
-  --stats "${STATS_INTERVAL}s" --stats-one-line --stats-log-level NOTICE
   --contimeout 60s --timeout 5m
   --retries 3 --low-level-retries 10
 )
+RCLONE_OPTS=(
+  "${RCLONE_BASE_OPTS[@]}"
+  --stats "${STATS_INTERVAL}s" --stats-one-line --stats-log-level NOTICE
+)
+# A pull shows its progress every second on a terminal status line, and
+# logs it every minute.
+PULL_STATUS_INTERVAL=1
+PULL_STATS_INTERVAL=60
 # Seconds for the reachability probe of the remote, and for --stop.
 PROBE_TIMEOUT=120
 STOP_TIMEOUT=120
@@ -77,18 +95,30 @@ NOTICE_COUNT=0
 ERROR_LINES=()
 NOTICE_LINES=()
 LAST_STATS=''
+# --pull only.
+PULL_PATH=''
+PULL_PATH_SET=0
+PULL_RELATIVE=''
+PULL_LOGGED_AT=0
+DRY_RUN=0
+COPIED_COUNT=0
+DELETED_COUNT=0
 
 usage() {
   cat <<EOF
 Usage: ${SCRIPT_PATH##*/} <action> [--follow] [--verbose]
 
 Description:
-  Mirror the read-only rclone remote ${REMOTE} into ${TARGET_DIR}.
+  Mirror the read-only rclone remote ${REMOTE} into the local mirror folder
+  (${CONFIG_KEY}.localRoot in configs/dotfiles.json).
   The sync goes down only: it deletes local files that are not on Google
   Drive and overwrites local changes. Only one sync runs at a time; a start
   while a sync runs reports that sync and exits without an error.
 
 Options:
+  --pull         Sync one folder or file only (gdrive-pull). See --pull --help.
+  --path <path>  With --pull, the folder or file to sync.
+  --dry-run      With --pull, show what would change and change nothing.
   --run          Run the sync in this terminal and wait for its end (cronjob).
   --start        Start the sync in the background and return.
   --restart      Stop the running sync, then start it in the background.
@@ -133,6 +163,59 @@ State: ${STATE_DIR/#"${HOME}"/\~}
 EOF
 }
 
+pull_usage() {
+  cat <<EOF
+Usage: gdrive-pull [<path>] [options]
+       ${SCRIPT_PATH##*/} --pull [--path <path>] [options]
+
+Description:
+  Sync one folder or file from Google Drive down into the local mirror
+  folder (${CONFIG_KEY}.localRoot in configs/dotfiles.json).
+  Afterwards the local folder matches Google Drive: new and changed files
+  are downloaded, and local files that are not on Google Drive are deleted.
+  Nothing is uploaded.
+
+  Without a path, the current folder is synced. It must be in the mirror.
+  When the current folder is in the mirror, a relative path starts there.
+  Anywhere else, a relative path starts at the mirror root. An absolute
+  path must be in the mirror. The mirror root itself is refused: use
+  gdrive-sync --start for the whole drive. A path that is not on Google
+  Drive is refused, and nothing is deleted.
+
+Options:
+      --path <path>  Folder or file to sync (same as the <path> argument).
+      --dry-run      Show what would change and change nothing.
+      --verbose      Show every rclone line here instead of the progress display.
+  -h, --help         Show this help.
+
+Examples:
+  gdrive-pull                       (in <mirror>/Clients/APS: sync Clients/APS)
+  gdrive-pull Projects              (in <mirror>/Clients/APS: sync Clients/APS/Projects)
+  gdrive-pull Clients/APS           (outside the mirror: sync Clients/APS)
+  gdrive-pull --dry-run --path Clients/APS/offer.pdf
+
+Progress:
+  In a terminal, a status line shows the transferred data, the speed, the
+  time left, and the downloaded and deleted files. It is updated every
+  second. The progress is also logged every ${PULL_STATS_INTERVAL} seconds.
+  One pull runs at a time. A pull can run while the full sync runs.
+
+Logs:
+  rclone output    ~/.logs/YYYYMMDD-${LOG_SUFFIX}.log (every file)
+  start and result ~/.logs/YYYYMMDD.log (slug ${DNB_LOG_SLUG})
+EOF
+}
+
+set_pull_path() {
+  if [[ "${PULL_PATH_SET}" -eq 1 ]]; then
+    dnb_ui_error "Give only one path: ${PULL_PATH} and ${1}."
+    pull_usage >&2
+    exit 2
+  fi
+  PULL_PATH="${1}"
+  PULL_PATH_SET=1
+}
+
 set_action() {
   if [[ -n "${ACTION}" ]]; then
     dnb_ui_error "Use only one action: ${ACTION} and ${1}."
@@ -145,29 +228,56 @@ set_action() {
 parse_args() {
   # Help remains safe even when combined with invalid options.
   local arg
+  local help=0
+  local pull=0
   for arg in "$@"; do
-    if [[ "${arg}" == --help || "${arg}" == -h ]]; then
-      usage
-      exit 0
-    fi
+    case "${arg}" in
+    --help | -h) help=1 ;;
+    --pull) pull=1 ;;
+    *) ;; # The loop below checks all other arguments.
+    esac
   done
+  if [[ "${help}" -eq 1 ]]; then
+    if [[ "${pull}" -eq 1 ]]; then
+      pull_usage
+    else
+      usage
+    fi
+    exit 0
+  fi
   if [[ "${#}" -eq 0 ]]; then
     usage
     exit 0
   fi
   while [[ "${#}" -gt 0 ]]; do
     case "${1}" in
-    --run | --start | --restart | --stop | --status | --check | --diff | --last-errors) set_action "${1#--}" ;;
+    --run | --start | --restart | --stop | --status | --check | --diff | --last-errors | --pull) set_action "${1#--}" ;;
     --verbose) VERBOSE=1 ;;
     --follow) FOLLOW=1 ;;
-    *)
+    --dry-run) DRY_RUN=1 ;;
+    --path)
+      if [[ "${#}" -lt 2 || -z "${2}" ]]; then
+        dnb_ui_error "--path needs a folder or file."
+        pull_usage >&2
+        exit 2
+      fi
+      set_pull_path "${2}"
+      shift
+      ;;
+    -*)
       dnb_ui_error "Unknown option: ${1}"
       usage >&2
       exit 2
       ;;
+    *) set_pull_path "${1}" ;;
     esac
     shift
   done
+  if [[ "${ACTION}" != pull && ("${PULL_PATH_SET}" -eq 1 || "${DRY_RUN}" -eq 1) ]]; then
+    dnb_ui_error "A path and --dry-run work only with --pull."
+    usage >&2
+    exit 2
+  fi
   if [[ -z "${ACTION}" ]]; then
     dnb_ui_error "Give an action listed in --help."
     usage >&2
@@ -216,6 +326,43 @@ ensure_state_dir() {
   chmod 0700 -- "${STATE_DIR}"
 }
 
+# Read one absolute path from CONFIG_KEY, without trailing slashes.
+# jq, not scripts/dotfiles-config.sh: cron has no Node on its PATH.
+config_path() {
+  local key="${1}"
+  local value
+  if ! value="$(jq -er --arg key "${key}" '.dotfiles.storage.googleDriveMirror[$key] | strings' -- "${CONFIG_FILE}" 2>/dev/null)"; then
+    dnb_ui_error "Set ${CONFIG_KEY}.${key} in ${CONFIG_FILE} (see schema/README.md)."
+    return 1
+  fi
+  if [[ "${value}" != /* ]]; then
+    dnb_ui_error "${CONFIG_KEY}.${key} in ${CONFIG_FILE} must be an absolute path: ${value}"
+    return 1
+  fi
+  while [[ "${value}" == */ && "${value}" != / ]]; do
+    value="${value%/}"
+  done
+  printf '%s\n' "${value}"
+}
+
+# Set MOUNT_POINT and TARGET_DIR from the central configuration.
+load_config() {
+  if ! command -v jq >/dev/null 2>&1; then
+    dnb_ui_error "jq is not installed; it reads ${CONFIG_FILE}. Install it with: sudo apt install jq"
+    return 1
+  fi
+  if [[ ! -r "${CONFIG_FILE}" ]]; then
+    dnb_ui_error "Cannot read the configuration ${CONFIG_FILE}."
+    return 1
+  fi
+  MOUNT_POINT="$(config_path mountPoint)" || return 1
+  TARGET_DIR="$(config_path localRoot)" || return 1
+  if [[ "${TARGET_DIR}" != "${MOUNT_POINT%/}/"?* ]]; then
+    dnb_ui_error "${CONFIG_KEY}.localRoot (${TARGET_DIR}) must be below mountPoint (${MOUNT_POINT}) in ${CONFIG_FILE}."
+    return 1
+  fi
+}
+
 # Print the PID of the running sync. Returns 1 when no sync runs. The lock,
 # not the PID file, decides: a PID file can be left over after a crash.
 running_pid() {
@@ -237,9 +384,14 @@ report_running() {
 
 # Checks before a sync. Returns 0 to sync, 1 on an error, and 2 to skip
 # (rclone or the remote is missing, or the remote cannot be reached).
+# With --no-probe, the caller checks that the remote answers.
 preflight() {
   local result
   local remote_name="${REMOTE%%:*}"
+  local probe=1
+  if [[ "${1:-}" == --no-probe ]]; then
+    probe=0
+  fi
 
   if ! command -v rclone >/dev/null 2>&1; then
     dnb_ui_warning "rclone is not installed. Sync skipped."
@@ -253,6 +405,10 @@ preflight() {
   if ! result="$(check_mount_responds "${MOUNT_POINT}" "${MOUNT_FSTYPE}")"; then
     dnb_ui_error "${result}. Connect the Storage drive and try again."
     return 1
+  fi
+  if [[ "${probe}" -eq 0 ]]; then
+    verbose "${MOUNT_POINT} is mounted"
+    return 0
   fi
   if ! result="$(timeout "${PROBE_TIMEOUT}" rclone lsf --max-depth 1 --dirs-only -- "${REMOTE}" 2>&1 >/dev/null)"; then
     dnb_ui_warning "Cannot reach ${REMOTE}: ${result##*$'\n'}. Sync skipped; the next run tries again."
@@ -276,6 +432,52 @@ check_target_mount() {
   fi
 }
 
+# Count a file line of a pull (rclone -v). A dry run prints the planned
+# change to stdout as a result. Returns 1 for every other line.
+count_pull_line() {
+  local line="${1}"
+  local path
+  case "${line}" in
+  *': Copied ('*)
+    COPIED_COUNT=$((COPIED_COUNT + 1))
+    ;;
+  *': Deleted')
+    DELETED_COUNT=$((DELETED_COUNT + 1))
+    ;;
+  'NOTICE: '*': Skipped copy as --dry-run is set'*)
+    COPIED_COUNT=$((COPIED_COUNT + 1))
+    path="${line#NOTICE: }"
+    printf 'download  %s\n' "${path%: Skipped copy as --dry-run is set*}"
+    ;;
+  'NOTICE: '*': Skipped delete as --dry-run is set'*)
+    DELETED_COUNT=$((DELETED_COUNT + 1))
+    path="${line#NOTICE: }"
+    printf 'delete    %s\n' "${path%: Skipped delete as --dry-run is set*}"
+    ;;
+  'NOTICE: '*': Skipped '*' as --dry-run is set'* | 'NOTICE: ')
+    # Other planned changes (folder times) and the start of the final stats.
+    ;;
+  *) return 1 ;;
+  esac
+}
+
+# Show a progress line of a pull (rclone --stats-one-line) on the terminal
+# status line. Log it every PULL_STATS_INTERVAL seconds, so that the log has
+# a record also without a terminal.
+show_pull_progress() {
+  local line="${1}"
+  local now
+  LAST_STATS="${line#NOTICE: }"
+  LAST_STATS="${LAST_STATS#"${LAST_STATS%%[![:space:]]*}"}"
+  # The path comes last: the facade cuts the line to the terminal width.
+  dnb_ui_status "${LAST_STATS} | ${COPIED_COUNT} downloaded, ${DELETED_COUNT} deleted | ${PULL_RELATIVE}"
+  printf -v now '%(%s)T' -1
+  if ((now - PULL_LOGGED_AT >= PULL_STATS_INTERVAL)); then
+    PULL_LOGGED_AT="${now}"
+    DNB_LOG_SUFFIX="${LOG_SUFFIX}" DNB_LOG_CONSOLE=off dnb_log info "${line}"
+  fi
+}
+
 # Write one rclone line to the rclone logfile. Errors are also shown here;
 # with --verbose, all lines are.
 log_rclone_line() {
@@ -285,6 +487,20 @@ log_rclone_line() {
 
   if [[ "${VERBOSE}" -eq 1 ]]; then
     console='on'
+  fi
+  if [[ "${ACTION}" == pull ]]; then
+    if [[ "${line}" =~ ${STATS_PATTERN} ]]; then
+      show_pull_progress "${line}"
+      return 0
+    fi
+    # Remove the status line before a line that goes to the terminal.
+    if [[ "${console}" == on || "${line}" == ERROR* || "${line}" == CRITICAL* ]]; then
+      dnb_ui_status --clear
+    fi
+    if count_pull_line "${line}"; then
+      DNB_LOG_SUFFIX="${LOG_SUFFIX}" DNB_LOG_CONSOLE="${console}" dnb_log "${level}" "${line}"
+      return 0
+    fi
   fi
   if [[ "${line}" =~ ${STATS_PATTERN} ]]; then
     LAST_STATS="${line#NOTICE: }"
@@ -346,6 +562,9 @@ cleanup() {
   rm -f -- "${FIFO}"
   if [[ "$(state_value "${PID_FILE}" pid)" == "${$}" ]]; then
     rm -f -- "${PID_FILE}"
+  fi
+  if [[ "$(state_value "${PULL_STATE_FILE}" pid)" == "${$}" ]]; then
+    rm -f -- "${PULL_STATE_FILE}"
   fi
 }
 
@@ -438,6 +657,188 @@ run_sync() {
   rc=0
   wait "${RCLONE_PID}" || rc="${?}"
   finish_run "${rc}" "${started}"
+  return "${rc}"
+}
+
+# Print the local path that the pull syncs, from PULL_PATH and the current
+# folder. Paths outside the mirror, and the mirror root, are refused.
+resolve_pull_target() {
+  local root
+  local cwd
+  local candidate
+  local inside=0
+
+  root="$(realpath -m -- "${TARGET_DIR}")"
+  cwd="$(pwd -P)"
+  if [[ "${cwd}" == "${root}" || "${cwd}" == "${root}/"* ]]; then
+    inside=1
+  fi
+  if [[ "${PULL_PATH_SET}" -eq 0 ]]; then
+    if [[ "${inside}" -eq 0 ]]; then
+      dnb_ui_error "The current folder ${cwd} is not in the Google Drive mirror ${root}. Change to a folder there, or give a path."
+      pull_usage >&2
+      return 2
+    fi
+    candidate="${cwd}"
+  elif [[ "${PULL_PATH}" == /* ]]; then
+    candidate="${PULL_PATH}"
+  elif [[ "${inside}" -eq 1 ]]; then
+    candidate="${cwd}/${PULL_PATH}"
+  else
+    candidate="${root}/${PULL_PATH}"
+  fi
+  candidate="$(realpath -m -- "${candidate}")"
+  if [[ "${candidate}" == "${root}" ]]; then
+    dnb_ui_error "${candidate} is the whole Google Drive mirror. Use gdrive-sync --start for a full sync."
+    return 1
+  fi
+  if [[ "${candidate}" != "${root}/"* ]]; then
+    dnb_ui_error "${candidate} is not in the Google Drive mirror ${root}."
+    return 1
+  fi
+  printf '%s\n' "${candidate}"
+}
+
+# Print REMOTE joined with a path below the mirror root.
+remote_path() {
+  if [[ "${REMOTE}" == *: ]]; then
+    printf '%s%s\n' "${REMOTE}" "${1}"
+  else
+    printf '%s/%s\n' "${REMOTE%/}" "${1}"
+  fi
+}
+
+# Print "dir" or "file" for a path on the remote. Returns 1 when it is not
+# there, and 2 when the remote cannot be reached.
+remote_type() {
+  local remote="${1}"
+  local output
+  local rc=0
+  output="$(timeout "${PROBE_TIMEOUT}" rclone lsjson --stat -- "${remote}" 2>&1)" || rc="${?}"
+  case "${rc}" in
+  0) ;;
+  3 | 4) return 1 ;;
+  *)
+    dnb_ui_error "Cannot reach ${remote}: ${output##*$'\n'}"
+    return 2
+    ;;
+  esac
+  if [[ "${output}" =~ \"IsDir\":[[:space:]]*true ]]; then
+    printf 'dir\n'
+  else
+    printf 'file\n'
+  fi
+}
+
+# Print the summary of a pull. Does not change the state of the full sync.
+finish_pull() {
+  local rc="${1}"
+  local started="${2}"
+  local relative="${3}"
+  local summary
+  local details=''
+  local line
+
+  summary="in $(format_duration "$(($(date +%s) - started))"): ${COPIED_COUNT} file(s) downloaded, ${DELETED_COUNT} deleted, ${ERROR_COUNT} error(s), ${NOTICE_COUNT} notice(s)"
+  if [[ "${DRY_RUN}" -eq 1 ]]; then
+    summary="in $(format_duration "$(($(date +%s) - started))"): ${COPIED_COUNT} file(s) to download, ${DELETED_COUNT} to delete, ${ERROR_COUNT} error(s), ${NOTICE_COUNT} notice(s). Nothing changed"
+  fi
+  for line in "${ERROR_LINES[@]}" "${NOTICE_LINES[@]}"; do
+    details+=$'\n'"${line}"
+  done
+  if [[ -n "${details}" ]]; then
+    details=$'\n'"First ${SUMMARY_LINES} errors and notices (all lines: $(DNB_LOG_SUFFIX="${LOG_SUFFIX}" dnb_log_file)):${details}"
+  fi
+
+  if [[ "${STOP_REQUESTED}" -eq 1 ]]; then
+    dnb_ui_warning "Pull of ${relative} stopped ${summary}. Run it again to finish.${details}"
+  elif [[ "${rc}" -eq 0 ]]; then
+    dnb_ui_success "Pull of ${relative} finished ${summary}.${details}"
+  else
+    dnb_ui_error "Pull of ${relative} failed (rclone exit ${rc}) ${summary}.${details}"
+  fi
+}
+
+# Sync one folder or file of the mirror in the foreground.
+run_pull() {
+  local local_path
+  local relative
+  local remote
+  local type
+  local destination
+  local started
+  local pid
+  local rc=0
+  local rclone_opts=(-v "${RCLONE_BASE_OPTS[@]}")
+  local stats_interval="${PULL_STATS_INTERVAL}"
+  local mode_note=''
+
+  local_path="$(resolve_pull_target)" || return "${?}"
+  relative="${local_path#"$(realpath -m -- "${TARGET_DIR}")/"}"
+  PULL_RELATIVE="${relative}"
+  remote="$(remote_path "${relative}")"
+
+  ensure_state_dir
+  exec 8>"${PULL_LOCK_FILE}"
+  if ! flock -n 8; then
+    dnb_ui_error "Another pull runs (PID $(state_value "${PULL_STATE_FILE}" pid), $(state_value "${PULL_STATE_FILE}" path)). Wait for its end and try again."
+    return 1
+  fi
+  started="$(date +%s)"
+  write_state "${PULL_STATE_FILE}" "pid=${$}" "started=${started}" "path=${relative}"
+  # Own FIFO: cleanup removes FIFO, and the full sync can run at the same time.
+  FIFO="${STATE_DIR}/pull-${$}.fifo"
+  trap cleanup EXIT
+  trap on_signal TERM INT HUP
+
+  rc=0
+  preflight --no-probe || rc="${?}"
+  if [[ "${rc}" -ne 0 ]]; then
+    return 1
+  fi
+  prepare_target
+  if pid="$(running_pid)"; then
+    dnb_ui_warning "The full Google Drive sync runs too (PID ${pid:-unknown}). Both write into the mirror; the next full sync corrects any file that it changes in between."
+  fi
+
+  rc=0
+  type="$(remote_type "${remote}")" || rc="${?}"
+  if [[ "${rc}" -eq 1 ]]; then
+    dnb_ui_error "${relative} is not on Google Drive (${remote}). Nothing changed. To remove it locally, pull its parent folder."
+    return 1
+  elif [[ "${rc}" -ne 0 ]]; then
+    return 1
+  fi
+  # A file source syncs only that file into its folder; the other files of
+  # the folder are not touched.
+  destination="${local_path}"
+  if [[ "${type}" == file ]]; then
+    destination="${local_path%/*}"
+  fi
+
+  if [[ "${DRY_RUN}" -eq 1 ]]; then
+    rclone_opts+=(--dry-run)
+    mode_note=' (dry run: changes nothing)'
+  fi
+  # On a terminal, a status line shows the progress every second. rclone's
+  # own --progress display is not used: with its log in a file, it draws
+  # empty lines (rclone 1.69). --verbose and --dry-run print lines instead.
+  if [[ "${VERBOSE}" -eq 0 && "${DRY_RUN}" -eq 0 && -t 2 ]] && [[ "$(dnb_ui_mode)" == auto ]]; then
+    stats_interval="${PULL_STATUS_INTERVAL}"
+  fi
+  rclone_opts+=(--stats "${stats_interval}s" --stats-one-line --stats-log-level NOTICE)
+
+  dnb_ui_info "Pull started: ${remote} to ${destination}${mode_note}. rclone output: $(DNB_LOG_SUFFIX="${LOG_SUFFIX}" dnb_log_file)"
+
+  rm -f -- "${FIFO}"
+  mkfifo -m 0600 -- "${FIFO}"
+  rclone sync "${rclone_opts[@]}" -- "${remote}" "${destination}" >"${FIFO}" 2>&1 8>&- 9>&- &
+  RCLONE_PID="${!}"
+  stream_rclone_log <"${FIFO}"
+  rc=0
+  wait "${RCLONE_PID}" || rc="${?}"
+  dnb_ui_status --clear
+  finish_pull "${rc}" "${started}" "${relative}"
   return "${rc}"
 }
 
@@ -545,6 +946,10 @@ print_status() {
     printf 'Last success: %s\n' "$(format_time "$(state_value "${LAST_SUCCESS_FILE}" finished)")"
   else
     printf 'Last success: never (the next sync logs every file)\n'
+  fi
+  if [[ -f "${PULL_LOCK_FILE}" ]] && ! flock -n "${PULL_LOCK_FILE}" true; then
+    printf 'Pull:         running (PID %s, %s, since %s)\n' "$(state_value "${PULL_STATE_FILE}" pid)" \
+      "$(state_value "${PULL_STATE_FILE}" path)" "$(format_time "$(state_value "${PULL_STATE_FILE}" started)")"
   fi
   printf 'Target:       %s\n' "${TARGET_DIR}"
   printf 'rclone log:   %s\n' "$(DNB_LOG_SUFFIX="${LOG_SUFFIX}" dnb_log_file)"
@@ -700,8 +1105,10 @@ follow_status() {
 
 main() {
   parse_args "$@"
+  load_config || return 1
   case "${ACTION}" in
   run) run_sync ;;
+  pull) run_pull ;;
   start) start_background ;;
   restart)
     stop_sync

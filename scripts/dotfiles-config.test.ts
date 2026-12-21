@@ -40,6 +40,12 @@ test("configuration CLI validates and preserves files on failure", () => {
         '{"session":{"wallpaperImage":""}}',
         '{"session":{"lockScreenImage":"~/lock.jpg"}}',
         '{"session":{"wallpaperImage":1}}',
+        '{"storage":{"unknown":{}}}',
+        '{"storage":{"googleDriveMirror":{"mountPoint":"/mnt/storage"}}}',
+        '{"storage":{"googleDriveMirror":{"localRoot":"/mnt/storage/GoogleDrive"}}}',
+        '{"storage":{"googleDriveMirror":{"mountPoint":"mnt","localRoot":"/mnt/GoogleDrive"}}}',
+        '{"storage":{"googleDriveMirror":{"mountPoint":"/mnt","localRoot":"~/GoogleDrive"}}}',
+        '{"storage":{"googleDriveMirror":{"mountPoint":"/mnt","localRoot":"/mnt/GoogleDrive","remote":"gdrive:"}}}',
       ].map((value) => [
         "--action",
         "set",
@@ -88,6 +94,32 @@ test("configuration CLI validates and preserves files on failure", () => {
       run("--action", "get", "--raw", "--pointer", "/dotfiles/session").status,
       1,
     );
+    const googleDriveMirror = {
+      mountPoint: "/mnt/storage",
+      localRoot: "/mnt/storage/Google Drive",
+    };
+    assert.equal(
+      run(
+        "--action",
+        "set",
+        "--pointer",
+        "/dotfiles",
+        "--value",
+        JSON.stringify({ storage: { googleDriveMirror } }),
+      ).status,
+      0,
+    );
+    for (const [key, expected] of Object.entries(googleDriveMirror))
+      assert.equal(
+        run(
+          "--action",
+          "get",
+          "--raw",
+          "--pointer",
+          `/dotfiles/storage/googleDriveMirror/${key}`,
+        ).stdout,
+        `${expected}\n`,
+      );
     assert.equal(run("--help").status, 0);
     writeFileSync(config, "{");
     assert.equal(run("--action", "validate").status, 1);

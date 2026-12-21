@@ -9,8 +9,11 @@ VS Code reads the local `$schema` reference and the workspace association for ho
 | Setting | Consumer | Behaviour |
 | --- | --- | --- |
 | `dotfiles.session.wallpaperImage` and `dotfiles.session.lockScreenImage` | None on GNOME | Legacy settings retained for compatibility. |
+| `dotfiles.storage.googleDriveMirror.mountPoint` and `dotfiles.storage.googleDriveMirror.localRoot` | [`gdrive-sync.sh`](../configs/workspace/storage/gdrive-sync.sh) (`gdrive-sync`, `gdrive-pull`) | Local Google Drive mirror folder and the mount point of its drive. Both are required in the object. See [Mirror location](../configs/workspace/storage/README.md#mirror-location). |
 
 Image paths are strings. A relative path resolves from the repository root, and an absolute path is used as is. A leading `~` is rejected, because no tilde expansion occurs. Both settings are optional.
+
+The Google Drive mirror paths must be absolute. A trailing slash is ignored. `gdrive-sync.sh` reads them with `jq`, because its cronjob has no Node; it stops with an error when a value is missing or `localRoot` is not below `mountPoint`.
 
 ## Ownership decision
 
