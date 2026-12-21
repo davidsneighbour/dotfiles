@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.9.2](https://github.com/davidsneighbour/dotfiles/compare/v3.9.1...v3.9.2) (2026-12-21)
+
+### Build
+
+* **deps:** update louislam/uptime-kuma:2 docker digest to d4cc60d ([#668](https://github.com/davidsneighbour/dotfiles/issues/668)) ([0337361](https://github.com/davidsneighbour/dotfiles/commit/03373612101eabf464781cb2a4cc9bb6971678a3))
+* **deps:** update memcached:1.6 docker digest to fce598f ([#669](https://github.com/davidsneighbour/dotfiles/issues/669)) ([e27db58](https://github.com/davidsneighbour/dotfiles/commit/e27db58f711ccc85dfcb9f15916b7a516333c8b7))
+* **deps:** update penpotapp/backend:2.18 docker digest to 431f253 ([#670](https://github.com/davidsneighbour/dotfiles/issues/670)) ([e084229](https://github.com/davidsneighbour/dotfiles/commit/e0842292261918d6b4a4692c4bcba538d9a6c2df))
+* **deps:** update penpotapp/exporter:2.18 docker digest to 60679fc ([#671](https://github.com/davidsneighbour/dotfiles/issues/671)) ([77f3eac](https://github.com/davidsneighbour/dotfiles/commit/77f3eacf87e452c9e575ce70eb53874856640f7e))
+
 ## [3.9.1](https://github.com/davidsneighbour/dotfiles/compare/v3.9.0...v3.9.1) (2026-12-21)
 
 ### Docs
