@@ -470,7 +470,7 @@ show_pull_progress() {
   LAST_STATS="${line#NOTICE: }"
   LAST_STATS="${LAST_STATS#"${LAST_STATS%%[![:space:]]*}"}"
   # The path comes last: the facade cuts the line to the terminal width.
-  dnb_ui_status "${LAST_STATS} | ${COPIED_COUNT} downloaded, ${DELETED_COUNT} deleted | ${PULL_RELATIVE}"
+  dnb_ui_status "${LAST_STATS} | ${COPIED_COUNT} downloaded, ${DELETED_COUNT} deleted | ${PULL_RELATIVE//[[:cntrl:]]/?}"
   printf -v now '%(%s)T' -1
   if ((now - PULL_LOGGED_AT >= PULL_STATS_INTERVAL)); then
     PULL_LOGGED_AT="${now}"
@@ -484,6 +484,11 @@ log_rclone_line() {
   local line="${1}"
   local level='info'
   local console='off'
+
+  # File names on Google Drive can hold control characters. Replace them
+  # (but not tabs, which the rclone stats use), so that no line can send
+  # escape sequences to the terminal or the logfile.
+  line="${line//[$'\x01'-$'\x08'$'\x0b'-$'\x1f'$'\x7f']/?}"
 
   if [[ "${VERBOSE}" -eq 1 ]]; then
     console='on'
