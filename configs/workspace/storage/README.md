@@ -229,7 +229,7 @@ When a Cryptomator package update changes `/usr/share/applications/org.cryptomat
 1. It mirrors the vault folder into `~/.local/state/vault-backup/staging/` with `rsync`. A second pass must find no change; if the vault changes during the copy, the script tries again, up to three times.
 2. It archives the mirror as `vault-YYYY-MM-DD.tar`. The archive keeps the file modes.
 3. It copies the archive to each destination and verifies the copy: `cmp` for the mounted folders, and a hash comparison (`rclone check`) for Dropbox. Only a verified copy counts. A mounted folder gets a copy only when its mount point is mounted with the expected file system type and responds, so a missing mount never fills the empty folder below it.
-4. It removes old archives at that destination. It keeps every archive of the last 30 days and the newest archive of each of the last 12 months.
+4. It removes old archives at that destination. It keeps all archives from the last seven days including today, Sunday archives from the last 28 days including today, and archives dated the first of the month from the current calendar month and the previous five months. These windows overlap. It also keeps the newest ordinary archive as a recovery safeguard after a long backup outage. Dates come from file names. Invalid dates, future dates, and unrecognised names are preserved for manual review.
 
 | Destination | Location |
 | --- | --- |
@@ -240,6 +240,12 @@ When a Cryptomator package update changes `/usr/share/applications/org.cryptomat
 The `gdrive` check compares with the file through the mount. google-drive-ocamlfuse keeps a local cache, so this check does not prove that Google Drive stored the file. Only a restore test from Google Drive proves that.
 
 `vault-backup.timer` runs the script 10 minutes after login and every 6 hours. The first run of a day creates the archive; later runs only retry the destinations that do not have it yet, with the same archive. Runs never overlap. A destination that fails produces a desktop notification and an entry in `~/.logs/YYYYMMDD.log` (slug `vault/backup`). A remote that is not set up yet is skipped with a warning. `system-checkup --check 31-vault-backup` fails when a destination has no verified archive from the last two days. Run `vault-backup.sh --status` to show the last verified archive of each destination.
+
+### Keep a specific backup
+
+Add `_keep` before `.tar` to keep an archive permanently, for example `vault-2026-12-14_keep.tar`. Rename the copy at each destination you want to protect. Protection applies to that destination only. Remove `_keep` to return the archive to normal retention. The backup job preserves protected copies, including with `--force`.
+
+Offline retention and deletion checks use temporary folders and a mocked remote. Run `bash configs/workspace/storage/tests/vault-backup-test.sh` from the repository root.
 
 ### Set up the destinations
 

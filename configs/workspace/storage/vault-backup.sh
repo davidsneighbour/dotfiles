@@ -40,10 +40,10 @@ gdrive|${HOME}/GoogleDrive/pkollitsch|fuse.google-drive-ocamlfuse|Backup/Vault}"
 REMOTES="${VAULT_BACKUP_REMOTES-dropbox=vault-dropbox:Backup/Vault}"
 TODAY="${VAULT_BACKUP_TODAY:-$(date +%F)}"
 
-# Retention: every archive of the last KEEP_DAYS days, plus the newest archive
-# of each of the last KEEP_MONTHS months.
-KEEP_DAYS=30
-KEEP_MONTHS=12
+# Retention windows include today and the current calendar month.
+KEEP_DAYS=7
+KEEP_WEEKS=4
+KEEP_MONTHS=6
 
 # Bounds for one rclone transfer, for one destination in total, and for one
 # small file operation on a mounted folder (a hung FUSE mount blocks forever).
@@ -51,7 +51,7 @@ RCLONE_OPTS=(--quiet --contimeout 30s --timeout 2m --retries 3 --low-level-retri
 DESTINATION_TIMEOUT='3h'
 FILE_OP_TIMEOUT='5m'
 
-ARCHIVE_PATTERN='^vault-[0-9]{4}-[0-9]{2}-[0-9]{2}\.tar$'
+ARCHIVE_PATTERN='^vault-[0-9]{4}-[0-9]{2}-[0-9]{2}(_keep)?\.tar$'
 STAGING_DIR="${STATE_DIR}/staging"
 WORK_DIR="${STATE_DIR}/work"
 STATUS_DIR="${STATE_DIR}/status"
@@ -251,9 +251,9 @@ list_archives() {
   local name="${1}"
   local listing
   if is_file_destination "${name}"; then
-    listing="$(timeout "${FILE_OP_TIMEOUT}" find "$(file_dir "${name}")" -maxdepth 1 -type f -printf '%f\n')"
+    listing="$(timeout "${FILE_OP_TIMEOUT}" find "$(file_dir "${name}")" -maxdepth 1 -type f -printf '%f\n')" || return 1
   else
-    listing="$(rclone lsf --files-only "${RCLONE_OPTS[@]}" -- "$(remote_path "${name}")")"
+    listing="$(rclone lsf --files-only "${RCLONE_OPTS[@]}" -- "$(remote_path "${name}")")" || return 1
   fi
   # grep exits 1 when no line matches; only a status above 1 is an error.
   grep -E "${ARCHIVE_PATTERN}" <<<"${listing}" || [[ "${?}" -eq 1 ]]
@@ -262,38 +262,40 @@ list_archives() {
 # Read archive names on stdin; print the names that the retention rules drop.
 retention_drop_list() {
   local cutoff_day
+  local cutoff_week
   local cutoff_month
   local archive
   local day
-  local month
-  local keep
+  local weekday
   local newest=1
-  local -A month_seen=()
 
-  cutoff_day="$(date -d "${TODAY} -$((KEEP_DAYS - 1)) days" +%F)"
-  cutoff_month="$(date -d "$(date -d "${TODAY}" +%Y-%m-01) -$((KEEP_MONTHS - 1)) months" +%Y-%m)"
+  cutoff_day="$(date -d "${TODAY} -$((KEEP_DAYS - 1)) days" +%F)" || return 1
+  cutoff_week="$(date -d "${TODAY} -$((KEEP_WEEKS * 7 - 1)) days" +%F)" || return 1
+  cutoff_month="$(date -d "$(date -d "${TODAY}" +%Y-%m-01) -$((KEEP_MONTHS - 1)) months" +%F)" || return 1
 
   while IFS= read -r archive; do
+    [[ "${archive}" =~ ${ARCHIVE_PATTERN} ]] || continue
+    [[ "${archive}" != *_keep.tar ]] || continue
     day="${archive#vault-}"
     day="${day%.tar}"
-    month="${day:0:7}"
-    keep=0
+    # Preserve invalid dates and future archives for manual review.
+    if [[ "$(date -d "${day}" +%F 2>/dev/null)" != "${day}" || "${day}" > "${TODAY}" ]]; then
+      continue
+    fi
+    # Retain the newest ordinary archive even after a long backup outage.
     if [[ "${newest}" -eq 1 ]]; then
-      keep=1
       newest=0
+      continue
     fi
-    if [[ ! "${day}" < "${cutoff_day}" ]]; then
-      keep=1
+    [[ "${day}" < "${cutoff_day}" ]] || continue
+    weekday="$(date -d "${day}" +%u)" || return 1
+    if [[ ! "${day}" < "${cutoff_week}" && "${weekday}" == 7 ]]; then
+      continue
     fi
-    if [[ -z "${month_seen[${month}]:-}" ]]; then
-      month_seen["${month}"]=1
-      if [[ ! "${month}" < "${cutoff_month}" ]]; then
-        keep=1
-      fi
+    if [[ ! "${day}" < "${cutoff_month}" && "${day}" == *-01 ]]; then
+      continue
     fi
-    if [[ "${keep}" -eq 0 ]]; then
-      printf '%s\n' "${archive}"
-    fi
+    printf '%s\n' "${archive}"
   done < <(sort -r)
 }
 
@@ -302,19 +304,21 @@ prune() {
   local archive
   local dropped=0
   local archives
+  local drop_list
   if ! archives="$(list_archives "${name}")"; then
     dnb_ui_warning "${name}: cannot list the archives; old archives not removed."
     return 0
   fi
+  drop_list="$(retention_drop_list <<<"${archives}")" || return 1
   while IFS= read -r archive; do
     [[ -n "${archive}" ]] || continue
     if is_file_destination "${name}"; then
-      timeout "${FILE_OP_TIMEOUT}" rm -f -- "$(file_dir "${name}")/${archive}"
+      timeout "${FILE_OP_TIMEOUT}" rm -f -- "$(file_dir "${name}")/${archive}" || return 1
     else
-      rclone deletefile "${RCLONE_OPTS[@]}" -- "$(remote_path "${name}")/${archive}"
+      rclone deletefile "${RCLONE_OPTS[@]}" -- "$(remote_path "${name}")/${archive}" || return 1
     fi
     dropped=$((dropped + 1))
-  done < <(retention_drop_list <<<"${archives}")
+  done <<<"${drop_list}"
   if [[ "${dropped}" -gt 0 ]]; then
     verbose "${name}: removed ${dropped} old archive(s)"
   fi
@@ -465,4 +469,6 @@ main() {
   dnb_ui_success "${archive} verified at $(destinations | paste -sd' ')."
 }
 
-main "$@"
+if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
+  main "$@"
+fi
