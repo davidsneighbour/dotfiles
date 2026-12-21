@@ -64,7 +64,15 @@ function safePath(path, root = false) {
   }
 }
 
-export function entries(items) {
+function isNative(item) {
+  return (
+    !item.IsDir &&
+    item.MimeType?.startsWith("application/vnd.google-apps.") &&
+    item.MimeType !== "application/vnd.google-apps.shortcut"
+  );
+}
+
+export function entries(items, allowNative = false) {
   const result = Object.create(null);
   for (const item of items) {
     safePath(item.Path, true);
@@ -75,7 +83,9 @@ export function entries(items) {
         `Shortcut or symbolic link: ${JSON.stringify(item.Path)}`,
       );
     }
+    const native = allowNative && isNative(item);
     if (
+      !native &&
       !item.IsDir &&
       (item.MimeType?.startsWith("application/vnd.google-apps.") ||
         item.Size < 0 ||
@@ -88,9 +98,10 @@ export function entries(items) {
     result[item.Path] = {
       dir: item.IsDir,
       size: item.IsDir ? 0 : item.Size,
-      md5: item.IsDir ? "" : item.Hashes.md5,
+      md5: item.IsDir || native ? "" : item.Hashes.md5,
       id: item.ID || "",
       modified: item.IsDir ? "" : item.ModTime,
+      ...(native ? { native: true, mime: item.MimeType } : {}),
     };
   }
   return Object.fromEntries(
@@ -135,13 +146,19 @@ export function snapshot(path, run = rclone, local = false) {
       ),
     );
   }
-  return entries(items);
+  return entries(items, !local);
 }
 
-export function buildPlan(local, remote) {
+export function buildPlan(local, remote, ignoredLocal = []) {
   const operations = [];
+  const ignored = new Set(ignoredLocal);
+  const nativePaths = Object.entries(remote)
+    .filter(([, item]) => item.native)
+    .map(([path]) => path);
   for (const [path, source] of Object.entries(local)) {
+    if (ignored.has(path)) continue;
     const target = Object.hasOwn(remote, path) ? remote[path] : undefined;
+    if (target?.native && !source.dir) continue;
     if (target && source.dir !== target.dir)
       throw new Error(`File/folder conflict: ${JSON.stringify(path)}`);
     if (!target) operations.push({ action: "create", path, dir: source.dir });
@@ -153,6 +170,14 @@ export function buildPlan(local, remote) {
     }
   }
   for (const [path, target] of Object.entries(remote)) {
+    if (
+      target.native ||
+      (target.dir &&
+        nativePaths.some(
+          (nativePath) => path === "" || nativePath.startsWith(`${path}/`),
+        ))
+    )
+      continue;
     if (!Object.hasOwn(local, path))
       operations.push({ action: "delete", path, dir: target.dir });
   }
@@ -173,6 +198,76 @@ export function buildPlan(local, remote) {
 
 function remotePath(relative, child = "") {
   return `${remoteRoot}${relative}${child ? `/${child}` : ""}`;
+}
+
+// Native objects are not round-trip files. Match their actual export names by
+// object ID, and protect the .desktop links used by the mounted Drive too.
+function preservation(relative, local, remote, siblings, run) {
+  const directory = local[""].dir;
+  const candidates = directory
+    ? Object.entries(remote)
+        .filter(([, item]) => item.native)
+        .map(([path, item]) => ({ path, id: item.id }))
+    : siblings
+        .filter(isNative)
+        .map((item) => ({ path: item.Path, id: item.ID }));
+  if (!candidates.length) return { ignoredLocal: [], preserved: [] };
+  const parent = relative.includes("/")
+    ? relative.slice(0, relative.lastIndexOf("/"))
+    : "";
+  const base = directory ? relative : parent;
+  const exported = JSON.parse(
+    run([
+      "lsjson",
+      ...(directory ? ["--recursive"] : []),
+      "--drive-show-all-gdocs=false",
+      "--original",
+      "--",
+      `${remoteRoot}${base}`,
+    ]),
+  );
+  const ignoredLocal = new Set();
+  const preserved = [];
+  for (const item of candidates) {
+    safePath(item.path, directory);
+    const aliases = new Set([
+      `${item.path}.desktop`,
+      ...exported
+        .filter((entry) => entry.ID === item.id && item.id)
+        .map((entry) => entry.Path),
+    ]);
+    const localPaths = [];
+    for (const alias of aliases) {
+      safePath(alias);
+      const path = directory
+        ? alias
+        : alias === relative.split("/").at(-1)
+          ? ""
+          : null;
+      if (path === null || !Object.hasOwn(local, path)) continue;
+      if (
+        local[path].dir ||
+        (Object.hasOwn(remote, path) && !remote[path].native)
+      ) {
+        throw new Error(
+          `Native document export conflicts with an ordinary item: ${JSON.stringify(alias)}`,
+        );
+      }
+      ignoredLocal.add(path);
+      localPaths.push(path);
+    }
+    if (
+      directory ||
+      localPaths.length ||
+      item.path === relative.split("/").at(-1)
+    ) {
+      preserved.push({
+        path: `${base}${base && item.path ? "/" : ""}${item.path}`,
+        localPaths,
+      });
+    }
+  }
+  return { ignoredLocal: [...ignoredLocal].sort(), preserved };
 }
 
 export function plan(localPath, relative, run = rclone) {
@@ -209,13 +304,21 @@ export function plan(localPath, relative, run = rclone) {
     }
   }
   const remote = snapshot(remotePath(relative), run);
+  const { ignoredLocal, preserved } = preservation(
+    relative,
+    local,
+    remote,
+    siblings,
+    run,
+  );
   return {
     localPath,
     relative,
     parents,
     local,
     remote,
-    operations: buildPlan(local, remote),
+    preserved,
+    operations: buildPlan(local, remote, ignoredLocal),
   };
 }
 
@@ -276,6 +379,14 @@ function main() {
   if (action === "plan") {
     const saved = plan(resolve(localPath), relative);
     writeFileSync(file, JSON.stringify(saved), { mode: 0o600 });
+    for (const item of saved.preserved) {
+      console.log(`preserve native ${JSON.stringify(item.path)}`);
+      for (const path of item.localPaths) {
+        console.log(
+          `skip local      ${JSON.stringify(`${relative}${path ? `/${path}` : ""}`)}`,
+        );
+      }
+    }
     for (const op of saved.operations) {
       console.log(
         `${op.action.padEnd(6)} ${op.dir ? "folder" : "file  "} ${JSON.stringify(`${relative}${op.path ? `/${op.path}` : ""}`)}`,

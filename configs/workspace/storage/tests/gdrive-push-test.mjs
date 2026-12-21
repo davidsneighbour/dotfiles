@@ -216,7 +216,7 @@ test("remote read errors stop planning, and apply errors stop later operations",
     assert.equal(writes.length, 1);
   }));
 
-test("duplicate ancestor names and native documents in the remote tree stop planning", () =>
+test("duplicate ancestors stop planning while native documents are preserved", () =>
   fixture(({ local, remote, run, calls }) => {
     mkdirSync(join(local, "parent/scope"), { recursive: true });
     mkdirSync(join(remote, "parent/scope"), { recursive: true });
@@ -249,10 +249,9 @@ test("duplicate ancestor names and native documents in the remote tree stop plan
       }
       return output;
     };
-    assert.throws(
-      () => plan(join(local, "parent/scope"), "parent/scope", native),
-      /Native Google document/,
-    );
+    const saved = plan(join(local, "parent/scope"), "parent/scope", native);
+    assert.equal(saved.operations.length, 0);
+    assert.equal(saved.preserved.length, 1);
     assert.ok(calls.every((args) => args[0] === "lsjson"));
   }));
 
@@ -288,4 +287,119 @@ test("a failed upload prevents all subsequent deletions", () =>
     };
     assert.throws(() => apply(saved, failUpload), /upload failed/);
     assert.equal(readFileSync(join(remote, "scope/old"), "utf8"), "old");
+  }));
+
+// Expose a native sheet as an original object or its Office export, as Drive
+// does in the two listing modes. All actual I/O still uses local folders.
+function nativeSheet(run) {
+  return (args, missing) => {
+    const output = run(args, missing);
+    if (
+      args[0] !== "lsjson" ||
+      output === null ||
+      !args.at(-1).startsWith("gdrive-push:")
+    )
+      return output;
+    const exported = args.includes("--drive-show-all-gdocs=false");
+    const convert = (item) => {
+      if (item.Path !== "Sheet" && !item.Path.endsWith("/Sheet")) return item;
+      return {
+        ...item,
+        Path: exported ? `${item.Path}.xlsx` : item.Path,
+        ID: "sheet-id",
+        OrigID: "sheet-id",
+        Size: -1,
+        Hashes: {},
+        MimeType: "application/vnd.google-apps.spreadsheet",
+      };
+    };
+    const value = JSON.parse(output);
+    return JSON.stringify(
+      Array.isArray(value) ? value.map(convert) : convert(value),
+    );
+  };
+}
+
+test("mixed folders preserve native sheets and skip their Office and desktop representations", () =>
+  fixture(({ local, remote, run, calls }) => {
+    mkdirSync(join(local, "scope"));
+    mkdirSync(join(remote, "scope"));
+    writeFileSync(join(remote, "scope/Sheet"), "native sheet content");
+    writeFileSync(join(local, "scope/Sheet.xlsx"), "exported sheet");
+    writeFileSync(
+      join(local, "scope/Sheet.desktop"),
+      "[Desktop Entry]\nType=Link\nURL=https://docs.google.com/spreadsheets/d/sheet-id/edit\n",
+    );
+    writeFileSync(join(local, "scope/ordinary.desktop"), "ordinary launcher");
+    writeFileSync(join(remote, "scope/old"), "old");
+    const transport = nativeSheet(run);
+    const saved = plan(join(local, "scope"), "scope", transport);
+    assert.deepEqual(saved.preserved, [
+      { path: "scope/Sheet", localPaths: ["Sheet.desktop", "Sheet.xlsx"] },
+    ]);
+    assert.deepEqual(
+      saved.operations.map((op) => `${op.action}:${op.path}`),
+      ["create:ordinary.desktop", "delete:old"],
+    );
+    apply(saved, transport);
+    assert.equal(
+      readFileSync(join(remote, "scope/Sheet"), "utf8"),
+      "native sheet content",
+    );
+    assert.ok(existsSync(join(remote, "scope/ordinary.desktop")));
+    assert.ok(!existsSync(join(remote, "scope/Sheet.xlsx")));
+    assert.ok(!existsSync(join(remote, "scope/Sheet.desktop")));
+    assert.ok(
+      calls
+        .filter((args) => args[0] !== "lsjson")
+        .every((args) => !args.at(-1).endsWith("Sheet")),
+    );
+  }));
+
+test("preserved native documents protect their containing folders from deletion", () =>
+  fixture(({ local, remote, run }) => {
+    mkdirSync(join(local, "scope"));
+    mkdirSync(join(remote, "scope/parent/nested"), { recursive: true });
+    writeFileSync(join(remote, "scope/parent/nested/Sheet"), "native");
+    writeFileSync(join(remote, "scope/parent/ordinary"), "delete me");
+    const transport = nativeSheet(run);
+    const saved = plan(join(local, "scope"), "scope", transport);
+    assert.deepEqual(
+      saved.operations.map((op) => op.path),
+      ["parent/ordinary"],
+    );
+    apply(saved, transport);
+    assert.ok(existsSync(join(remote, "scope/parent/nested/Sheet")));
+    assert.ok(!existsSync(join(remote, "scope/parent/ordinary")));
+  }));
+
+test("selecting a native document representation directly produces no writes", () => {
+  for (const suffix of ["xlsx", "desktop"])
+    fixture(({ local, remote, run, calls }) => {
+      writeFileSync(join(remote, "Sheet"), "native");
+      writeFileSync(join(local, `Sheet.${suffix}`), "representation");
+      const transport = nativeSheet(run);
+      const saved = plan(
+        join(local, `Sheet.${suffix}`),
+        `Sheet.${suffix}`,
+        transport,
+      );
+      assert.equal(saved.operations.length, 0);
+      assert.deepEqual(saved.preserved[0].localPaths, [""]);
+      apply(saved, transport);
+      assert.ok(calls.every((args) => args[0] === "lsjson"));
+    });
+});
+
+test("an ordinary remote file colliding with a native export stops the plan", () =>
+  fixture(({ local, remote, run }) => {
+    mkdirSync(join(local, "scope"));
+    mkdirSync(join(remote, "scope"));
+    writeFileSync(join(remote, "scope/Sheet"), "native");
+    writeFileSync(join(remote, "scope/Sheet.xlsx"), "separate ordinary file");
+    writeFileSync(join(local, "scope/Sheet.xlsx"), "export");
+    assert.throws(
+      () => plan(join(local, "scope"), "scope", nativeSheet(run)),
+      /conflicts with an ordinary item/,
+    );
   }));

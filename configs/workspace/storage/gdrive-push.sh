@@ -19,8 +19,10 @@ Description:
   for confirmation (default: no). No changes start before confirmation.
   With no path, use the current folder inside the Google Drive mirror.
   Relative and absolute paths work as with gdrive-pull. The mirror root,
-  missing local sources, symbolic links, shortcuts, duplicate names, and
-  native Google documents are refused. The remote parent must exist.
+  missing local sources, symbolic links, shortcuts, and duplicate names
+  are refused. The remote parent must exist. Native Google documents are
+  preserved; their matched local exports and .desktop links are skipped.
+  The preview lists preserved documents and skipped local files too.
   Both sides are checked again after confirmation. A changed plan stops.
   Downloads and other pushes cannot run during preview or application.
 
