@@ -423,10 +423,25 @@ running_pid() {
   state_value "${PID_FILE}" pid
 }
 
+# Ignore stale push state after a crash; the lock and live command must agree.
+push_running() {
+  local pid
+  local cmdline
+  running_pid >/dev/null || return 1
+  pid="$(state_value "${STATE_DIR}/push" pid)"
+  [[ "${pid}" =~ ^[0-9]+$ && -r "/proc/${pid}/cmdline" ]] || return 1
+  cmdline="$(tr '\0' ' ' <"/proc/${pid}/cmdline")"
+  [[ "${cmdline}" == *gdrive-push.sh* ]]
+}
+
 report_running() {
   local pid="${1}"
   local started
   started="$(state_value "${PID_FILE}" started)"
+  if push_running; then
+    dnb_ui_info "A Google Drive push holds the sync lock. Wait for it to finish."
+    return 0
+  fi
   dnb_ui_info "A Google Drive sync is already running (PID ${pid:-unknown}${started:+, started $(format_time "${started}")}). Nothing started. See gdrive-sync --status, or use --restart."
 }
 
@@ -808,6 +823,8 @@ run_sync() {
 # Print the local path that the pull syncs, from PULL_PATH and the current
 # folder. Paths outside the mirror, and the mirror root, are refused.
 resolve_pull_target() {
+  local root_advice="${1:-Use gdrive-sync --start for a full sync.}"
+  local reject_links="${2:-0}"
   local root
   local cwd
   local candidate
@@ -832,9 +849,13 @@ resolve_pull_target() {
   else
     candidate="${root}/${PULL_PATH}"
   fi
+  if [[ "${reject_links}" -eq 1 && "$(realpath -ms -- "${candidate}")" != "$(realpath -m -- "${candidate}")" ]]; then
+    dnb_ui_error "The selected path contains a symbolic link. Select its real path inside the mirror."
+    return 1
+  fi
   candidate="$(realpath -m -- "${candidate}")"
   if [[ "${candidate}" == "${root}" ]]; then
-    dnb_ui_error "${candidate} is the whole Google Drive mirror. Use gdrive-sync --start for a full sync."
+    dnb_ui_error "${candidate} is the whole Google Drive mirror. ${root_advice}"
     return 1
   fi
   if [[ "${candidate}" != "${root}/"* ]]; then
@@ -1029,6 +1050,10 @@ stop_sync() {
   local cmdline
   local waited
 
+  if push_running; then
+    dnb_ui_error "A Google Drive push is running. Stop it with Ctrl+C in its terminal."
+    return 1
+  fi
   if ! pid="$(running_pid)"; then
     dnb_ui_info "No Google Drive sync is running."
     return 0
@@ -1060,7 +1085,9 @@ print_status() {
   local value
   local result
 
-  if pid="$(running_pid)"; then
+  if push_running; then
+    printf 'State:        push running (PID %s, %s)\n' "$(state_value "${STATE_DIR}/push" pid)" "$(state_value "${STATE_DIR}/push" path)"
+  elif pid="$(running_pid)"; then
     value="running (PID ${pid:-unknown}"
     if [[ -n "$(state_value "${PID_FILE}" started)" ]]; then
       value+=", since $(format_time "$(state_value "${PID_FILE}" started)")"
@@ -1100,7 +1127,7 @@ print_status() {
   else
     printf 'Last success: never (the next sync logs every file)\n'
   fi
-  if [[ -f "${PULL_LOCK_FILE}" ]] && ! flock -n "${PULL_LOCK_FILE}" true; then
+  if [[ -f "${PULL_LOCK_FILE}" ]] && ! flock -n "${PULL_LOCK_FILE}" true && ! push_running; then
     printf 'Pull:         running (PID %s, %s, since %s)\n' "$(state_value "${PULL_STATE_FILE}" pid)" \
       "$(state_value "${PULL_STATE_FILE}" path)" "$(format_time "$(state_value "${PULL_STATE_FILE}" started)")"
   fi
@@ -1234,7 +1261,7 @@ follow_status() {
     printf '\nUpdated:      %s\n' "$(date '+%F %T')"
     print_status
 
-    if running_pid >/dev/null && [[ "${STATS_INTERVAL}" -gt 60 ]]; then
+    if running_pid >/dev/null && ! push_running && [[ "${STATS_INTERVAL}" -gt 60 ]]; then
       started="$(state_value "${PID_FILE}" started)"
       reported="$(state_value "${PROGRESS_FILE}" time)"
       # Ignore progress left by an earlier run, including during preflight.

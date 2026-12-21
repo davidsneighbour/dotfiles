@@ -66,6 +66,7 @@ The [`gdrive-sync`](../../../bin/gdrive-sync) wrapper is available on `PATH`. Wi
 | `gdrive-sync --stop` | Stop the running sync. rclone removes its unfinished `.partial` files. |
 | `gdrive-sync --restart` | Stop the running sync, then start it in the background. |
 | `gdrive-sync --run` | Run the sync in this terminal and wait for its end. Ctrl+C stops it. The cronjob uses this. |
+| `gdrive-push [<path>]` | Preview and confirm remote changes through the separate write connection. See [Push one folder or file](#push-one-folder-or-file). |
 | `gdrive-pull [<path>]` | Sync one folder or file only (`gdrive-sync --pull`). See [Sync one folder or file](#sync-one-folder-or-file). |
 
 Only one sync runs at a time (lock in `~/.local/state/gdrive-sync/`). `--run` and `--start` while a sync runs report the running sync (PID and start time), start nothing, and exit with status 0. Only `--restart` and `--stop` stop a running sync. A stopped or failed sync is not lost: the next sync skips the files that are already complete.
@@ -112,6 +113,34 @@ Path rules:
 Add `--dry-run` to see the changes first: it prints `download  <path>` and `delete    <path>` lines on stdout and changes nothing. In a terminal, a status line shows the transferred data, the speed, the time left, and the number of downloaded and deleted files. It is updated every second. `--verbose` shows every rclone line instead of the status line. Ctrl+C stops the pull; rclone removes its unfinished `.partial` files.
 
 A pull logs every file (rclone `-v`) to `~/.logs/YYYYMMDD-gdrive-sync.log`, and its progress every minute. The start and a summary go to `~/.logs/YYYYMMDD.log` (slug `gdrive/sync`). The pull has its own lock: one pull runs at a time, and `gdrive-sync --status` shows it. A pull does not change the state, the last result, or the progress of the full sync. It can run while the full sync runs; it then warns that both write into the mirror. The next full sync corrects a file that the two changed in between.
+
+### Push one folder or file
+
+[`gdrive-push`](../../../bin/gdrive-push) mirrors a local file or folder upwards through the separate rclone remote `gdrive-push:`. It uses the same path rules as `gdrive-pull`, including the current folder when no path is given. The mirror root and missing local sources are refused. To delete an item remotely, delete it locally and push its existing parent folder. The remote parent of the selected item must already exist; select an existing parent when creating a new nested tree.
+
+```bash
+gdrive-push --dry-run --path Clients/APS
+gdrive-push --path Clients/APS
+gdrive-push --path Clients/APS/offer.pdf
+```
+
+The command prints every remote file and folder to `create`, `update`, or `delete`, with paths in JSON quotes to make spaces and punctuation clear. It then asks for confirmation, with no as the default. Updates overwrite remote file contents. Files and folders absent locally are proposed for deletion remotely; an empty local folder proposes deleting all its remote contents. A file selection affects only that file. `--dry-run` prints the same full plan without asking or changing anything. There is no `--yes` flag, and application needs an interactive terminal. `--help` is safe without configuration, credentials, or network access. Bash completion uses that help.
+
+The preview is a saved manifest, not an open-ended sync. After confirmation, both sides are listed and checked again, including MD5 content checksums. If either side changed, nothing is applied, and a new preview is required. Application creates folders, uploads files, deletes files, and removes empty folders, in that order, using only the approved paths. Each target is checked again before its operation; each upload also checks its local source. Deletions explicitly use the Google Drive trash. The command does not import or convert native Google documents. Duplicate names, symbolic links, shortcuts, native Google documents, missing checksums, control characters in paths, and file/folder conflicts stop the push before confirmation. Select an ordinary file or a folder without these items. A new top-level folder is supported, including empty folders.
+
+A push holds both download locks from preview until completion or cancellation. It therefore excludes full syncs, pulls, and other pushes, including downloads already running. `gdrive-sync --status` shows an active push. To cancel a push, press Ctrl+C in its terminal; `gdrive-sync --stop` stops full downloads only. Preview, operations, and result go to the shared daily logfile `~/.logs/YYYYMMDD.log` with slug `gdrive/push`; `--verbose` shows transport diagnostics after each stage, and `--quiet` disables verbose diagnostics. Temporary private manifests are removed on exit.
+
+Application is not atomic: a failure or cancellation can leave earlier operations completed. Run the command again to review the remaining changes. Avoid changing either side while a push runs. Google Drive does not provide a transaction for the complete plan, so another client can still change an item between the final check and its operation. The locks cover these repository commands only. Scheduled downloads run again afterwards and can overwrite local edits made before a later push.
+
+The workstation's `gdrive-push:` connection has scope `drive`, with a separately authorised token for the same account, root folder, and shared-drive setting as `gdrive:`. The existing download connection keeps scope `drive.readonly`; the download commands never select the write connection. Credentials stay in `~/.config/rclone/rclone.conf`, outside Git. To reproduce this setup, use `rclone config` to create a Drive remote named `gdrive-push`, select the same OAuth app and account as `gdrive`, choose scope `drive`, preserve its root and shared-drive settings, and complete a fresh browser authorisation. Do not copy the read-only token. See [rclone's scope documentation](https://rclone.org/drive/#scopes).
+
+Offline regression checks use real rclone transfers between temporary local folders and mocked CLI confirmation; they never write to Google Drive:
+
+```bash
+node --test configs/workspace/storage/tests/gdrive-push-test.mjs
+bash configs/workspace/storage/tests/gdrive-push-cli-test.sh
+bash configs/workspace/storage/tests/gdrive-sync-test.sh
+```
 
 ### Files blocked as malware or spam
 
