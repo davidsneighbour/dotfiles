@@ -115,7 +115,7 @@ services:
     restart: always
 
   db:
-    image: postgres:18@sha256:bd5dfa494a5a259704365813dbfa5fa6b3e69be7348d43b547f540c730478583
+    image: postgres:18@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
     volumes:
       - ./data/postgres:/var/lib/postgresql/data
     environment:
