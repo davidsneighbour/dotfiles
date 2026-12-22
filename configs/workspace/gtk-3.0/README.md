@@ -2,9 +2,11 @@
 
 GNOME Files uses `$XDG_CONFIG_HOME/gtk-3.0/bookmarks`, which defaults to `~/.config/gtk-3.0/bookmarks`. Keep this as a regular file so desktop applications can replace it when saving changes.
 
-The main `dotfiles` profile runs `sync-bookmarks.py --apply`. Existing local contents take precedence, including an empty file. The script converts an existing symlink to a regular file, and copies the local contents into this directory's `bookmarks` file. If the local file is missing, it restores the repository copy. An unreadable file or a dangling symlink causes an explicit error. Copies use atomic replacement, and concurrent script runs share a lock.
+The main `dotfiles` profile runs `sync-bookmarks.py --apply`. Existing local contents take precedence, including an empty file. The script updates the managed `Accounting` bookmark, converts an existing symlink to a regular file, and copies the resulting contents into this directory's `bookmarks` file. If the local file is missing, it restores the repository copy and updates `Accounting`. An unreadable file or a dangling symlink causes an explicit error. Copies use atomic replacement, and concurrent script runs share a lock.
 
 Add, remove, and reorder bookmarks in Files. Run `dotfiles` to refresh the repository copy, then review the Git diff. The copy updates when this profile runs. Changes made between runs stay in the local file until the next run.
+
+The `Accounting` bookmark points to `~/GoogleDrive/pkollitsch/Drive/Accounting/Accountant Share/YYYY/MM-LONGMONTHNAME`, using the local date and English month names. For example, December 2026 uses `2026/12-December`. Each run updates the bookmark in its existing position, removes duplicate entries labelled `Accounting`, or appends it if missing. Run `dotfiles` when you need to move to the next month. The bookmark is written even when the mount or folder is unavailable, and becomes usable when the folder is available.
 
 To copy bookmarks without applying other workstation settings, run this from the repository root.
 

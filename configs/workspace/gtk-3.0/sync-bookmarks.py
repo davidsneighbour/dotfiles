@@ -1,11 +1,42 @@
 """Keep the editable GTK bookmarks file local and save a repository copy."""
 
 import argparse
+from datetime import date
 import fcntl
 import os
 from pathlib import Path
 import sys
 import tempfile
+
+
+def accounting_folder(home, today):
+    # Folder names use English month names regardless of the desktop locale.
+    months = (
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December",
+    )
+    return (
+        home / "GoogleDrive/pkollitsch/Drive/Accounting/Accountant Share"
+        / str(today.year) / f"{today.month:02d}-{months[today.month - 1]}"
+    )
+
+
+def update_accounting_bookmark(content, target):
+    bookmark = f"{target.as_uri()} Accounting\n".encode()
+    lines = []
+    found = False
+    for line in content.splitlines(keepends=True):
+        if line.rstrip(b"\r\n").partition(b" ")[2] == b"Accounting":
+            if not found:
+                lines.append(bookmark)
+            found = True
+        else:
+            lines.append(line)
+    if not found:
+        if lines and not lines[-1].endswith(b"\n"):
+            lines[-1] += b"\n"
+        lines.append(bookmark)
+    return b"".join(lines)
 
 
 def atomic_copy(destination, content, mode):
@@ -24,18 +55,26 @@ def atomic_copy(destination, content, mode):
         Path(temporary).unlink(missing_ok=True)
 
 
-def sync_bookmarks(live, saved):
+def sync_bookmarks(live, saved, accounting=None):
     # The desktop owns the live file, including intentional empty contents.
     # Read it before replacing an old managed symlink.
-    if live.is_symlink() or live.exists():
+    was_symlink = live.is_symlink()
+    exists = was_symlink or live.exists()
+    if exists:
         content = live.read_bytes()
     else:
         content = saved.read_bytes()
-        atomic_copy(live, content, 0o600)
         print("Restored missing GTK bookmarks from the repository copy.", file=sys.stderr)
 
-    if live.is_symlink():
-        atomic_copy(live, content, 0o600)
+    original = content
+    if accounting is not None:
+        content = update_accounting_bookmark(content, accounting)
+    if was_symlink or not exists or content != original:
+        mode = live.stat().st_mode & 0o777 if exists and not was_symlink else 0o600
+        atomic_copy(live, content, mode)
+    if content != original:
+        print(f"Updated Accounting bookmark to {accounting}.", file=sys.stderr)
+    if was_symlink:
         print("Converted GTK bookmarks to a local regular file.", file=sys.stderr)
 
     if not saved.exists() or saved.read_bytes() != content:
@@ -45,7 +84,7 @@ def sync_bookmarks(live, saved):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--apply", action="store_true", help="preserve local bookmarks and refresh the repository copy")
+    parser.add_argument("--apply", action="store_true", help="update the current Accounting bookmark, preserve local bookmarks, and refresh the repository copy")
     parser.add_argument("--verbose", action="store_true", help="report completion even if bookmarks are unchanged")
     args = parser.parse_args()
     if not args.apply:
@@ -59,7 +98,11 @@ def main():
         lock.parent.mkdir(parents=True, exist_ok=True)
         with lock.open("a") as handle:
             fcntl.flock(handle, fcntl.LOCK_EX)
-            sync_bookmarks(config / "gtk-3.0" / "bookmarks", Path(__file__).with_name("bookmarks"))
+            sync_bookmarks(
+                config / "gtk-3.0" / "bookmarks",
+                Path(__file__).with_name("bookmarks"),
+                accounting_folder(Path.home(), date.today()),
+            )
         if args.verbose:
             print("GTK bookmarks and the repository copy are current.", file=sys.stderr)
     except OSError as error:
