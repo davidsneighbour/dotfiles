@@ -1,0 +1,21 @@
+# GNOME Files bookmarks
+
+GNOME Files uses `$XDG_CONFIG_HOME/gtk-3.0/bookmarks`, which defaults to `~/.config/gtk-3.0/bookmarks`. Keep this as a regular file so desktop applications can replace it when saving changes.
+
+The main `dotfiles` profile runs `sync-bookmarks.py --apply`. Existing local contents take precedence, including an empty file. The script converts an existing symlink to a regular file, and copies the local contents into this directory's `bookmarks` file. If the local file is missing, it restores the repository copy. An unreadable file or a dangling symlink causes an explicit error. Copies use atomic replacement, and concurrent script runs share a lock.
+
+Add, remove, and reorder bookmarks in Files. Run `dotfiles` to refresh the repository copy, then review the Git diff. The copy updates when this profile runs. Changes made between runs stay in the local file until the next run.
+
+To copy bookmarks without applying other workstation settings, run this from the repository root.
+
+```bash
+bashrc/helpers/dnb-log --slug desktop/bookmarks --run -- /usr/bin/python3 configs/workspace/gtk-3.0/sync-bookmarks.py --apply
+```
+
+The profile records each run and any copy operations in the shared daily logfile, `~/.logs/YYYYMMDD.log`, with the slug `desktop/bookmarks`.
+
+## Previous resets
+
+On 22 December 2026, the local bookmarks file was a regular file containing a GitHub bookmark that was absent from the repository copy. The old Dotbot configuration used `force` and `relink` to replace this file with a symlink to the repository copy. An isolated test with the installed Dotbot reproduced the loss of the extra bookmark. The application that replaced the earlier symlink has not been identified.
+
+Run the regression checks with `python3 configs/workspace/gtk-3.0/test-sync-bookmarks.py`.

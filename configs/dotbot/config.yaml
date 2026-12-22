@@ -43,7 +43,6 @@
     ~/.hidden: configs/workspace/.hidden
     ~/.pam_environment: configs/workspace/.pam_environment
     ~/.config/user-dirs.dirs: configs/workspace/user-dirs.dirs
-    ~/.config/gtk-3.0/bookmarks: configs/workspace/gtk-3.0/bookmarks
     ~/.config/dmarcery.toml: configs/workspace/dmarcery.toml
     ~/.config/filezilla/layout.xml: configs/workspace/filezilla/layout.xml
 
@@ -75,6 +74,10 @@
     ~/.fonts: configs/fonts
 
 - shell:
+    - description: Preserve GNOME Files bookmarks and refresh the repository copy
+      command: bashrc/helpers/dnb-log --slug desktop/bookmarks --run -- /usr/bin/python3 configs/workspace/gtk-3.0/sync-bookmarks.py --apply
+      stdout: true
+      stderr: true
     - description: Restore Discord startup minimised to the tray
       command: bash configs/workspace/autostart/fix-discord-launcher.sh --apply
       stdout: true

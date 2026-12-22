@@ -23,6 +23,8 @@ The main profile sets `icon-saturation` of `org.gnome.shell.extensions.appindica
 
 The main profile also [repairs Discord's autostart command](../workspace/autostart/README.md) so it starts minimised to the tray, including after Discord removes the startup flag.
 
+The main profile preserves the local [GNOME Files bookmarks](../workspace/gtk-3.0/README.md) as a regular file and refreshes their repository copy on each run.
+
 The main profile also includes the [msgvault cron profile](../../tools/msgvault/cron.yaml), which restores mailbox sync every two minutes and backup every three hours.
 
 It also includes the [Google Drive sync cron profile](../workspace/storage/cron.yaml), which syncs Google Drive down to the Storage drive every six hours and five minutes after boot.
