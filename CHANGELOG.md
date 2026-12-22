@@ -1,5 +1,35 @@
 # Changelog
 
+## [3.10.0](https://github.com/davidsneighbour/dotfiles/compare/v3.9.2...v3.10.0) (2026-12-22)
+
+### Feat
+
+* **bashrc:** add dnb_ui_status live status line ([fd03d87](https://github.com/davidsneighbour/dotfiles/commit/fd03d87a8376699fe49a6ee7f39851afcf17fa6e))
+* **configs:** add confirmed Google Drive pushes ([1ad5bcf](https://github.com/davidsneighbour/dotfiles/commit/1ad5bcf015a6f8055c2fa12d623b28b4423deb25))
+* **configs:** review Drive duplicate copies before removal ([e3169a0](https://github.com/davidsneighbour/dotfiles/commit/e3169a097f413c3f744bfc15f170b4fd8dcc1807))
+* **storage:** sync one Google Drive folder or file with gdrive-pull ([3abfbc6](https://github.com/davidsneighbour/dotfiles/commit/3abfbc605794f4f2c80a5845d8cb832be03a2428))
+* **workspace:** add tiered vault backup retention ([dea1964](https://github.com/davidsneighbour/dotfiles/commit/dea19646c84a3a2f2e2bd249221bd3d195be87f5))
+* **workspace:** update the monthly Accounting bookmark ([6c0d44f](https://github.com/davidsneighbour/dotfiles/commit/6c0d44ff49b5900357b7dea7ff1da2130108d672))
+
+### Fix
+
+* **configs:** preserve native documents during Drive pushes ([dbb4736](https://github.com/davidsneighbour/dotfiles/commit/dbb47367eaf8fb328a4b4e2358134035bf5f4713))
+* **storage:** replace control characters in rclone output lines ([d57eaaf](https://github.com/davidsneighbour/dotfiles/commit/d57eaaf585ebfeebc2f997c8893b1bddf7a90c44))
+* **workspace:** handle blocked Drive downloads with per-file acknowledgement ([d8d0bae](https://github.com/davidsneighbour/dotfiles/commit/d8d0baef93a6bfb058919b1752d3486ee641cc1b))
+* **workspace:** preserve local GNOME Files bookmarks ([98e524c](https://github.com/davidsneighbour/dotfiles/commit/98e524c1baa726f05b2160183ca28e8ef268fdd1))
+
+### Docs
+
+* **fix:** update first steps ([98be79e](https://github.com/davidsneighbour/dotfiles/commit/98be79e7ee9538a6bc599fa0aaa9853fd38dedc4))
+* **general:** correct hal2025 prompt filename and heading ([0456547](https://github.com/davidsneighbour/dotfiles/commit/04565472a1d2d2032843027ba98206e868684321))
+
+### Build
+
+* **deps:** update penpotapp/frontend:2.18 docker digest to 65109ce ([#672](https://github.com/davidsneighbour/dotfiles/issues/672)) ([c29cf38](https://github.com/davidsneighbour/dotfiles/commit/c29cf3823fa4536389213cf7c91cd54d73b8f48a))
+* **deps:** update penpotapp/mcp:2.18 docker digest to e882a74 ([#673](https://github.com/davidsneighbour/dotfiles/issues/673)) ([33396ee](https://github.com/davidsneighbour/dotfiles/commit/33396ee2dfcb54db69f61ff87b5bc5a5c720eb34))
+* **deps:** update postgres:15 docker digest to dc40939 ([#674](https://github.com/davidsneighbour/dotfiles/issues/674)) ([7986247](https://github.com/davidsneighbour/dotfiles/commit/7986247f49f2d6490341632f696bf3700c58d939))
+* **deps:** update postgres:17 docker digest to 1b1eb5b ([#675](https://github.com/davidsneighbour/dotfiles/issues/675)) ([811505b](https://github.com/davidsneighbour/dotfiles/commit/811505ba08abd86cceb6bfd20941d72c1d30de69))
+
 ## [3.9.2](https://github.com/davidsneighbour/dotfiles/compare/v3.9.1...v3.9.2) (2026-12-21)
 
 ### Build
