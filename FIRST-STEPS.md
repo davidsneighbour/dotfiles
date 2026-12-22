@@ -55,7 +55,7 @@ See [TODO.md](TODO.md) for work still to review. The todo file is local and igno
    brew tap sass/sass
    brew tap dart-lang/dart
    brew trust --formula sass/sass/sass dart-lang/dart/dart
-   brew install gh zoxide shfmt bat biome dotbot fzf git-delta glow gmailctl gum llmfit lychee osv-scanner sass/sass/sass shellcheck snitch typos-cli vale msgvault yamllint zizmor
+   brew install gh zoxide shfmt bat biome dotbot fzf git-delta glow gmailctl gum llmfit lychee osv-scanner sass/sass/sass shellcheck snitch typos-cli vale msgvault yamllint zizmor go-jsonnet
    ```
 
 ## 4. Private data
