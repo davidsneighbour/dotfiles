@@ -33,7 +33,7 @@ x-op-restart-policy: &restart_policy
 x-op-image: &image
   # Keep the tag in step with the hocuspocus image below.
   # secretlint-disable-next-line @secretlint/secretlint-rule-secp256k1-privatekey
-  image: openproject/openproject:17.9.6-slim@sha256:817640f6637157903846ac79808fe0333b279ae6cddf3c57fe4bea6ff98b56d1
+  image: openproject/openproject:17.9.12-slim@sha256:f3c7aa0e1e910b5bd414bf854b31645f7414da4a2e6697053b1324b08b1ae1e6
 
 x-op-app: &app
   <<: [*image, *restart_policy]
