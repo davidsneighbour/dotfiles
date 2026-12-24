@@ -49,6 +49,18 @@ chmod +x "${work}/menu-bin/notify-send"
 ln -s "${TOOL}" "${work}/nautilus/scripts/Send to accounting"
 ACCOUNTING_ROOT="${work}/menu" PATH="${work}/menu-bin:${PATH}" NAUTILUS_SCRIPT_SELECTED_FILE_PATHS="${work}/source/receipt one.pdf"$'\n' "${work}/nautilus/scripts/Send to accounting" 'receipt one.pdf' >"${work}/result"
 cmp "${work}/source/receipt one.pdf" "${work}/menu/${period}/receipt one.pdf"
+# A newline in a folder name must not select the path that follows it.
+printf 'private' >"${work}/secret"
+crafted="${work}/evil"$'\n'"${work}"
+mkdir -p "${crafted}"
+printf 'harmless' >"${crafted}/secret"
+printf 'odd' >"${work}/source/50% \\x41 é.pdf"
+ACCOUNTING_ROOT="${work}/uris" PATH="${work}/menu-bin:${PATH}" \
+  NAUTILUS_SCRIPT_SELECTED_FILE_PATHS="${crafted}/secret"$'\n' \
+  NAUTILUS_SCRIPT_SELECTED_URIS="file://${work}/evil%0A${work}/secret"$'\n'"file://${work}/source/50%25%20%5Cx41%20%C3%A9.pdf"$'\n' \
+  "${work}/nautilus/scripts/Send to accounting" secret >"${work}/result"
+[[ "$(cat "${work}/uris/${period}/secret")" == harmless ]]
+cmp "${work}/source/50% \\x41 é.pdf" "${work}/uris/${period}/50% \\x41 é.pdf"
 (
   cd "${work}/source"
   "${TOOL}" --no-notify --root "${work}/relative" --file 'receipt one.pdf'

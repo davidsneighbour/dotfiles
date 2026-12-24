@@ -17,7 +17,7 @@ Each file gets a desktop notification containing its name and destination, or an
 
 ## File manager installation
 
-Run `dotfiles` to create the links for the CLI and for [GNOME Files](../../configs/workspace/nautilus/README.md). Nautilus exposes the link through **Scripts → Send to accounting**. The command reads `NAUTILUS_SCRIPT_SELECTED_FILE_PATHS` when there are no explicit files. Nautilus's newline-separated interface cannot represent filenames containing newlines; use CLI arguments for those names. Explicit paths, including relative paths, remain separate arguments. Nautilus scripts operate on local selections.
+Run `dotfiles` to create the links for the CLI and for [GNOME Files](../../configs/workspace/nautilus/README.md). Nautilus exposes the link through **Scripts → Send to accounting**. The command reads `NAUTILUS_SCRIPT_SELECTED_URIS` when there are no explicit files. This variable encodes newlines, so a crafted file or folder name cannot add another path to the selection. If this variable is empty, the command reads `NAUTILUS_SCRIPT_SELECTED_FILE_PATHS`, which cannot represent names containing newlines. Explicit paths, including relative paths, remain separate arguments. Nautilus scripts operate on local selections.
 
 ## Validation
 

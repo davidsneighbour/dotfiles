@@ -18,9 +18,9 @@ Options:
   --help         Show this help without side effects.
   --             Treat all remaining arguments as files (Thunar %F).
 
-With no file arguments, read NAUTILUS_SCRIPT_SELECTED_FILE_PATHS.
-Nautilus supplies newline-separated local paths; embedded newlines cannot
-be represented by that interface. Explicit arguments preserve all names.
+With no file arguments, read NAUTILUS_SCRIPT_SELECTED_URIS, or
+NAUTILUS_SCRIPT_SELECTED_FILE_PATHS if there are no URIs. Only the URIs
+can represent embedded newlines. Explicit arguments preserve all names.
 Default root: /home/patrick/GoogleDrive/pkollitsch/Drive/Accounting/Accountant Share
 Exit status: 0 success/help, 1 copy/notification failure, 2 invalid usage.
 
@@ -29,8 +29,9 @@ Examples:
   send-to-accounting --root /tmp/accounting --no-notify -- /tmp/receipt.pdf
 HELP
 }
-# GNOME Files also passes bare names as arguments. Use its full paths instead.
-if [[ "${0}" == */nautilus/scripts/* && -n "${NAUTILUS_SCRIPT_SELECTED_FILE_PATHS:-}" ]]; then
+# GNOME Files also passes bare names as arguments. Use its full URIs instead.
+selection="${NAUTILUS_SCRIPT_SELECTED_URIS:-${NAUTILUS_SCRIPT_SELECTED_FILE_PATHS:-}}"
+if [[ "${0}" == */nautilus/scripts/* && -n "${selection}" ]]; then
   set --
 fi
 # Safe help must not load libraries or touch the filesystem.
@@ -41,7 +42,7 @@ for arg in "$@"; do
     exit 0
   fi
 done
-if (($# == 0)) && [[ -z "${NAUTILUS_SCRIPT_SELECTED_FILE_PATHS:-}" ]]; then
+if (($# == 0)) && [[ -z "${selection}" ]]; then
   help
   exit 0
 fi
@@ -100,10 +101,17 @@ if [[ "${DNB_VERBOSE:-}" == 1 ]]; then
   dnb_log_init >/dev/null || exit 1
 fi
 [[ "${root}" == /* ]] || usage_error 'The accounting root must be an absolute path.'
-if ((${#files[@]} == 0)) && [[ -n "${NAUTILUS_SCRIPT_SELECTED_FILE_PATHS:-}" ]]; then
+if ((${#files[@]} == 0)) && [[ -n "${selection}" ]]; then
   while IFS= read -r file; do
+    # URIs encode newlines, so a crafted name cannot add another path. Decode
+    # each entry after splitting. Remote URIs stay as they are and are refused.
+    if [[ -n "${NAUTILUS_SCRIPT_SELECTED_URIS:-}" && "${file}" == file:///* ]]; then
+      file="${file#file://}"
+      file="${file//\\/%5C}"
+      printf -v file '%b' "${file//%/\\x}"
+    fi
     [[ -n "${file}" ]] && files+=("${file}")
-  done <<<"${NAUTILUS_SCRIPT_SELECTED_FILE_PATHS}"
+  done <<<"${selection}"
 fi
 ((${#files[@]})) || usage_error 'Select at least one local file.'
 
