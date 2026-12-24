@@ -33,6 +33,7 @@ dmarc
 dmarcery
 dmenu
 dnbhq
+domutils
 dotbot
 doveadm
 dreamhost
