@@ -48,4 +48,4 @@ Always commit your changes directly to `main` when a task is done; do not ask fi
 
 ## Central configuration
 
-Before adding central settings or changing `dotfiles.json`, `schema/**`, or `scripts/dotfiles-config*`, read [the configuration ownership decision and extension procedure](schema/README.md).
+Before adding central settings or changing `dotfiles.json`, `configs/dotfiles.schema.json`, or `scripts/dotfiles-config*`, read [the configuration ownership decision and extension procedure](docs/dotfiles-configuration.md).

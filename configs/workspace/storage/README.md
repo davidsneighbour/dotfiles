@@ -75,7 +75,7 @@ Follow mode prints a fresh status with an update timestamp every five seconds, i
 
 ### Mirror location
 
-`dotfiles.storage.googleDriveMirror` in [`configs/dotfiles.json`](../../dotfiles.json) sets the paths. Both are required absolute paths; see [the schema documentation](../../../schema/README.md).
+`dotfiles.storage.googleDriveMirror` in [`configs/dotfiles.json`](../../dotfiles.json) sets the paths. Both are required absolute paths; see [the schema documentation](../../../docs/dotfiles-configuration.md).
 
 ```json
 "storage": {

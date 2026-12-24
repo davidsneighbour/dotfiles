@@ -8,7 +8,7 @@ import { Ajv } from "ajv";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const help = `Usage: node scripts/dotfiles-config.ts --action validate|get|set [options]
   --config PATH   Configuration (default: DOTFILES_CONFIG or repository configs/dotfiles.json)
-  --schema PATH   Schema (default: DOTFILES_SCHEMA or repository schema)
+  --schema PATH   Schema (default: DOTFILES_SCHEMA or repository configs/dotfiles.schema.json)
   --pointer PATH  JSON Pointer for get/set; empty string selects the document
   --value JSON    JSON value for set (strings must be JSON-quoted)
   --raw           For get: print a string value without JSON quotes
@@ -99,7 +99,7 @@ async function main(): Promise<void> {
   const schema = resolve(
     values.schema ??
       process.env["DOTFILES_SCHEMA"] ??
-      join(root, "schema/dotfiles.schema.json"),
+      join(root, "configs/dotfiles.schema.json"),
   );
   if (values.verbose)
     process.stderr.write(`Configuration: ${config}\nSchema: ${schema}\n`);

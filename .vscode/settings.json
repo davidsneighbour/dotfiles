@@ -2,7 +2,7 @@
   "json.schemas": [
     {
       "fileMatch": ["/configs/dotfiles.json"],
-      "url": "./schema/dotfiles.schema.json"
+      "url": "./configs/dotfiles.schema.json"
     }
   ],
   "json.validate.enable": true,

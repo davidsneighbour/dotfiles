@@ -10,4 +10,4 @@ See [Node runtime maintenance](../docs/node-runtime.md) for manual inspection, e
 
 ## Central configuration
 
-`dotfiles-config.ts` and its Bash entry point read, validate, and update the canonical configuration. See [configuration usage and extension rules](../schema/README.md). Run `npm run test:dotfiles-config` for CLI tests.
+`dotfiles-config.ts` and its Bash entry point read, validate, and update the canonical configuration. See [configuration usage and extension rules](../docs/dotfiles-configuration.md). Run `npm run test:dotfiles-config` for CLI tests.

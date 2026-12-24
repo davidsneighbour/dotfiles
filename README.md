@@ -51,7 +51,7 @@ The `session-colour-scheme` helper can apply a dark preference or launch an app 
 
 ## Central configuration
 
-See [the configuration foundation](schema/README.md) for the canonical file, schema, CLI, and ownership rules.
+See [the configuration foundation](docs/dotfiles-configuration.md) for the canonical file, schema, CLI, and ownership rules.
 
 ## Bash command completion
 

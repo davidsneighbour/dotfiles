@@ -356,7 +356,7 @@ config_path() {
   local key="${1}"
   local value
   if ! value="$(jq -er --arg key "${key}" '.dotfiles.storage.googleDriveMirror[$key] | strings' -- "${CONFIG_FILE}" 2>/dev/null)"; then
-    dnb_ui_error "Set ${CONFIG_KEY}.${key} in ${CONFIG_FILE} (see schema/README.md)."
+    dnb_ui_error "Set ${CONFIG_KEY}.${key} in ${CONFIG_FILE} (see docs/dotfiles-configuration.md)."
     return 1
   fi
   if [[ "${value}" != /* ]]; then

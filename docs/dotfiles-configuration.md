@@ -1,6 +1,6 @@
 # Dotfiles configuration
 
-[configs/dotfiles.json](../configs/dotfiles.json) is the canonical, non-secret configuration for repository-owned orchestration. [dotfiles.schema.json](dotfiles.schema.json) defines its format. Add settings together with their first consumer.
+[configs/dotfiles.json](../configs/dotfiles.json) is the canonical, non-secret configuration for repository-owned orchestration. [configs/dotfiles.schema.json](../configs/dotfiles.schema.json) defines its format. Add settings together with their first consumer.
 
 VS Code reads the local `$schema` reference and the workspace association for hover descriptions, completion, and validation. No published schema URL or network access is required. Schema defaults are editor hints; the CLI does not insert defaults, coerce values, or remove unknown properties.
 
