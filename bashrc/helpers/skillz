@@ -1,4 +1,74 @@
 #!/bin/bash
+#
+# skillz
+#
+# Link the maintained skill collections through the independent ai-tooling
+# installer. Without --profile, use the committed profile of this host.
+
 set -Eeuo pipefail
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-exec /bin/bash "${ROOT}/../ai-tooling/bin/skillz" "$@"
+
+ROOT="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../.." && pwd)"
+readonly ROOT
+readonly PROFILE_DIR="${ROOT}/configs/ai-tooling/profiles"
+readonly INSTALLER="${ROOT}/../ai-tooling/bin/skillz"
+
+print_help() {
+  cat <<HELP
+Usage: skillz [options]
+
+Link the maintained skill collections only.
+Without options, print this help.
+
+Options:
+  --profile FILE  Machine selection. Default: the profile of this host,
+                  ${PROFILE_DIR}/<hostname>.json
+  --dry-run       Show changes without writing.
+  --check         Check the links without changing them.
+  --yes           Apply the changes.
+  --verbose       Show command details.
+  --help          Show this help without side effects.
+HELP
+}
+
+fail() {
+  local name
+  for name in colors log ui-theme ui; do
+    # shellcheck disable=SC1090
+    source "${ROOT}/bashrc/lib/00-core/dnb-core-${name}.bash"
+  done
+  dnb_ui_error "$1"
+  print_help >&2
+  exit 1
+}
+
+if [[ $# -eq 0 ]]; then
+  print_help
+  exit 0
+fi
+
+has_profile=false
+for arg in "$@"; do
+  case "${arg}" in
+    -h | --help)
+      print_help
+      exit 0
+      ;;
+    --profile) has_profile=true ;;
+    *) ;;
+  esac
+done
+
+if [[ ! -f "${INSTALLER}" ]]; then
+  fail "ai-tooling is missing: ${INSTALLER}. Check it out beside dotfiles and run npm ci there."
+fi
+
+if [[ "${has_profile}" == false ]]; then
+  host="$(hostname)"
+  profile="${PROFILE_DIR}/${host}.json"
+  if [[ ! -f "${profile}" ]]; then
+    fail "No profile for host '${host}': ${profile} does not exist. Create it, or pass --profile FILE."
+  fi
+  set -- --profile "${profile}" "$@"
+fi
+
+exec /bin/bash "${INSTALLER}" "$@"

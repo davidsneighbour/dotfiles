@@ -143,7 +143,7 @@ npm ci
 ./install.sh --profile "$HOME/.dotfiles/configs/ai-tooling/profiles/anansi.json" --yes
 ```
 
-Check `codex --version`. After changing the nvm runtime, run `codex-update` to restore the committed version. To relink only maintained skills, run `skillz --profile "$HOME/.dotfiles/configs/ai-tooling/profiles/anansi.json" --yes`.
+Check `codex --version`. After changing the nvm runtime, run `codex-update` to restore the committed version. To relink only maintained skills, run `skillz --yes`.
 
 ## 9. Docker
 
