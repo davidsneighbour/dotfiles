@@ -1,0 +1,32 @@
+# GNOME Files scripts
+
+GNOME Files (Nautilus) shows each executable file in `~/.local/share/nautilus/scripts/` in the **Scripts** submenu of the context menu. The filename is the menu label. The submenu appears only when the folder contains at least one script.
+
+| Menu entry | Source | Action |
+| --- | --- | --- |
+| **Open terminal here** | [`open-terminal-here`](open-terminal-here) | Opens the default terminal in the selected folder, or in the parent folder of the selected file. |
+| **Send to accounting** | [`send-to-accounting`](../../../tools/accounting/README.md) | Copies the selected files to the accounting folder of the current month. It refuses folders. |
+
+The main [Dotbot profile](../../dotbot/README.md) links the scripts. Run `dotfiles` to apply changes. Other applications, such as Claude, can add their own files to the same folder; Dotbot does not change them.
+
+## Open terminal here
+
+The script starts the terminal with `xdg-terminal-exec`, so it uses the default terminal of the desktop. If more than one item is selected, only the first item counts. If nothing is selected, the script uses the displayed folder. Remote locations without a local path cause an error notification.
+
+You can also run it from the command line.
+
+```bash
+configs/workspace/nautilus/open-terminal-here --path ~/Downloads
+```
+
+## Add a script
+
+1. Add an executable script to this folder, or use an existing tool.
+2. Add a link to `~/.local/share/nautilus/scripts/` in [`config.yaml`](../../dotbot/config.yaml). Use the menu label as the filename.
+3. Run `dotfiles`.
+
+GNOME Files supplies the selection in `NAUTILUS_SCRIPT_SELECTED_FILE_PATHS`, with one path on each line.
+
+## Validation
+
+Run `bash configs/workspace/nautilus/test-open-terminal-here.sh`. The test uses a replacement for `xdg-terminal-exec` and does not open a terminal.

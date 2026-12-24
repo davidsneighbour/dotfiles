@@ -29,6 +29,10 @@ Examples:
   send-to-accounting --root /tmp/accounting --no-notify -- /tmp/receipt.pdf
 HELP
 }
+# GNOME Files also passes bare names as arguments. Use its full paths instead.
+if [[ "${0}" == */nautilus/scripts/* && -n "${NAUTILUS_SCRIPT_SELECTED_FILE_PATHS:-}" ]]; then
+  set --
+fi
 # Safe help must not load libraries or touch the filesystem.
 for arg in "$@"; do
   [[ "${arg}" == -- ]] && break

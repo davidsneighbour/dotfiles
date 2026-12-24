@@ -42,6 +42,13 @@ done
 # Nautilus local paths, named options, environment root, and relative names.
 ACCOUNTING_ROOT="${work}/nautilus" NAUTILUS_SCRIPT_SELECTED_FILE_PATHS="$(printf '%s\n' "${work}/source/receipt one.pdf" "${work}/source/receipt two.pdf")" "${TOOL}" --no-notify >"${work}/result"
 cmp "${work}/source/receipt one.pdf" "${work}/nautilus/${period}/receipt one.pdf"
+# From the scripts menu, full paths take precedence over bare names.
+mkdir -p "${work}/nautilus/scripts" "${work}/menu-bin"
+printf '#!/bin/bash\n' >"${work}/menu-bin/notify-send"
+chmod +x "${work}/menu-bin/notify-send"
+ln -s "${TOOL}" "${work}/nautilus/scripts/Send to accounting"
+ACCOUNTING_ROOT="${work}/menu" PATH="${work}/menu-bin:${PATH}" NAUTILUS_SCRIPT_SELECTED_FILE_PATHS="${work}/source/receipt one.pdf"$'\n' "${work}/nautilus/scripts/Send to accounting" 'receipt one.pdf' >"${work}/result"
+cmp "${work}/source/receipt one.pdf" "${work}/menu/${period}/receipt one.pdf"
 (
   cd "${work}/source"
   "${TOOL}" --no-notify --root "${work}/relative" --file 'receipt one.pdf'

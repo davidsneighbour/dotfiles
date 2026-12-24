@@ -68,6 +68,10 @@
     ~/.config/vale/.vale.ini: configs/workspace/vale.ini
     # Argos top bar plugins (see configs/workspace/argos/README.md)
     ~/.config/argos/clockify.r.30s+.sh: configs/workspace/argos/clockify.r.30s+.sh
+    # GNOME Files scripts menu (see configs/workspace/nautilus/README.md)
+    ~/.local/share/nautilus/scripts/Open terminal here: configs/workspace/nautilus/open-terminal-here
+    ~/.local/share/nautilus/scripts/Send to accounting: tools/accounting/send-to-accounting
+    ~/.local/bin/send-to-accounting: tools/accounting/send-to-accounting
     ~/.local/share/vale/styles/config/vocabularies/Local: configs/workspace/vale/vocabularies/Local
 
     # fonts (config.protected.yaml copies the licensed fonts into ~/.fonts/)

@@ -1,0 +1,88 @@
+#!/bin/bash
+# Open the default terminal in a folder selected in GNOME Files. See README.md.
+set -u -o pipefail
+
+help() {
+  cat <<'HELP'
+Usage: open-terminal-here [options]
+
+Open the default terminal in a folder. A file opens its parent folder.
+
+Options:
+  --path <path>  Local file or folder to use.
+  --verbose      Show the folder that opens.
+  --help         Show this help without side effects.
+
+Without --path, use the GNOME Files selection. The first item counts if
+more than one is selected. With no selection, use the displayed folder.
+Exit status: 0 success/help, 1 terminal failure, 2 invalid usage or path.
+
+Example:
+  open-terminal-here --path "${HOME}/Downloads"
+HELP
+}
+
+# GNOME Files hides stderr, so also report errors as a notification there.
+fail() {
+  local body="${2//&/\&amp;}"
+  body="${body//</\&lt;}"
+  printf 'Error: %s\n' "${2}" >&2
+  if [[ -n "${NAUTILUS_SCRIPT_CURRENT_URI+set}" ]] && command -v notify-send >/dev/null; then
+    notify-send --app-name=Files 'Cannot open terminal' "${body}"
+  else
+    help >&2
+  fi
+  exit "${1}"
+}
+
+path=''
+verbose=0
+while (($#)); do
+  case "${1}" in
+    --path)
+      (($# >= 2)) && [[ -n "${2}" ]] || fail 2 '--path requires a value.'
+      path="${2}"
+      shift 2
+      ;;
+    --verbose)
+      verbose=1
+      shift
+      ;;
+    --help)
+      help
+      exit 0
+      ;;
+    # GNOME Files passes the selected names as arguments. The environment
+    # variables hold their full paths, so ignore the names.
+    *)
+      [[ -n "${NAUTILUS_SCRIPT_CURRENT_URI+set}" ]] || fail 2 "Unknown argument: ${1}"
+      break
+      ;;
+  esac
+done
+
+if [[ -z "${path}" ]]; then
+  if [[ -n "${NAUTILUS_SCRIPT_SELECTED_FILE_PATHS:-}" ]]; then
+    path="${NAUTILUS_SCRIPT_SELECTED_FILE_PATHS%%$'\n'*}"
+  elif [[ -n "${NAUTILUS_SCRIPT_SELECTED_URIS:-}" ]]; then
+    fail 2 'The selected item is not on a local file system.'
+  elif [[ "${NAUTILUS_SCRIPT_CURRENT_URI:-}" == file://* ]]; then
+    # GNOME Files starts scripts in the displayed folder.
+    path="${PWD}"
+  elif [[ -n "${NAUTILUS_SCRIPT_CURRENT_URI+set}" ]]; then
+    fail 2 'This location is not a local folder.'
+  else
+    help
+    exit 0
+  fi
+fi
+
+[[ -e "${path}" || -L "${path}" ]] || fail 2 "Not found: ${path}"
+path="$(realpath --no-symlinks -- "${path}")" || fail 2 "Cannot resolve: ${path}"
+[[ -d "${path}" ]] || path="$(dirname -- "${path}")"
+
+command -v xdg-terminal-exec >/dev/null || fail 1 'xdg-terminal-exec is not installed.'
+((verbose)) && printf 'Opening terminal in %s\n' "${path}" >&2
+# Do not leak the selection into the new shell.
+unset "${!NAUTILUS_SCRIPT_@}"
+xdg-terminal-exec --dir="${path}" || fail 1 "The terminal did not start in ${path}"
