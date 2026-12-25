@@ -1,0 +1,76 @@
+---
+name: immich
+
+# Based on docker-compose.rootless.yml of the Immich release:
+# https://github.com/immich-app/immich/releases/tag/v4.0.1
+# Local configuration (see README.md):
+#   - web UI is published on 127.0.0.1:3090
+#   - photos and videos are stored in /mnt/storage/Pictures
+#   - database, model, and cache data are bind-mounted under ./data
+#   - all services run as the local user (1000:1000)
+x-rootless: &rootless
+  user: "1000:1000"
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - NET_RAW
+  restart: unless-stopped
+
+services:
+  immich-server:
+    <<: *rootless
+    # secretlint-disable-next-line @secretlint/secretlint-rule-secp256k1-privatekey
+    image: ghcr.io/immich-app/immich-server:v4.0.1@sha256:f77527b0defb6cb2a031913d654664096258383d80888cae77c15661b9593907
+    container_name: immich-server
+    ports:
+      - "127.0.0.1:3090:2283"
+    volumes:
+      # Do not create a missing folder: if /mnt/storage is not mounted, the
+      # server must fail instead of writing photos to the system disk.
+      - type: bind
+        source: /mnt/storage/Pictures
+        target: /data
+        bind:
+          create_host_path: false
+      - ./data/cache:/cache
+      - /etc/localtime:/etc/localtime:ro
+    environment:
+      TZ: Asia/Bangkok
+      DB_USERNAME: immich
+      DB_DATABASE_NAME: immich
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+    depends_on:
+      - redis
+      - database
+
+  immich-machine-learning:
+    <<: *rootless
+    # secretlint-disable-next-line @secretlint/secretlint-rule-secp256k1-privatekey
+    image: ghcr.io/immich-app/immich-machine-learning:v4.0.1@sha256:0d8d2f2fcb6da353f4b1ed033300f96748b4a22153bea0d7c47f95053637ccc5
+    container_name: immich-machine-learning
+    volumes:
+      - ./data/models:/cache
+
+  redis:
+    <<: *rootless
+    # secretlint-disable-next-line @secretlint/secretlint-rule-secp256k1-privatekey
+    image: docker.io/valkey/valkey:9@sha256:3add1a336a920ea54770a001ab6feb3da5fceea96a40373a3a2cd469b815f0b7
+    container_name: immich-redis
+    volumes:
+      - ./data/redis:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG || exit 1"]
+
+  database:
+    <<: *rootless
+    # secretlint-disable-next-line @secretlint/secretlint-rule-secp256k1-privatekey
+    image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0@sha256:a1c18549fff597b92a7b7dbe25aac3f0a284195b2ca49d89a5fb15a1a226e0c3
+    container_name: immich-postgres
+    shm_size: 128mb
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: immich
+      POSTGRES_DB: immich
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      POSTGRES_INITDB_ARGS: "--data-checksums"

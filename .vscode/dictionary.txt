@@ -76,6 +76,7 @@ humanwhocodes
 ibus
 ignoreboth
 imagemin
+immich
 inputbar
 inspectable
 journalctl
