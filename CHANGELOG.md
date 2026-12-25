@@ -1,5 +1,32 @@
 # Changelog
 
+## [3.11.0](https://github.com/davidsneighbour/dotfiles/compare/v3.10.0...v3.11.0) (2026-12-25)
+
+### Feat
+
+* **bashrc:** default skillz to the profile of the current host ([711c893](https://github.com/davidsneighbour/dotfiles/commit/711c893028fb094f6b442a3834ff4937909b99b3))
+* **workspace:** add terminal and accounting scripts to GNOME Files ([56a3bed](https://github.com/davidsneighbour/dotfiles/commit/56a3bedb3d6fbed83f375d2a2ee8c0e3899131cd))
+* **workspace:** replace Unsplash wallpaper ([a7dabf0](https://github.com/davidsneighbour/dotfiles/commit/a7dabf089c964b2fff56a3dc7efd33b3902e80c7))
+
+### Fix
+
+* **accounting:** read the GNOME Files selection from encoded URIs ([9d2ad0e](https://github.com/davidsneighbour/dotfiles/commit/9d2ad0efb77c8418fdea438d55e2dcffb21b5cb9))
+* add exo 2 font to local fonts ([7c90638](https://github.com/davidsneighbour/dotfiles/commit/7c906381a0ccca83a66b63c57c2296eac9806b10))
+* cleanup file locations for dotfiles config schema ([4db45fb](https://github.com/davidsneighbour/dotfiles/commit/4db45fbf304106f7fc4439ce69cafdf079d3cb4b))
+* **config:** point schema references to their new locations ([aa7ca45](https://github.com/davidsneighbour/dotfiles/commit/aa7ca453f6c17177f6d7bab07b8938585961bacd))
+
+### Build
+
+* **deps:** override domutils for security fixes ([51197b0](https://github.com/davidsneighbour/dotfiles/commit/51197b0bf45e4bbad9196cdebf8787d8c64bc42b)), references [#339](https://github.com/davidsneighbour/dotfiles/issues/339) [#342](https://github.com/davidsneighbour/dotfiles/issues/342) [#343](https://github.com/davidsneighbour/dotfiles/issues/343)
+* **deps:** update dependencies ([66ab493](https://github.com/davidsneighbour/dotfiles/commit/66ab493607ca6bf0a16bd9734af2bcb3fc7dabf6))
+* **deps:** update dependency datasette to v0.65.7 ([#685](https://github.com/davidsneighbour/dotfiles/issues/685)) ([aeebdc1](https://github.com/davidsneighbour/dotfiles/commit/aeebdc19164360070be20720f443facd7661e8fc))
+* **deps:** update docker.io/library/redis:8.12.2 docker digest to 1a83f85 ([#686](https://github.com/davidsneighbour/dotfiles/issues/686)) ([4054ac3](https://github.com/davidsneighbour/dotfiles/commit/4054ac378efad60bf01827c4c835db3326fae841))
+* **deps:** update memcached:1.6 docker digest to 7556bda ([#680](https://github.com/davidsneighbour/dotfiles/issues/680)) ([d4c0c59](https://github.com/davidsneighbour/dotfiles/commit/d4c0c59fc97a2491ee540c7e126a57cc0917756f))
+* **deps:** update npm tool dependencies ([f7aa035](https://github.com/davidsneighbour/dotfiles/commit/f7aa035647986ea9a427abc854eb9e8be80504be)), references [#678](https://github.com/davidsneighbour/dotfiles/issues/678) [#679](https://github.com/davidsneighbour/dotfiles/issues/679) [#681](https://github.com/davidsneighbour/dotfiles/issues/681) [#682](https://github.com/davidsneighbour/dotfiles/issues/682) [#683](https://github.com/davidsneighbour/dotfiles/issues/683) [#684](https://github.com/davidsneighbour/dotfiles/issues/684)
+* **deps:** update postgres:17 docker digest to 00bac32 ([#687](https://github.com/davidsneighbour/dotfiles/issues/687)) ([0e49e32](https://github.com/davidsneighbour/dotfiles/commit/0e49e3276e509e2fabfb60f3c76fa49a9ba54243))
+* **deps:** update postgres:18 docker digest to 5bf055c ([#676](https://github.com/davidsneighbour/dotfiles/issues/676)) ([13c711e](https://github.com/davidsneighbour/dotfiles/commit/13c711e365292b7ed86a1d892f53cb413f180c1d))
+* **deps:** update valkey/valkey:9.1 docker digest to 9ab374a ([#677](https://github.com/davidsneighbour/dotfiles/issues/677)) ([4ae8a5b](https://github.com/davidsneighbour/dotfiles/commit/4ae8a5b52cbf6babdd6202782d77ad08eabb960c))
+
 ## [3.10.0](https://github.com/davidsneighbour/dotfiles/compare/v3.9.2...v3.10.0) (2026-12-22)
 
 ### Feat
