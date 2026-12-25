@@ -4,7 +4,8 @@ name: immich
 # Based on docker-compose.rootless.yml of the Immich release:
 # https://github.com/immich-app/immich/releases/tag/v4.0.1
 # Local configuration (see README.md):
-#   - web UI is published on 127.0.0.1:3090
+#   - web UI is published on 127.0.0.1:3090 (HTTP; Tailscale Serve uses it)
+#   - Caddy publishes HTTPS on the LAN address 192.168.1.201:3090
 #   - photos and videos are stored in /mnt/storage/Pictures
 #   - database, model, and cache data are bind-mounted under ./data
 #   - all services run as the local user (1000:1000)
@@ -42,6 +43,19 @@ services:
     depends_on:
       - redis
       - database
+
+  proxy:
+    <<: *rootless
+    # secretlint-disable-next-line @secretlint/secretlint-rule-secp256k1-privatekey
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    container_name: immich-proxy
+    ports:
+      - "192.168.1.201:3090:8443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./data/certs:/certs:ro
+    depends_on:
+      - immich-server
 
   immich-machine-learning:
     <<: *rootless

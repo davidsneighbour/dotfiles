@@ -1,0 +1,13 @@
+# HTTPS for the local network only. Tailscale Serve handles HTTPS for the
+# tailnet (see README.md).
+{
+	admin off
+	auto_https off
+	# Clients that connect to an IP address send no server name.
+	default_sni 192.168.1.201
+}
+
+:8443 {
+	tls /certs/cert.crt /certs/cert.key
+	reverse_proxy immich-server:2283
+}
