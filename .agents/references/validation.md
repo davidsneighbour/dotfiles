@@ -13,6 +13,7 @@ Run these from the repo root (npm, Node ^22/^24/^26 per `package.json` engines):
 * `npm run lint:shell` / `lint:shell:all` — shellcheck via `scripts/shell-quality.sh` (`lint-all` covers
   the full tree, not just changed files)
 * `npm run lint:config` — `yamllint -c .yamllint.yml configs bashrc`
+* `npm run lint:secrets`: scans all tracked text files for secrets with `@dnbhq/secretlint-config`. The `pre-commit` hook scans staged files, and the `secrets.yaml` workflow scans pull requests and pushes to `main`.
 * `npm run lint:markdown` / `lint:markdown:fix` — markdownlint-cli2
 * `npm run typecheck` — runs `typecheck:config`, `typecheck:scripts`, `typecheck:bash-helpers` (three
   separate `tsconfig*.json` projects)

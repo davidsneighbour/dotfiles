@@ -71,6 +71,7 @@ export default {
   "bashrc/helpers/**/*.ts": (files: string[]) => [
     `tsc-files -p tsconfig.bash-helpers.json --noEmit --pretty ${files.join(" ")}`,
   ],
-  "**/*.*": ["secretlint --no-glob"],
+  // Scan every staged file, also dotfiles and files without an extension.
+  "*": ["dnb-secretlint --no-glob --maskSecrets"],
   "*.jsonnet": ["jsonnetfmt -i"],
 };
