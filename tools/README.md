@@ -3,7 +3,6 @@
 Small, self-contained utilities that are part of the workstation environment
 but do not justify separate repositories.
 
-* `clockify/`: Track Clockify time entries from the CLI and a local HTML form.
 * `git-collection/` — Collect Git commit information in a database.
 * `google-alerts-manager/` — Import Google Alerts from Google Takeout and plan alert changes offline; private data stays in its ignored `data/` folder.
 * `msgvault/`: Sync and back up a msgvault mailbox archive.

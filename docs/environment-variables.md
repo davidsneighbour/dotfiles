@@ -9,7 +9,7 @@ Cloudflare [announced the Varlock acquisition on 2 December 2026](https://blog.c
 * `package.json` and the lockfile pin Varlock `1.25.0` and its official pass plugin `1.0.4`. Run `npm install` in the dotfiles root to restore them. The scripts below use these local packages.
 * The workstation APT package list includes `pass` and `gnupg`. The npm default package list also includes `varlock@1.25.0` for a global CLI on hosts that opt into that list. Keep the local and global Varlock version pins aligned. The global CLI alone does not provide the project-local pass plugin.
 * [Global environment instructions](../configs/agents/instructions/security/environment.instructions.md) apply on demand through the shared agent router. The existing Dotbot AI links expose them to Claude Code and Codex; no new agent launch wrapper is needed.
-* [Clockify's schema](../tools/clockify/.env.schema) is the first opt-in entry point. Existing shell, desktop, and cron callers retain their current loaders. No existing credentials are moved, encrypted, or removed by installation.
+* [Clockify's schema](https://github.com/davidsneighbour/time/blob/main/.env.schema) in the sibling repository `time` is the first opt-in entry point. That repository pins its own Varlock and pass plugin. Existing shell, desktop, and cron callers retain their current loaders. No existing credentials are moved, encrypted, or removed by installation.
 
 ## Files and precedence
 
@@ -84,12 +84,14 @@ Use `<project>/<service>/<VARIABLE>` for subsequent entries. Each project schema
 
 ## Validate and run
 
-From the dotfiles root:
+From the root of the `time` repository:
 
 ```bash
-npm run env:check -- -p tools/clockify
-npm run env:run -- -p tools/clockify -- node tools/clockify/src/cli.ts status
+npm run env:check
+npm run env:run -- -- node src/cli.ts status
 ```
+
+The dotfiles root has the same two scripts. Select a schema folder there with `npm run env:check -- -p <folder>`.
 
 `env:check` uses `varlock load --agent`. Inspect sensitivity annotations first; agent mode relies on them. `env:run` supplies individual variables without the serialised configuration graph. Both scripts disable Varlock telemetry for their invocation. Neither script uploads secrets or provides a sandbox. Other inherited process variables remain available to the child, and the child can disclose credentials if it logs them.
 

@@ -7,12 +7,13 @@
 1. Install the extension with [`configs/installs/50-argos.sh`](../../installs/DOCUMENTATION.md#50-argossh). It checks out a reviewed Argos commit and links it into `~/.local/share/gnome-shell/extensions/`.
 2. Run `dotfiles` to link the plugins into `~/.config/argos/` (see [`configs/dotbot/config.yaml`](../../dotbot/config.yaml)).
 3. On Wayland, log out and in again, then run `gnome-extensions enable argos@pew.worldwidemann.com`.
+4. For the Clockify part of the work menu, clone [`davidsneighbour/time`](https://github.com/davidsneighbour/time) next to this repository, and run `npm install` and `npm run build` there.
 
 If Argos starts before `~/.config/argos/` exists, it creates the folder with an example `argos.sh`. Delete that file; Argos removes its button automatically.
 
 ## Work menu
 
-`clockify.r.30s+.sh` replaces the retired `polybar` Clockify module. It provides the shared work menu on the right side of the top bar, with the [Lucide](../../fonts/System/README.md) `sparkles` icon (`U+E412`). Its filename stays the same so existing Argos links continue to work. The icon colour still shows the local [Clockify tool](../../../tools/clockify/README.md) state.
+`clockify.r.30s+.sh` replaces the retired `polybar` Clockify module. It provides the shared work menu on the right side of the top bar, with the [Lucide](../../fonts/System/README.md) `sparkles` icon (`U+E412`). Its filename stays the same so existing Argos links continue to work. The icon colour still shows the local [Clockify tool](https://github.com/davidsneighbour/time) state. The tool lives in the sibling repository `../time` (on Anansi, `/home/patrick/github.com/davidsneighbour/time`); this repository contains only the menu.
 
 ### Clockify
 
@@ -34,7 +35,7 @@ Argos cannot run an action from the panel button itself or tell a left click fro
 
 ### Status and reminder
 
-The plugin runs `dnb-clockify status --json --remind` every 30 seconds and each time the menu opens. The status reads only the local tracking state and sends no Clockify API requests; see [API rate limits](../../../tools/clockify/README.md#api-rate-limits).
+The plugin runs `dnb-clockify status --json --remind` every 30 seconds and each time the menu opens. The status reads only the local tracking state and sends no Clockify API requests; see [API rate limits](https://github.com/davidsneighbour/time#api-rate-limits).
 
 `--remind` sends a desktop notification at the full hour when no timer is running, the latest entry ended at least one hour ago, and no entry was changed through the local tool in the past hour. It repeats at the next full hours while these conditions hold. The reminder sends at most once per hour and only during the first minute of the hour. A click on the notification opens the form. The click works for one hour; after that, the notification stays in the message list but does nothing. Argos starts the next interval only after a run ends, so a 60-second interval drifts and can miss that minute; 30 seconds cannot.
 
