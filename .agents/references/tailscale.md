@@ -58,7 +58,8 @@ Unless explicitly requested, agents MUST NOT recommend public port exposure, rou
 | --- | --- | --- |
 | Subnet routing | Disabled | Do not assume the entire LAN is accessible through Tailscale. Only nodes running the Tailscale agent are reachable under this topology. |
 | Exit nodes | None configured | Mobile internet traffic is not routed through the Tailnet under this configuration. |
-| Tailscale Serve / Funnel | Not used | No services are intentionally published to the public internet through Tailscale. |
+| Tailscale Serve | Intended only on `anansi`, for [Immich](../../containers/anansi/immich/README.md#tailnet) (port `3090`) | Serve is private to the Tailnet. Check `tailscale serve status` before you change it. |
+| Tailscale Funnel | Not used | No services are intentionally published to the public internet through Tailscale. |
 | Tailscale SSH | Unknown | Assume standard SSH over Tailscale; do not assume Tailscale SSH is enabled. |
 
 ## Design principles

@@ -6,6 +6,7 @@
 
 [Dd]otfiles
 Enpass
+Immich
 Rofi
 Pango
 Lucide

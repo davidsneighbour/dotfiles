@@ -9,7 +9,8 @@ SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SELF_PATH="${SELF_DIR}/$(basename "${BASH_SOURCE[0]}")"
 TARGET_PATH="$(readlink -f "${SELF_PATH}")"
 REPO_ROOT="$(cd "$(dirname "${TARGET_PATH}")/../../.." && pwd)"
-CLOCKIFY_TOOL="${REPO_ROOT}/tools/clockify/src/cli.ts"
+TIME_DIR="$(dirname "${REPO_ROOT}")/time"
+CLOCKIFY_TOOL="${TIME_DIR}/src/cli.ts"
 NVM_DIR="${NVM_DIR:-${HOME}/.nvm}"
 TRACKER_URL='https://app.clockify.me/tracker'
 TASKS_DIR="$(dirname "${REPO_ROOT}")/tasks"
@@ -333,7 +334,7 @@ fail() {
 }
 
 if [[ "${command}" == 'status' || "${command}" == 'open-form' ]] && [[ ! -f "${CLOCKIFY_TOOL}" ]]; then
-  fail "Clockify tool not found: ${CLOCKIFY_TOOL}"
+  fail "Clockify tool not found: ${CLOCKIFY_TOOL}. Clone davidsneighbour/time there, then run npm install and npm run build."
 fi
 
 if ! NODE_BIN="$(find_node)"; then

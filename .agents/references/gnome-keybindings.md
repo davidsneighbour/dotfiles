@@ -10,6 +10,8 @@ The picker uses Rofi through the X11 compatibility layer with `-normal-window`, 
 
 Ctrl+Shift+Alt+B opens the Chrome profile picker in `configs/workspace/rofi/browsers.py`. It lists existing local Chrome profiles and opens the selected profile in a new window on the current workspace. Dotbot registers the shortcut.
 
+Ctrl+Shift+Alt+T opens the Clockify form through `configs/workspace/argos/clockify.r.30s+.sh --open-form`. Dotbot registers it with `configs/workspace/argos/install_shortcut.py`.
+
 ## Inspect and verify
 
 List registered custom shortcuts:
