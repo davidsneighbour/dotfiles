@@ -1,7 +1,7 @@
 {
   "name": "@davidsneighbour/dotfiles",
   "description": "David's Neighbour's .dotfiles",
-  "version": "3.11.0",
+  "version": "3.12.0",
   "author": "Patrick Kollitsch <davidsneighbourdev+gh@gmail.com>",
   "bugs": "https://github.com/davidsneighbour/dotfiles/issues",
   "engines": {
@@ -76,7 +76,7 @@
     "@release-it/conventional-changelog": "12.0.2",
     "@types/node": "26.6.12",
     "@varlock/pass-plugin": "1.0.4",
-    "ajv": "8.20.0",
+    "ajv": "8.21.0",
     "cross-env": "10.1.0",
     "cspell": "10.7.0",
     "cz-git": "1.14.1",
@@ -92,7 +92,7 @@
     "npm-watch": "0.13.0",
     "release-it": "21.3.0",
     "rimraf": "6.1.6",
-    "secretlint": "15.2.0",
+    "secretlint": "15.3.0",
     "semver": "7.8.6",
     "simple-git-hooks": "2.14.0",
     "smol-toml": "1.9.1",
