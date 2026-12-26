@@ -1,5 +1,19 @@
 # Changelog
 
+## [3.12.0](https://github.com/davidsneighbour/dotfiles/compare/v3.11.0...v3.12.0) (2026-12-26)
+
+### Feat
+
+* **clockify:** open the form with Ctrl+Shift+Alt+T ([8b74098](https://github.com/davidsneighbour/dotfiles/commit/8b74098fb3d35b500d46e2c36166df0b353a5e7a))
+
+### Refactor
+
+* **clockify:** move the Clockify app to the time repository ([2340ddd](https://github.com/davidsneighbour/dotfiles/commit/2340dddd0153269d599dbd19f7009b134b299e0b))
+
+### Build
+
+* **deps:** update dependencies ([55e675e](https://github.com/davidsneighbour/dotfiles/commit/55e675e9863d3bace65d6a1296cb1296a42e9b20))
+
 ## [3.11.0](https://github.com/davidsneighbour/dotfiles/compare/v3.10.0...v3.11.0) (2026-12-25)
 
 ### Feat
