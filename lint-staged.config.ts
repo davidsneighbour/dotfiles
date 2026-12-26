@@ -72,6 +72,7 @@ export default {
     `tsc-files -p tsconfig.bash-helpers.json --noEmit --pretty ${files.join(" ")}`,
   ],
   // Scan every staged file, also dotfiles and files without an extension.
-  "*": ["dnb-secretlint --no-glob --maskSecrets"],
+  // Secretlint skips files that match .gitignore, even staged ones, by default.
+  "*": ["dnb-secretlint --no-glob --no-gitignore --maskSecrets"],
   "*.jsonnet": ["jsonnetfmt -i"],
 };
