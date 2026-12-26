@@ -1,5 +1,25 @@
 # Changelog
 
+## [3.12.1](https://github.com/davidsneighbour/dotfiles/compare/v3.12.0...v3.12.1) (2026-12-26)
+
+### Fix
+
+* **hooks:** allow commits that contain only lock files ([65b9f07](https://github.com/davidsneighbour/dotfiles/commit/65b9f079bea84c96e132515ab1d2bef4f6a081df))
+* **hooks:** restore the secret scan rules ([24a2157](https://github.com/davidsneighbour/dotfiles/commit/24a2157f060ea3522144bf27e126d9afbefbb9c0))
+* **hooks:** scan files that match .gitignore for secrets ([2d2e603](https://github.com/davidsneighbour/dotfiles/commit/2d2e603a94af598ef36ddd8b49d3645c4994b4da))
+
+### Build
+
+* **deps:** update all penpot images to 2.20 ([40fed35](https://github.com/davidsneighbour/dotfiles/commit/40fed35b5335857343ae030b8dcf50942ddf71ba)), references [#702](https://github.com/davidsneighbour/dotfiles/issues/702) [#703](https://github.com/davidsneighbour/dotfiles/issues/703)
+* **deps:** update dependency playwright to v1.66.1 ([#694](https://github.com/davidsneighbour/dotfiles/issues/694)) ([399b8e3](https://github.com/davidsneighbour/dotfiles/commit/399b8e361f0338a98e448ccf34472363dfd5ff22))
+* **deps:** update dependency playwright to v1.66.1 ([#695](https://github.com/davidsneighbour/dotfiles/issues/695)) ([190f396](https://github.com/davidsneighbour/dotfiles/commit/190f396142c27404ed5d034f1d4b31ef2105e991))
+* **deps:** update dependency typescript to v7.1.2 ([#699](https://github.com/davidsneighbour/dotfiles/issues/699)) ([77a57b5](https://github.com/davidsneighbour/dotfiles/commit/77a57b58149b68704eedc1961e3caafcce417e73))
+* **deps:** update dependency typescript to v7.1.2 ([#700](https://github.com/davidsneighbour/dotfiles/issues/700)) ([0289776](https://github.com/davidsneighbour/dotfiles/commit/02897769ecda281618346904b4b2ad2c47561726))
+* **deps:** update dependency typescript to v7.1.2 ([#701](https://github.com/davidsneighbour/dotfiles/issues/701)) ([6bb34e9](https://github.com/davidsneighbour/dotfiles/commit/6bb34e9e8376569e5abf1b0709c4c02144b1edc9))
+* **deps:** update openproject/hocuspocus docker tag to v17.9.12 ([#690](https://github.com/davidsneighbour/dotfiles/issues/690)) ([070976d](https://github.com/davidsneighbour/dotfiles/commit/070976d87fdc8f2574163dd2ac8dc562843bafdd))
+* **deps:** update openproject/openproject docker tag to v17.9.12 ([#691](https://github.com/davidsneighbour/dotfiles/issues/691)) ([941d4ad](https://github.com/davidsneighbour/dotfiles/commit/941d4ad110068e0b90de6c7fca42e765d71aa8f7))
+* **deps:** update versions in package fragments ([c1f3bd8](https://github.com/davidsneighbour/dotfiles/commit/c1f3bd8d56754813d3b79bff40f19f7fca18a442))
+
 ## [3.12.0](https://github.com/davidsneighbour/dotfiles/compare/v3.11.0...v3.12.0) (2026-12-26)
 
 ### Feat
