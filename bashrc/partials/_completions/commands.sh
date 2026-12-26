@@ -8,6 +8,7 @@ dnb_register_completion git-rebase-push
 dnb_register_completion find-launcher
 dnb_register_completion npm-global-packages
 dnb_register_completion optional-tools
+dnb_register_completion skillz
 
 dnb_register_completion send-to-accounting
 dnb_register_completion dnb-log

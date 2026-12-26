@@ -155,4 +155,4 @@ The test covers stream separation, JSON escaping, palette rows, both theme varia
 * `tools/packages/packages` passes theme codes from `dnb_ui_style_code` to its awk programs (`list`, `find`, `why`, `tree`).
 * `git-repos-status` colours table cells through `dnb_ui_style_code`; its verbose messages now go to stderr.
 
-`bashrc/helpers/llms` is a native Node.js exception. `tools/clockify` uses Gum directly and is out of scope.
+`bashrc/helpers/llms` is a native Node.js exception.
