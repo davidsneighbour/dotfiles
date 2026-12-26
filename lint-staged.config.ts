@@ -21,7 +21,7 @@ const quote = (files: string[]): string =>
   files.map((file) => `"${file}"`).join(" ");
 
 export default {
-  "*.{json,jsonc}": ["biome check --write --staged"],
+  "*.{json,jsonc}": ["biome check --write --staged --no-errors-on-unmatched"],
   ".github/workflows/**/*.y(a?)ml": ["zizmor --no-exit-codes --fix"],
   "package-lock.json": [
     "lockfile-lint --path package-lock.json --validate-https --allowed-hosts npm",
