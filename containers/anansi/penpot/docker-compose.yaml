@@ -42,7 +42,7 @@ services:
 
   penpot-backend:
     # secretlint-disable-next-line @secretlint/secretlint-rule-secp256k1-privatekey
-    image: penpotapp/backend:2.18@sha256:431f2535de47bf847be9331ab4838dcb3bf2fe48de861034076cae42e89a1789
+    image: penpotapp/backend:2.20@sha256:0a851b670861bc58386c352bfa3b951af3b55842510951cb44a2c8019f7e5291
     container_name: penpot-backend
     restart: unless-stopped
     volumes:
