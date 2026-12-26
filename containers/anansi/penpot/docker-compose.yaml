@@ -6,8 +6,10 @@ name: penpot
 #   - web UI is published on 127.0.0.1:3030
 #   - uploaded assets and Postgres data are bind-mounted under ./assets
 #   - Mailcatcher remains internal; no HTTP inbox is published on the host
+#   - the Admin Console (on by default since 2.19) is off; it needs its own service
+#   - keep the frontend, backend, mcp, and exporter images on the same version
 x-flags: &penpot-flags
-  PENPOT_FLAGS: disable-email-verification disable-secure-session-cookies enable-mcp enable-smtp
+  PENPOT_FLAGS: disable-admin-console disable-email-verification disable-secure-session-cookies enable-mcp enable-smtp
 
 x-uri: &penpot-public-uri
   PENPOT_PUBLIC_URI: ${PENPOT_PUBLIC_URI:-http://localhost:3030}
@@ -24,7 +26,7 @@ networks:
 services:
   penpot-frontend:
     # secretlint-disable-next-line @secretlint/secretlint-rule-secp256k1-privatekey
-    image: penpotapp/frontend:2.18@sha256:65109ceb13f28fc0d040c404d5e006689c491b899a4229d084a84b73edc266c7
+    image: penpotapp/frontend:2.20@sha256:5b4669098f62e3d4dffc1fb692322bb3a2e9ba2c9c8f314ae093e45841e2306e
     container_name: penpot-frontend
     restart: unless-stopped
     ports:
@@ -42,7 +44,7 @@ services:
 
   penpot-backend:
     # secretlint-disable-next-line @secretlint/secretlint-rule-secp256k1-privatekey
-    image: penpotapp/backend:2.18@sha256:431f2535de47bf847be9331ab4838dcb3bf2fe48de861034076cae42e89a1789
+    image: penpotapp/backend:2.20@sha256:0a851b670861bc58386c352bfa3b951af3b55842510951cb44a2c8019f7e5291
     container_name: penpot-backend
     restart: unless-stopped
     volumes:
@@ -72,7 +74,7 @@ services:
 
   penpot-mcp:
     # secretlint-disable-next-line @secretlint/secretlint-rule-secp256k1-privatekey
-    image: penpotapp/mcp:2.18@sha256:e882a74336b10ef4d032b5c9c5dc3a79b556280face775bb7e80f3d1f89cae87
+    image: penpotapp/mcp:2.20@sha256:b47fb79fb8db9c2a15a4be6325a758f9d0c0ea6683967c73229266ba37b75f55
     container_name: penpot-mcp
     restart: unless-stopped
     networks:
@@ -80,7 +82,7 @@ services:
 
   penpot-exporter:
     # secretlint-disable-next-line @secretlint/secretlint-rule-secp256k1-privatekey
-    image: penpotapp/exporter:2.18@sha256:60679fcc2dbc5dd2ca8cb2e57a67ea05ff2154a942d15e6e28fb9efa5db06d1d
+    image: penpotapp/exporter:2.20@sha256:0f9594701fbdf085a1c143baf3660ff0c17db864201b4c2a7657651a29a5fe75
     container_name: penpot-exporter
     restart: unless-stopped
     depends_on:
