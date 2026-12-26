@@ -45,6 +45,10 @@ The plugin runs `dnb-clockify status --json --remind` every 30 seconds and each 
 
 If the form cannot start, the plugin sends a desktop notification and writes the error to the daily logfile in `~/.logs/` with the slug `work/argos`. Errors from the status command also go to that logfile.
 
+### Keyboard shortcut
+
+Ctrl+Shift+Alt+T opens the same form as **Track time**. `dotfiles` registers the shortcut in GNOME with `install_shortcut.py`; you can also run that script directly. After a submit through the shortcut, the icon changes at the next 30-second run. The terminal `ptyxis` uses the same keys for "undo close tab"; the GNOME shortcut is global and takes precedence.
+
 ### Tasks startup
 
 Tasks lives in the sibling repository `../tasks` (on Anansi, `/home/patrick/github.com/davidsneighbour/tasks`). It needs its existing npm dependencies, Node.js 26 or later, and its own Google credentials configured through that app's documented `.env` loader. The menu does not copy or source credentials.
