@@ -21,6 +21,8 @@ The main profile also hides the trash icon and the mounted drives (USB, network,
 
 The main profile sets `icon-saturation` of `org.gnome.shell.extensions.appindicator` to `1.0` with `gsettings`, displaying third-party tray icons in greyscale rather than colour.
 
+The main profile restores the [Gradia screenshot shortcut](../workspace/gradia/README.md) if the Flatpak is installed for the current user.
+
 The main profile also [repairs Discord's autostart command](../workspace/autostart/README.md) so it starts minimised to the tray, including after Discord removes the startup flag.
 
 The main profile preserves the local [GNOME Files bookmarks](../workspace/gtk-3.0/README.md) as a regular file, updates `Accounting` to the current month's Google Drive folder, and refreshes their repository copy on each run.

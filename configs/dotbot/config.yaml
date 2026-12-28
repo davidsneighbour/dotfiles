@@ -102,6 +102,10 @@
       command: /usr/bin/python3 configs/workspace/rofi/browsers.py --install-shortcut
       stdout: true
       stderr: true
+    - description: Restore the GNOME Gradia screenshot shortcut if installed
+      command: /usr/bin/python3 configs/workspace/gradia/install_shortcut.py --if-installed
+      stdout: true
+      stderr: true
     - description: Register the GNOME Clockify form shortcut
       command: /usr/bin/python3 configs/workspace/argos/install_shortcut.py
       stdout: true

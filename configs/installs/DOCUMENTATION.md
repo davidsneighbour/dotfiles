@@ -63,6 +63,14 @@ Options: `--list PATH`, `--update`, `--dry-run`, `--verbose`, `--quiet`, `--help
 
 Requirements: `curl`, `jq`, `gnome-extensions`, `gnome-shell`, and network access.
 
+## `50-gradia.sh`
+
+Installs [Gradia](../workspace/gradia/README.md) from Flathub for the desktop user, installing Flatpak through APT first if needed. Registers Ctrl+Print in GNOME. Run again safely to restore the shortcut.
+
+Options: `--verbose`, `--dry-run`, `--help`.
+
+Requirements: Ubuntu-compatible APT, `sudo` (if Flatpak is missing), network access, Python 3, and a GNOME session.
+
 ## `50-obsidian.sh`
 
 Downloads the latest Obsidian `.deb` from GitHub releases and optionally installs it with `dpkg`.

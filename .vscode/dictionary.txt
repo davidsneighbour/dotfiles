@@ -50,6 +50,7 @@ filemanager
 filepattern
 filezilla
 Flameshot
+Flathub
 fontconfig
 FUNCNAME
 gdrive
@@ -62,6 +63,7 @@ gitmarker
 glone
 gmailctl
 gotenberg
+Gradia
 Graphviz
 greensock
 gsap

@@ -55,4 +55,6 @@ unsplash-wallpaper
 Ardian
 Pranomo
 Mils
+Flathub
 Gotenberg
+Gradia
