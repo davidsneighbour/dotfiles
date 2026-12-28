@@ -1,5 +1,29 @@
 # Changelog
 
+## [3.13.0](https://github.com/davidsneighbour/dotfiles/compare/v3.12.1...v3.13.0) (2026-12-28)
+
+### Feat
+
+* **tools:** add a flatpak step to upgrade ([45441da](https://github.com/davidsneighbour/dotfiles/commit/45441da4590e5845b76272ce293f1be2c2c87f23))
+* **tools:** add upgrade command for all packaging systems ([b9b7c80](https://github.com/davidsneighbour/dotfiles/commit/b9b7c8064e331db7cff328593936048e2e3baba6))
+* **workspace:** add gradia installer and screenshot shortcut ([1f2d558](https://github.com/davidsneighbour/dotfiles/commit/1f2d558b7d10a91a568f5e7637bdc05bc7a8b1e0))
+
+### Fix
+
+* **tools:** always drop cached sudo rights before upgrade steps without sudo ([e64163e](https://github.com/davidsneighbour/dotfiles/commit/e64163e01fa1c6c21623cd4a4f4d2859c5033d30))
+* **tools:** drop cached sudo rights before the hugo upgrade step ([cb2bf3e](https://github.com/davidsneighbour/dotfiles/commit/cb2bf3e338275717d53b9cd8a434b545a12e8da6))
+* **tools:** limit sudo and download exposure in upgrade ([51bb31d](https://github.com/davidsneighbour/dotfiles/commit/51bb31daea17d108b4accc62c028edaa3c1642d5))
+* **workspace:** remove duplicate GNOME Files bookmarks ([4993f0a](https://github.com/davidsneighbour/dotfiles/commit/4993f0aca28b51b30c78f4e2b1585c89e7ab320b))
+* **workspace:** unmount google drive cleanly when the unit stops ([8d59694](https://github.com/davidsneighbour/dotfiles/commit/8d596943169ea8f8c8edba9d1228090c67b94fd3))
+
+### Docs
+
+* **tools:** list what upgrade does not cover ([67d9285](https://github.com/davidsneighbour/dotfiles/commit/67d9285ee341e3fc95f951b313f2c5dde25f0ea7))
+
+### Chore
+
+* **workspace:** refresh GNOME Files bookmark order ([8066267](https://github.com/davidsneighbour/dotfiles/commit/8066267eafd38fee886ca3408a1ac0f6aed0fec3))
+
 ## [3.12.1](https://github.com/davidsneighbour/dotfiles/compare/v3.12.0...v3.12.1) (2026-12-26)
 
 ### Fix
