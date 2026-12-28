@@ -80,6 +80,7 @@ discover_shell_files() {
       configs/installs \
       configs/workspace \
       tools/packages \
+      tools/upgrade \
       scripts
   )
 

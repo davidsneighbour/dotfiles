@@ -16,3 +16,4 @@ dnb_register_completion https.sh
 dnb_register_completion gdrive-sync
 dnb_register_completion gdrive-pull
 dnb_register_completion gdrive-push
+dnb_register_completion upgrade

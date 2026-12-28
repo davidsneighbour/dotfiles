@@ -1,0 +1,405 @@
+#!/bin/bash
+#
+# Upgrade everything on this workstation, one packaging system after another.
+#
+# Each file in steps.d/ takes care of one packaging system. See README.md for
+# the functions a step defines and how to add one.
+
+set -u -o pipefail
+
+SCRIPT_PATH="$(readlink -f -- "${BASH_SOURCE[0]}")"
+SCRIPT_NAME='upgrade'
+TOOL_DIR="${SCRIPT_PATH%/*}"
+UPGRADE_ROOT="$(cd -- "${TOOL_DIR}/../.." && pwd -P)"
+# The variable exists for the tests, which run their own steps.
+STEPS_DIR="${UPGRADE_STEPS_DIR:-${TOOL_DIR}/steps.d}"
+export UPGRADE_ROOT
+
+for library in dnb-core-colors dnb-core-log dnb-core-ui-theme dnb-core-ui; do
+  # shellcheck disable=SC1090
+  source "${UPGRADE_ROOT}/bashrc/lib/00-core/${library}.bash"
+done
+# shellcheck source=tools/upgrade/lib.sh
+source "${TOOL_DIR}/lib.sh"
+export DNB_LOG_SLUG='upgrade'
+
+# Print the step files in run order.
+list_step_files() {
+  local file=''
+
+  for file in "${STEPS_DIR}"/[0-9]*.sh; do
+    [[ -f "${file}" ]] && printf '%s\n' "${file}"
+  done
+}
+
+# Print the step name of a file: steps.d/10-apt.sh is "apt".
+step_name() {
+  local name="${1##*/}"
+
+  name="${name%.sh}"
+  printf '%s\n' "${name#*-}"
+}
+
+# Print the file of a step name; "apt", "10-apt", and "10-apt.sh" all work.
+find_step_file() {
+  local wanted="${1%.sh}" file='' base=''
+
+  while IFS= read -r file; do
+    base="$(basename -- "${file}" .sh)"
+    if [[ "${wanted}" == "${base}" || "${wanted}" == "${base#*-}" ]]; then
+      printf '%s\n' "${file}"
+      return 0
+    fi
+  done < <(list_step_files)
+  return 1
+}
+
+# Print one metadata variable of a step file.
+step_field() (
+  # shellcheck disable=SC1090
+  source "${1}"
+  printf '%s\n' "${!2:-}"
+)
+
+print_step_lines() {
+  local file=''
+
+  while IFS= read -r file; do
+    printf '  %-10s  %s\n' "$(step_name "${file}")" "$(step_field "${file}" STEP_TITLE)"
+  done < <(list_step_files)
+}
+
+print_options() {
+  cat <<'EOT'
+Options:
+  --check         Show available upgrades only. Install nothing, never use sudo.
+  --only <name>   Run this step only. Repeat it for more steps.
+  --skip <name>   Leave this step out. Repeat it for more steps.
+  --yes           Let the package managers run without questions. Firmware
+                  updates always ask.
+  --list          List the steps in run order and exit.
+  --verbose       Show more details.
+  --quiet         Hide routine messages (overrides --verbose and DNB_VERBOSE).
+  --help          Show this help and exit.
+EOT
+}
+
+print_help() {
+  cat <<EOT
+Usage: ${SCRIPT_NAME} [options] [step ...]
+
+Description:
+  Upgrade this workstation. Without a step name, all steps run in order. A
+  failed step does not stop the steps after it.
+
+Commands:
+$(print_step_lines)
+
+$(print_options)
+
+Exit status:
+  0    Everything is up to date, upgraded, or skipped.
+  1    A step failed or could not upgrade everything.
+  2    Usage error.
+  130  Cancelled with Ctrl+C.
+
+Files:
+  Steps:  ${STEPS_DIR}/
+  Log:    ~/.logs/YYYYMMDD.log (slug upgrade)
+
+Examples:
+  ${SCRIPT_NAME}
+  ${SCRIPT_NAME} --check
+  ${SCRIPT_NAME} apt snap
+  ${SCRIPT_NAME} --skip firmware --yes
+EOT
+}
+
+print_step_help() {
+  cat <<EOT
+Usage: ${SCRIPT_NAME} $(step_name "${1}") [options]
+
+Description:
+  $(step_field "${1}" STEP_TITLE): $(step_field "${1}" STEP_ABOUT)
+
+$(print_options)
+EOT
+}
+
+usage_error() {
+  dnb_ui_error "${1}"
+  printf '\n' >&2
+  print_help >&2
+  exit 2
+}
+
+# Resolve a step name from the command line, or stop with a usage error.
+require_step() {
+  STEP_FILE="$(find_step_file "${1}")" || usage_error "Unknown step: ${1}"
+}
+
+# Store the result of the current step: STATE DETAILS
+set_result() {
+  printf '%s\t%s\n' "${1}" "${2}" >"${RESULT_FILE}"
+}
+
+count_lines() {
+  if [[ -z "${1}" ]]; then
+    printf '0\n'
+  else
+    wc -l <<<"${1}"
+  fi
+}
+
+# Run one step file. Called in a subshell, so that the functions, variables,
+# and environment of a step never reach the next step.
+run_step() {
+  local file="${1}" outdated='' remaining='' total=0 left=0
+
+  # shellcheck disable=SC1090
+  source "${file}" || {
+    set_result failed 'cannot load the step file'
+    return
+  }
+  if ! declare -F step_upgrade >/dev/null; then
+    set_result failed 'the step file does not define step_upgrade'
+    return
+  fi
+
+  if declare -F step_available >/dev/null && ! step_available; then
+    dnb_ui_info 'Not installed here. Skipped.'
+    set_result skipped 'not installed'
+    return
+  fi
+
+  if declare -F step_refresh >/dev/null && ! step_refresh; then
+    set_result failed 'could not refresh the package lists'
+    return
+  fi
+
+  # Tools without a way to list upgrades check and install in one command.
+  if ! declare -F step_outdated >/dev/null; then
+    if [[ "${UPGRADE_CHECK_ONLY}" == '1' ]]; then
+      dnb_ui_info 'This tool cannot report upgrades without installing them.'
+      set_result unknown 'cannot check without installing'
+    elif step_upgrade; then
+      set_result 'done' 'the tool upgraded itself if needed'
+    else
+      set_result failed 'the upgrade command failed'
+    fi
+    return
+  fi
+
+  dnb_ui_status 'Checking for upgrades ...'
+  if ! outdated="$(step_outdated)"; then
+    dnb_ui_status --clear
+    set_result failed 'could not check for upgrades'
+    return
+  fi
+  dnb_ui_status --clear
+  total="$(count_lines "${outdated}")"
+  if ((total == 0)); then
+    dnb_ui_success 'Everything is up to date.'
+    set_result current '-'
+    return
+  fi
+
+  if [[ "${DNB_UI_QUIET:-}" != '1' ]]; then
+    printf 'Package\tInstalled\tAvailable\n%s\n' "${outdated}" >"${WORK_DIR}/table.tsv"
+    dnb_ui_table --input "${WORK_DIR}/table.tsv" --stream stderr
+  fi
+  if [[ "${UPGRADE_CHECK_ONLY}" == '1' ]]; then
+    set_result available "${total} available"
+    return
+  fi
+
+  if ! step_upgrade; then
+    set_result failed 'the upgrade was declined or failed'
+    return
+  fi
+
+  # Trust the package state, not only the exit status.
+  if ! remaining="$(step_outdated)"; then
+    set_result failed 'installed, but the check afterwards failed'
+    return
+  fi
+  left="$(count_lines "${remaining}")"
+  if ((left > 0)); then
+    dnb_ui_warning "Not upgraded: $(cut -f1 <<<"${remaining}" | paste -sd ' ')"
+    set_result incomplete "${left} of ${total} not upgraded"
+    return
+  fi
+  set_result upgraded "${total} upgraded"
+}
+
+declare -A STATE_LABELS=(
+  [upgraded]='upgraded'
+  [current]='up to date'
+  [available]='upgrades available'
+  [done]='done'
+  [skipped]='skipped'
+  [unknown]='not checked'
+  [incomplete]='INCOMPLETE'
+  [failed]='FAILED'
+  [cancelled]='CANCELLED'
+)
+
+format_seconds() {
+  if ((${1} >= 60)); then
+    printf '%dm %02ds\n' "$((${1} / 60))" "$((${1} % 60))"
+  else
+    printf '%ds\n' "${1}"
+  fi
+}
+
+ONLY=()
+SKIP=()
+STEP_FILE=''
+WANT_HELP='false'
+WANT_LIST='false'
+QUIET='false'
+UPGRADE_CHECK_ONLY=0
+UPGRADE_YES=0
+
+# Help wins over every other argument, before any side effect.
+for argument in "$@"; do
+  [[ "${argument}" == '--help' ]] && WANT_HELP='true'
+done
+
+while [[ "$#" -gt 0 ]]; do
+  case "${1}" in
+  --help) ;;
+  --check) UPGRADE_CHECK_ONLY=1 ;;
+  --yes) UPGRADE_YES=1 ;;
+  --list) WANT_LIST='true' ;;
+  --verbose) export DNB_VERBOSE=1 ;;
+  --quiet) QUIET='true' ;;
+  --only | --skip)
+    if [[ "$#" -lt 2 || "${2}" == --* ]]; then
+      [[ "${WANT_HELP}" == 'true' ]] && break
+      usage_error "${1} needs a step name."
+    fi
+    require_step "${2}"
+    if [[ "${1}" == '--only' ]]; then
+      ONLY+=("${STEP_FILE}")
+    else
+      SKIP+=("${STEP_FILE}")
+    fi
+    shift
+    ;;
+  --only=* | --skip=*)
+    require_step "${1#*=}"
+    if [[ "${1}" == --only=* ]]; then
+      ONLY+=("${STEP_FILE}")
+    else
+      SKIP+=("${STEP_FILE}")
+    fi
+    ;;
+  -*) usage_error "Unknown option: ${1}" ;;
+  *)
+    require_step "${1}"
+    ONLY+=("${STEP_FILE}")
+    ;;
+  esac
+  shift
+done
+
+if [[ "${WANT_HELP}" == 'true' ]]; then
+  if [[ "${#ONLY[@]}" -eq 1 ]]; then
+    print_step_help "${ONLY[0]}"
+  else
+    print_help
+  fi
+  exit 0
+fi
+if [[ "${WANT_LIST}" == 'true' ]]; then
+  print_step_lines
+  exit 0
+fi
+if [[ "${QUIET}" == 'true' ]]; then
+  unset DNB_VERBOSE
+  export DNB_UI_QUIET=1
+fi
+if [[ "${EUID}" -eq 0 ]]; then
+  dnb_ui_error 'Do not run this command as root. It uses sudo only where it is needed.'
+  exit 2
+fi
+
+# Keep the file order, whatever the order on the command line.
+STEPS=()
+while IFS= read -r file; do
+  if [[ "${#ONLY[@]}" -gt 0 && " ${ONLY[*]} " != *" ${file} "* ]]; then
+    continue
+  fi
+  if [[ "${#SKIP[@]}" -gt 0 && " ${SKIP[*]} " == *" ${file} "* ]]; then
+    continue
+  fi
+  STEPS+=("${file}")
+done < <(list_step_files)
+if [[ "${#STEPS[@]}" -eq 0 ]]; then
+  dnb_ui_error "No steps to run in ${STEPS_DIR}."
+  exit 2
+fi
+
+WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/upgrade.XXXXXX")" || exit 1
+trap 'rm -rf -- "${WORK_DIR}"' EXIT
+RESULT_FILE="${WORK_DIR}/result"
+SUMMARY_FILE="${WORK_DIR}/summary.tsv"
+UPGRADE_NOTICES="${WORK_DIR}/notices"
+: >"${UPGRADE_NOTICES}"
+export UPGRADE_CHECK_ONLY UPGRADE_YES UPGRADE_NOTICES
+
+# Ctrl+C stops the running step (its subshell gets the signal too). The loop
+# then ends and the summary still shows what was done.
+INTERRUPTED='false'
+trap 'INTERRUPTED="true"' INT
+
+if [[ "${UPGRADE_CHECK_ONLY}" == '1' ]]; then
+  dnb_ui_heading "Available upgrades on $(hostname)"
+else
+  dnb_ui_heading "Upgrade $(hostname)"
+fi
+
+EXIT_STATUS=0
+printf 'Step\tResult\tDetails\tTime\n' >"${SUMMARY_FILE}"
+for index in "${!STEPS[@]}"; do
+  file="${STEPS[index]}"
+  title="$(step_field "${file}" STEP_TITLE)"
+  started="${SECONDS}"
+  : >"${RESULT_FILE}"
+
+  [[ "${DNB_UI_QUIET:-}" == '1' ]] || printf '\n' >&2
+  dnb_ui_subheading "[$((index + 1))/${#STEPS[@]}] ${title}"
+  (run_step "${file}")
+
+  state='' details=''
+  IFS=$'\t' read -r state details <"${RESULT_FILE}"
+  if [[ "${INTERRUPTED}" == 'true' ]]; then
+    dnb_ui_status --clear
+    state='cancelled' details='stopped with Ctrl+C'
+  elif [[ -z "${state}" ]]; then
+    state='failed' details='the step ended without a result'
+  fi
+  case "${state}" in
+  failed | incomplete)
+    EXIT_STATUS=1
+    DNB_LOG_CONSOLE='off' dnb_log error "${title}: ${state} (${details})"
+    [[ "${state}" == 'failed' ]] && printf '%s: %s\n' "${title}" "${details}" >&2
+    ;;
+  *) DNB_LOG_CONSOLE='off' dnb_log info "${title}: ${state} (${details})" ;;
+  esac
+  printf '%s\t%s\t%s\t%s\n' "${title}" "${STATE_LABELS[${state}]:-${state}}" "${details}" \
+    "$(format_seconds "$((SECONDS - started))")" >>"${SUMMARY_FILE}"
+  [[ "${INTERRUPTED}" == 'true' ]] && break
+done
+trap - INT
+
+[[ "${DNB_UI_QUIET:-}" == '1' ]] || printf '\n' >&2
+dnb_ui_subheading 'Summary'
+dnb_ui_table --input "${SUMMARY_FILE}"
+while IFS= read -r notice; do
+  dnb_ui_warning "${notice}"
+done <"${UPGRADE_NOTICES}"
+
+[[ "${INTERRUPTED}" == 'true' ]] && exit 130
+exit "${EXIT_STATUS}"
