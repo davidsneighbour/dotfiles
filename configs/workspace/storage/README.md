@@ -7,7 +7,7 @@
 
 | Unit | Purpose |
 | --- | --- |
-| [`gdrive-mount@.service`](gdrive-mount@.service) | One instance per account (`gdrive-mount@pkollitsch.service`, `gdrive-mount@davidsneighbour.service`). It starts at login and runs `google-drive-ocamlfuse` in the foreground through `gdrive-mounts.sh --service`. When the process exits, systemd starts it again after 30 seconds, with longer waits up to 10 minutes when it fails again. On stop, it unmounts the drive. |
+| [`gdrive-mount@.service`](gdrive-mount@.service) | One instance per account (`gdrive-mount@pkollitsch.service`, `gdrive-mount@davidsneighbour.service`). It starts at login and runs `google-drive-ocamlfuse` in the foreground through `gdrive-mounts.sh --service`. When the process exits, systemd starts it again after 30 seconds, with longer waits up to 10 minutes when it fails again. On stop, it unmounts the drive and waits up to 20 seconds for the process to exit. If the drive is busy or hangs, systemd stops the process with SIGTERM. |
 | [`gdrive-monitor.timer`](gdrive-monitor.timer) | Runs [`gdrive-monitor.sh`](gdrive-monitor.sh) two minutes after login and every five minutes. |
 
 [`gdrive-monitor.sh`](gdrive-monitor.sh) finds the failures that systemd cannot see: a unit that is stopped, and a mount that hangs or reports "Transport endpoint is not connected". When a mount does not respond to two probes 10 seconds apart, the monitor stops the unit (this unmounts the drive lazily) and starts it again. File operations that are in progress on a hanging mount can fail. The monitor sends a desktop notification once when an account becomes unavailable, and once when it is connected again. A healthy check writes no log entry.
@@ -23,6 +23,17 @@ The units start when you log in, not at boot, because user lingering is off.
 The [`gdrive-mount`](../../../bin/gdrive-mount) wrapper is available on `PATH`. Run `gdrive-mount --verbose` to mount all configured labels, or `gdrive-mount --label pkollitsch` to mount one account. With no arguments, the wrapper shows help.
 
 Run `gdrive-mount --list-profiles` to list available profiles without mounting or starting sign-in. Help also shows this list. Profiles are directory names with a `config` file under `${XDG_CONFIG_HOME:-~/.config}/gdfuse/` or `~/.gdfuse/`; duplicate names appear once. Discovery does not change the default mount list (`pkollitsch` and `davidsneighbour`).
+
+### Hide files shared with you
+
+google-drive-ocamlfuse 0.9.3 adds the option `hide_shared_with_me`. It removes `.shared` from the listing of the mount's root folder, so that recursive tools such as `find` and `du` do not enter it. `.shared` stays available by path. To use it, add this to `~/.config/gdfuse/<label>/config`, then restart `gdrive-mount@<label>.service`:
+
+```toml
+[mount]
+hide_shared_with_me = true
+```
+
+Install version 0.9.3 or later first (`google-drive-ocamlfuse -version`). Older versions reject the unknown key and do not mount the drive. `gdrive-sync` and `gdrive-push` use rclone, not the mount, so the option does not affect them.
 
 ### Desktop trash
 

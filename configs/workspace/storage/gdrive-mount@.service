@@ -8,6 +8,12 @@ StartLimitIntervalSec=0
 # google-drive-ocamlfuse stays in the foreground when it has no terminal.
 Type=exec
 ExecStart=%h/.dotfiles/configs/workspace/storage/gdrive-mounts.sh --service --label %i
+# Unmount first and wait, so that google-drive-ocamlfuse exits normally. After
+# SIGTERM it exits with status 1. When the drive is busy or hangs, this gives up
+# in time and systemd sends SIGTERM.
+ExecStop=-/bin/sh -c 'timeout 5 fusermount3 -u "$$1" && timeout 20 tail --pid="$$2" -f /dev/null' sh %h/GoogleDrive/%i $MAINPID
+# 143: stopped by SIGTERM. That is a normal stop, not a failure.
+SuccessExitStatus=143
 ExecStopPost=-/usr/bin/fusermount -u -z %h/GoogleDrive/%i
 Restart=always
 RestartSec=30s

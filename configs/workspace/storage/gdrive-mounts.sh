@@ -345,6 +345,12 @@ run_service() {
     return "${EXIT_NEEDS_SIGNIN}"
   fi
 
+  # Exit 0 means a normal unmount, for example by ExecStop of the unit.
+  if [[ "${google_status}" == "0" ]]; then
+    log_output "info" "${label}: google-drive-ocamlfuse unmounted" "${output_file}"
+    return 0
+  fi
+
   log_output "warn" "${label}: google-drive-ocamlfuse stopped (exit ${google_status}); systemd restarts it" "${output_file}"
   return 1
 }
