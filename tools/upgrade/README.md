@@ -41,12 +41,39 @@ The command does not run as root. It uses `sudo` for single commands and prints 
 
 A step is skipped when its program is not installed. Steps that need `sudo` run first, so that the password prompts come early.
 
-Not included:
+## Not covered
 
-1. Docker images, because their versions are pinned in `containers/`.
-2. The Argos GNOME extension, because its commit is pinned after a review. GNOME updates the other extensions.
-3. Agent skills, because `agent-skills --update` changes and commits a lockfile after a review.
-4. Applications from single `.deb` files without a repository, for example Discord and Docker Desktop. List them with `apt list --installed | grep local`.
+`upgrade` does not touch the items in this section. Check the manual ones from time to time.
+
+These items upgrade themselves:
+
+| Item | How it upgrades |
+| --- | --- |
+| `discord` | Downloads new versions into `~/.config/discord` when it starts. The `.deb` package keeps its old version number, so `apt list` shows an outdated version. |
+| `dropbox` | The daemon in `~/.dropbox-dist` upgrades itself in the background. |
+| `telegram` | The copy in `~/.bin/Telegram` has a built-in updater. |
+| GNOME extensions | GNOME downloads new versions from its extension website and activates them at the next login. This includes the `bubblemail` extension, but not Argos. |
+
+These items need a manual upgrade:
+
+| Item | How to upgrade | New versions |
+| --- | --- | --- |
+| `bubblemail` | Install the new `.deb` file. The service does not check for new versions. | [Releases](https://framagit.org/razer/bubblemail/-/releases) |
+| `concat` | Install the new `.deb` file. | [Releases](https://github.com/jub0t/Concat/releases) |
+| `docker-desktop` | Shows a notification. Download the new `.deb` file and install it. | [Release notes](https://docs.docker.com/desktop/release-notes/) |
+| `git-delta-musl` | Install the new `.deb` file. | [Releases](https://github.com/dandavison/delta/releases) |
+| `mysql-workbench` | Install the new `.deb` file. The Snap step upgrades only the separate snap `mysql-workbench-community`. | [Downloads](https://dev.mysql.com/downloads/workbench/) |
+| `deskdive` | Replace the binary in `~/.local/bin`. | [Documentation](https://lymvista.github.io/DeskDive/) |
+
+These items stay at a fixed version until a review:
+
+| Item | How to upgrade |
+| --- | --- |
+| Docker images | Change the pinned versions in `containers/`. |
+| Argos GNOME extension | Change the pinned commit in `configs/installs/50-argos.sh` and run the script. |
+| Agent skills | Run `agent-skills --update`. It shows the changes and asks before it applies them. |
+
+To find packages that were installed from a `.deb` file without a repository, run `apt list --installed | grep local`. Obsidian is also in that list, but it has its own step.
 
 ## Add a step
 
