@@ -343,7 +343,7 @@ fi
 
 WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/upgrade.XXXXXX")" || exit 1
 UPGRADE_SUDO_USED="${WORK_DIR}/sudo-used"
-trap 'upgrade_sudo_forget; rm -rf -- "${WORK_DIR}"' EXIT
+trap '[[ ! -e "${UPGRADE_SUDO_USED}" ]] || upgrade_sudo_forget; rm -rf -- "${WORK_DIR}"' EXIT
 RESULT_FILE="${WORK_DIR}/result"
 SUMMARY_FILE="${WORK_DIR}/summary.tsv"
 UPGRADE_NOTICES="${WORK_DIR}/notices"

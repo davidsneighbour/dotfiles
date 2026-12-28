@@ -28,14 +28,19 @@ step_outdated() {
 }
 
 step_upgrade() {
-  local bin_dir='' current='' script=''
+  local bin_dir='' current='' script='' status=0
 
   script="$(hugov_path)" || return 1
   bin_dir="$(dirname -- "$(command -v hugo)")"
   current="$(hugo version | upgrade_first_version)" || return 1
   if [[ ! -w "${bin_dir}" ]]; then
     upgrade_sudo_unlock "hugov changes the link ${bin_dir}/hugo, which belongs to root." || return 1
+  else
+    upgrade_sudo_forget
   fi
   # Do not look for missing versions that are older than the active one.
-  HUGOV_STOP_VERSION="v${current}" upgrade_run "${script}" --update --bindir "${bin_dir}"
+  HUGOV_STOP_VERSION="v${current}" upgrade_run "${script}" --update --bindir "${bin_dir}" || status="$?"
+  # The check after the upgrade runs the downloaded binary.
+  upgrade_sudo_forget
+  return "${status}"
 }

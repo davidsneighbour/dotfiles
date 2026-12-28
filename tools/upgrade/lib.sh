@@ -64,12 +64,14 @@ upgrade_sudo() {
 
 # upgrade_sudo_forget
 #
-# Make sudo forget the password when a step of this run used it. The runner
-# calls this before steps without STEP_SUDO and at the end, so that install
-# scripts of third-party packages cannot become root without a prompt.
+# Make sudo forget the password, also when it was entered before this run. The
+# runner calls this before steps without STEP_SUDO, and at the end when a step
+# used sudo, so that install scripts of third-party packages cannot become root
+# without a prompt. With --check nothing is installed, so sudo stays untouched.
 upgrade_sudo_forget() {
-  [[ -e "${UPGRADE_SUDO_USED}" ]] || return 0
   rm -f -- "${UPGRADE_SUDO_USED}"
+  [[ "${UPGRADE_CHECK_ONLY}" != '1' ]] || return 0
+  command -v sudo >/dev/null || return 0
   sudo -k
 }
 

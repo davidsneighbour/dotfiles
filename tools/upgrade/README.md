@@ -19,7 +19,7 @@ After an upgrade, the runner checks the packages again. When some are still outd
 
 ## Password prompts
 
-The command does not run as root. It uses `sudo` for single commands and prints the reason each time, also with `--quiet`. The password is the login password of the current user; only `sudo` reads it. `sudo` remembers it for some minutes, so a long run can ask again. Before the first step that does not need `sudo`, and at the end of the run, the command makes `sudo` forget the password (`sudo -k`). Install scripts of third-party packages can then not become root without a prompt. `fwupd` uses a system dialogue instead of `sudo`.
+The command does not run as root. It uses `sudo` for single commands and prints the reason each time, also with `--quiet`. The password is the login password of the current user; only `sudo` reads it. `sudo` remembers it for some minutes, so a long run can ask again. Before the first step that does not need `sudo`, and at the end of the run, the command makes `sudo` forget the password (`sudo -k`), also when you entered it before the run. Install scripts of third-party packages can then not become root without a prompt. `fwupd` uses a system dialogue instead of `sudo`.
 
 ## Steps
 

@@ -48,6 +48,11 @@ stub() {
   chmod +x "${TMP}/bin/${1}"
 }
 
+export CALLS="${TMP}/calls"
+stub sudo 'printf "sudo %s\n" "$*" >>"${CALLS}"
+[[ "${1}" == -n ]] && exit "${SUDO_CACHED:-0}"
+exit 0'
+
 # Runner -------------------------------------------------------------------
 
 export UPGRADE_STEPS_DIR="${TMP}/steps"
@@ -92,6 +97,7 @@ run 2 nonsense
 run 2 --only
 
 run 0 --check
+[[ ! -e "${CALLS}" ]] || fail '--check must not call sudo'
 [[ ! -e "${STATE}" && ! -e "${STATE}-self" ]] || fail '--check must not upgrade'
 has "${OUT}" '1 available' 'check summary'
 has "${OUT}" 'not checked' 'check of a tool without a list'
@@ -116,10 +122,6 @@ lacks "${OUT}" 'Self' 'skip'
 # Real steps with stubs ----------------------------------------------------
 
 export UPGRADE_STEPS_DIR="${REAL_STEPS}"
-export CALLS="${TMP}/calls"
-stub sudo 'printf "sudo %s\n" "$*" >>"${CALLS}"
-[[ "${1}" == -n ]] && exit "${SUDO_CACHED:-0}"
-exit 0'
 stub apt 'exit 0'
 stub apt-get '[[ "$*" == *autoremove* ]] && { echo "Remv old [1]"; exit 0; }
 grep -q "apt .*upgrade" "${CALLS}" 2>/dev/null && exit 0
@@ -171,7 +173,29 @@ run 0
 : >"${CALLS}"
 run 0 root
 [[ "$(tail -n 1 "${CALLS}")" == 'sudo -k' ]] || fail 'sudo -k at the end of the run'
+: >"${CALLS}"
+run 0 user
+[[ "$(paste -sd, "${CALLS}")" == 'sudo -k,user-step' ]] || fail 'sudo -k for a password from before the run'
 export UPGRADE_STEPS_DIR="${REAL_STEPS}"
+
+# Hugo: sudo must forget the password before the new binary runs.
+mkdir -p "${TMP}/hugov/executables"
+cat >"${TMP}/hugov/executables/hugo-v1.0.0" <<'STUB'
+#!/bin/bash
+echo "hugo-run" >>"${CALLS}"
+if [[ -e "${STATE}-hugo" ]]; then echo 'hugo v2.0.0'; else echo 'hugo v1.0.0'; fi
+STUB
+cat >"${TMP}/hugov/hugov" <<'STUB'
+#!/bin/bash
+echo "hugov" >>"${CALLS}"
+touch "${STATE}-hugo"
+STUB
+chmod +x "${TMP}/hugov/hugov" "${TMP}/hugov/executables/hugo-v1.0.0"
+ln -s "${TMP}/hugov/executables/hugo-v1.0.0" "${TMP}/bin/hugo"
+stub curl 'printf "https://github.com/x/y/releases/tag/v2.0.0"'
+: >"${CALLS}"
+run 0 hugo
+has "$(paste -sd, "${CALLS}")" 'sudo -k,hugov,sudo -k,hugo-run' 'hugo: sudo -k order'
 
 # The Obsidian installer must download into a private folder.
 stub dpkg-query 'if [[ -e "${STATE}-obsidian" ]]; then echo 2.0.0; else echo 1.0.0; fi'
