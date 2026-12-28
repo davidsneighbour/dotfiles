@@ -6,12 +6,13 @@
 upgrade                       # run all steps
 upgrade --check               # show available upgrades, install nothing, no sudo
 upgrade apt snap              # run only these steps
+upgrade flatpak --check        # check Flatpak applications and runtimes
 upgrade --skip firmware       # run all steps except this one
 upgrade --yes                 # do not let the package managers ask questions
 upgrade node --help           # explain one step
 ```
 
-Without arguments, the command runs all steps. This is a deliberate exception to the repository rule that a helper without arguments prints its help. Without `--yes`, APT and Homebrew can ask before they install.
+Without arguments, the command runs all steps. This is a deliberate exception to the repository rule that a helper without arguments prints its help. Without `--yes`, APT, Homebrew, and Flatpak can ask before they install.
 
 Each step shows a table of the available upgrades before it installs them. A failed step does not stop the steps after it. The run ends with a summary on stdout and with notices about what is left to do, for example a restart. All other output goes to stderr. The results are also in the shared daily logfile `~/.logs/YYYYMMDD.log` (slug `upgrade`).
 
@@ -32,6 +33,7 @@ The command does not run as root. It uses `sudo` for single commands and prints 
 | `30-starship` | Starship, with its official installer. | Yes |
 | `35-hugo` | Hugo, with the `hugov` clone that manages the active `hugo` link. | For the link |
 | `40-brew` | Homebrew itself, then its packages. Pinned packages stay. | No |
+| `45-flatpak` | User and default system Flatpak applications and runtimes. Shows available updates and checks again after installing them. | Desktop authorisation for system updates only, if required |
 | `50-node` | nvm, and the latest released Node.js as the nvm `default`, with `configs/workspace/npm/cron-node-update.sh`. Pre-releases are never selected. Global packages move to the new version. Also the LTS runtime `node-cron`, where it exists. | No |
 | `55-npm` | npm and the global packages of the default Node.js version. Linked local packages stay. | No |
 | `60-uv` | `uv` and the tools installed with `uv tool`. | No |
@@ -81,15 +83,15 @@ Create `steps.d/NN-name.sh`. `NN` sets the order and `name` is the step name on 
 
 ```bash
 # shellcheck shell=bash disable=SC2034,SC2154 # the runner reads the STEP_ variables and sets the UPGRADE_ ones
-STEP_TITLE='Flatpak applications'
-STEP_ABOUT='upgrade all Flatpak applications.'
+STEP_TITLE='Example tool'
+STEP_ABOUT='upgrade this example tool.'
 
 step_available() {
-  command -v flatpak >/dev/null
+  command -v example-tool >/dev/null
 }
 
 step_upgrade() {
-  upgrade_run flatpak update
+  upgrade_run example-tool update
 }
 ```
 

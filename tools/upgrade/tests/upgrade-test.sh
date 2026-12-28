@@ -216,6 +216,54 @@ run 0 snap --check
 grep -Eq '^firefox +1\.0 +2\.0$' <<<"${ERR}" || fail 'snap: row'
 lacks "${ERR}" 'other' 'snap: current snap'
 
+# Flatpak: separate user and system installations, including runtime rebuilds.
+stub flatpak 'printf "flatpak %s\n" "$*" >>"${CALLS}"
+case "${1}" in
+list)
+  if [[ "$*" == *--user* ]]; then
+    printf "app/be.alexandervanhee.gradia/x86_64/stable\t1.13.0\taaaa1111\nruntime/org.gnome.Platform/x86_64/51\t\tbbbb2222\n"
+  else
+    printf "app/be.alexandervanhee.gradia/x86_64/stable\t1.12.0\tcccc3333\n"
+  fi ;;
+remote-ls)
+  [[ "${FLATPAK_FAIL:-0}" == 0 ]] || exit 1
+  [[ ! -e "${STATE}-flatpak" ]] || exit 0
+  if [[ "$*" == *--user* ]]; then
+    printf "app/be.alexandervanhee.gradia/x86_64/stable\t1.14.0\tdddd4444\nruntime/org.gnome.Platform/x86_64/51\t\teeee5555\n"
+  else
+    printf "app/be.alexandervanhee.gradia/x86_64/stable\t1.14.0\tdddd4444\n"
+  fi ;;
+update)
+  [[ "${FLATPAK_STUCK:-0}" == 1 ]] || touch "${STATE}-flatpak" ;;
+*) exit 2 ;;
+esac'
+: >"${CALLS}"
+run 0 flatpak --check
+has "${OUT}" '3 available' 'flatpak: count both scopes and runtime'
+has "${ERR}" 'stable (user)' 'flatpak: user scope'
+has "${ERR}" 'stable (system)' 'flatpak: system scope'
+grep -Eq '1\.13\.0 +1\.14\.0' <<<"${ERR}" || fail 'flatpak: version row'
+grep -Eq 'bbbb2222 +eeee5555' <<<"${ERR}" || fail 'flatpak: runtime commit row'
+lacks "$(<"${CALLS}")" 'flatpak update' 'flatpak: check must not update'
+lacks "$(<"${CALLS}")" 'sudo' 'flatpak: check must not call sudo'
+run 0 flatpak --yes
+has "$(<"${CALLS}")" 'flatpak update --assumeyes' 'flatpak: non-interactive update'
+has "${OUT}" '3 upgraded' 'flatpak: verify after updating'
+run 0 flatpak
+has "${OUT}" 'up to date' 'flatpak: current'
+rm -f "${STATE}-flatpak"
+: >"${CALLS}"
+export FLATPAK_STUCK=1
+run 1 flatpak
+has "$(<"${CALLS}")" 'flatpak update' 'flatpak: interactive update'
+lacks "$(<"${CALLS}")" '--assumeyes' 'flatpak: preserve confirmation'
+has "${OUT}" '3 of 3 not upgraded' 'flatpak: remaining updates'
+unset FLATPAK_STUCK
+export FLATPAK_FAIL=1
+run 1 flatpak --check
+has "${OUT}" 'could not check' 'flatpak: report remote failure'
+unset FLATPAK_FAIL
+
 if [[ "${failures}" -gt 0 ]]; then
   printf '%s upgrade test(s) failed.\n' "${failures}" >&2
   exit 1
