@@ -164,6 +164,7 @@ skillwerk
 skillz
 smol
 sortorder
+sloptotal
 stirlingtools
 subl
 sugarcoating

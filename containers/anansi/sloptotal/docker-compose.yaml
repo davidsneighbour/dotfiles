@@ -1,0 +1,45 @@
+---
+# https://github.com/pablocaeg/sloptotal
+# Local configuration (see README.md):
+#   - web UI and API are published on 127.0.0.1:3100 only; there is no login
+#   - reports and models are bind-mounted under ./data
+#   - the service runs as the local user (1000:1000)
+services:
+  sloptotal:
+    # secretlint-disable-next-line @secretlint/secretlint-rule-secp256k1-privatekey
+    image: ghcr.io/pablocaeg/sloptotal:1.4.0@sha256:583882badeb47a50a760b2b0008783976d58911894843e5395e3dda6e4e37bc7
+    container_name: sloptotal
+    user: "1000:1000"
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+
+    ports:
+      - "127.0.0.1:3100:8000"
+
+    volumes:
+      - ./data/models:/app/models
+      - ./data/reports:/app/data
+
+    environment:
+      TZ: Asia/Bangkok
+      # The automatic choice on this machine is "performance", which loads four
+      # of the models twice. One copy is enough for a single user.
+      SLOPTOTAL_PROFILE: standard
+      SLOPTOTAL_QUIET: "1"
+      # ONNX Runtime sends usage events to Microsoft by default:
+      # https://github.com/microsoft/onnxruntime/blob/main/docs/Privacy.md
+      ORT_DISABLE_TELEMETRY: "1"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+
+    # The first start downloads about 10 GB of models.
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://localhost:8000/health')
+      interval: 1m
+      timeout: 10s
+      retries: 3
+      start_period: 10m
