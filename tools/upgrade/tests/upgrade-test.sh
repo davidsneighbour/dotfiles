@@ -195,7 +195,8 @@ ln -s "${TMP}/hugov/executables/hugo-v1.0.0" "${TMP}/bin/hugo"
 stub curl 'printf "https://github.com/x/y/releases/tag/v2.0.0"'
 : >"${CALLS}"
 run 0 hugo
-has "$(paste -sd, "${CALLS}")" 'sudo -k,hugov,sudo -k,hugo-run' 'hugo: sudo -k order'
+[[ "$(uniq "${CALLS}" | paste -sd,)" == 'sudo -k,hugo-run,hugov,sudo -k,hugo-run' ]] ||
+  fail "hugo: sudo -k order: $(paste -sd, "${CALLS}")"
 
 # The Obsidian installer must download into a private folder.
 stub dpkg-query 'if [[ -e "${STATE}-obsidian" ]]; then echo 2.0.0; else echo 1.0.0; fi'

@@ -100,7 +100,7 @@ step_upgrade() {
 | `step_outdated` | No | Print one line per available upgrade with `upgrade_row NAME CURRENT NEW`, and nothing when all is up to date. Without this function, `step_upgrade` always runs, and `--check` reports "not checked". |
 | `step_upgrade` | Yes | Install the upgrades. |
 
-Each step runs in its own subshell without `set -e`: add `|| return 1` to commands that must succeed. Set `STEP_SUDO='yes'` in a step that uses `sudo`; before all other steps, `sudo` forgets the password. When `UPGRADE_YES` is `1`, tell the package manager not to ask questions.
+Each step runs in its own subshell without `set -e`: add `|| return 1` to commands that must succeed. Set `STEP_SUDO='yes'` in a step that uses `sudo`; before all other steps, `sudo` forgets the password. Leave it out when the step also runs programs that can be changed without root, as in `35-hugo`: `sudo` then asks again in that step. When `UPGRADE_YES` is `1`, tell the package manager not to ask questions.
 
 Helpers from [`lib.sh`](lib.sh):
 

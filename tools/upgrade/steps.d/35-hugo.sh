@@ -1,7 +1,8 @@
 # shellcheck shell=bash disable=SC2034,SC2154 # the runner reads the STEP_ variables and sets the UPGRADE_ ones
 STEP_TITLE='Hugo'
 STEP_ABOUT='download the latest Hugo with hugov and link it as "hugo".'
-STEP_SUDO='yes'
+# No STEP_SUDO, although the step can use sudo: the hugo binary is writable
+# without root, so sudo must forget the password before hugo runs.
 
 # Print the hugov script that manages the active hugo binary: hugov links
 # hugo to <hugov folder>/executables/hugo-<version>.
@@ -35,8 +36,6 @@ step_upgrade() {
   current="$(hugo version | upgrade_first_version)" || return 1
   if [[ ! -w "${bin_dir}" ]]; then
     upgrade_sudo_unlock "hugov changes the link ${bin_dir}/hugo, which belongs to root." || return 1
-  else
-    upgrade_sudo_forget
   fi
   # Do not look for missing versions that are older than the active one.
   HUGOV_STOP_VERSION="v${current}" upgrade_run "${script}" --update --bindir "${bin_dir}" || status="$?"
