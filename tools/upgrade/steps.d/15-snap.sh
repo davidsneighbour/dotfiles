@@ -1,6 +1,7 @@
 # shellcheck shell=bash disable=SC2034,SC2154 # the runner reads the STEP_ variables and sets the UPGRADE_ ones
 STEP_TITLE='Snap packages'
 STEP_ABOUT='refresh all snaps. APT does not upgrade snaps.'
+STEP_SUDO='yes'
 
 step_available() {
   command -v snap >/dev/null

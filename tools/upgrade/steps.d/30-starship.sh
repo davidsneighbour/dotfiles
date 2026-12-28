@@ -1,6 +1,7 @@
 # shellcheck shell=bash disable=SC2034,SC2154 # the runner reads the STEP_ variables and sets the UPGRADE_ ones
 STEP_TITLE='Starship prompt'
 STEP_ABOUT='run the official installer when there is a new release.'
+STEP_SUDO='yes'
 
 step_available() {
   [[ "$(command -v starship)" == /usr/local/bin/starship ]]

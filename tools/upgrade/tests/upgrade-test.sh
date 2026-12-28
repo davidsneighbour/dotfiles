@@ -151,6 +151,37 @@ has "$(<"${TMP}/stderr")" 'no terminal' 'sudo without a terminal'
 lacks "$(<"${CALLS}")" 'update' 'no apt without sudo'
 unset SUDO_CACHED
 
+# sudo must forget the password before steps that do not need it.
+mkdir "${TMP}/order"
+cat >"${TMP}/order/10-root.sh" <<'STEP'
+STEP_TITLE='Root'
+STEP_SUDO='yes'
+step_upgrade() { upgrade_sudo 'a test' first; }
+STEP
+sed 's/first/second/' "${TMP}/order/10-root.sh" >"${TMP}/order/20-root2.sh"
+cat >"${TMP}/order/30-user.sh" <<'STEP'
+STEP_TITLE='User'
+step_upgrade() { echo user-step >>"${CALLS}"; }
+STEP
+export UPGRADE_STEPS_DIR="${TMP}/order"
+: >"${CALLS}"
+run 0
+[[ "$(grep -v -- '-n -v' "${CALLS}" | paste -sd,)" == 'sudo first,sudo second,sudo -k,user-step' ]] ||
+  fail "sudo -k order: $(paste -sd, "${CALLS}")"
+: >"${CALLS}"
+run 0 root
+[[ "$(tail -n 1 "${CALLS}")" == 'sudo -k' ]] || fail 'sudo -k at the end of the run'
+export UPGRADE_STEPS_DIR="${REAL_STEPS}"
+
+# The Obsidian installer must download into a private folder.
+stub dpkg-query 'if [[ -e "${STATE}-obsidian" ]]; then echo 2.0.0; else echo 1.0.0; fi'
+stub curl 'printf "https://github.com/x/y/releases/tag/v2.0.0"'
+stub bash 'for a in "$@"; do [[ "${a}" == --download-dir=* ]] && stat -c %a "${a#*=}" >"${STATE}-obsidian"; done
+exit 0'
+run 0 obsidian
+[[ "$(cat "${STATE}-obsidian")" == 700 ]] || fail 'obsidian: private download folder'
+rm -f "${TMP}/bin/bash" "${TMP}/bin/curl" "${TMP}/bin/dpkg-query"
+
 stub snap 'if [[ "${1}" == list ]]; then
   printf "Name Version Rev\nfirefox 1.0 5\nother 3 1\n"
 else

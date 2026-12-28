@@ -342,12 +342,13 @@ if [[ "${#STEPS[@]}" -eq 0 ]]; then
 fi
 
 WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/upgrade.XXXXXX")" || exit 1
-trap 'rm -rf -- "${WORK_DIR}"' EXIT
+UPGRADE_SUDO_USED="${WORK_DIR}/sudo-used"
+trap 'upgrade_sudo_forget; rm -rf -- "${WORK_DIR}"' EXIT
 RESULT_FILE="${WORK_DIR}/result"
 SUMMARY_FILE="${WORK_DIR}/summary.tsv"
 UPGRADE_NOTICES="${WORK_DIR}/notices"
 : >"${UPGRADE_NOTICES}"
-export UPGRADE_CHECK_ONLY UPGRADE_YES UPGRADE_NOTICES
+export UPGRADE_CHECK_ONLY UPGRADE_YES UPGRADE_NOTICES UPGRADE_SUDO_USED
 
 # Ctrl+C stops the running step (its subshell gets the signal too). The loop
 # then ends and the summary still shows what was done.
@@ -370,6 +371,7 @@ for index in "${!STEPS[@]}"; do
 
   [[ "${DNB_UI_QUIET:-}" == '1' ]] || printf '\n' >&2
   dnb_ui_subheading "[$((index + 1))/${#STEPS[@]}] ${title}"
+  [[ "$(step_field "${file}" STEP_SUDO)" == 'yes' ]] || upgrade_sudo_forget
   (run_step "${file}")
 
   state='' details=''

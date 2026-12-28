@@ -1,6 +1,7 @@
 # shellcheck shell=bash disable=SC2034,SC2154 # the runner reads the STEP_ variables and sets the UPGRADE_ ones
 STEP_TITLE='APT packages'
 STEP_ABOUT='refresh the package lists, then run "apt upgrade" when there are upgrades. It never removes packages.'
+STEP_SUDO='yes'
 
 step_available() {
   command -v apt >/dev/null

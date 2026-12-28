@@ -1,4 +1,4 @@
-# shellcheck shell=bash
+# shellcheck shell=bash disable=SC2154 # the runner sets the UPGRADE_ variables
 #
 # Shared helpers for the step files in steps.d/. The runner loads this file
 # together with the terminal UI library; steps do not source it themselves.
@@ -7,6 +7,7 @@
 #   UPGRADE_ROOT        repository root
 #   UPGRADE_CHECK_ONLY  1 with --check: install nothing, do not use sudo
 #   UPGRADE_YES         1 with --yes: package managers must not ask questions
+#   UPGRADE_SUDO_USED   file that exists when a step has used sudo
 #   UPGRADE_NOTICES     file that collects the notices for the end of the run
 
 # upgrade_run COMMAND [ARG ...]
@@ -33,6 +34,7 @@ upgrade_sudo_unlock() {
   local accent='' reset='' user=''
 
   user="$(id -un)"
+  : >"${UPGRADE_SUDO_USED}"
   dnb_ui_style_code accent warning --fd 2
   dnb_ui_style_code reset reset --fd 2
   printf '%sAdministrator rights (sudo) are needed:%s %s\n' "${accent}" "${reset}" "${reason}" >&2
@@ -60,6 +62,17 @@ upgrade_sudo() {
   upgrade_run sudo "$@"
 }
 
+# upgrade_sudo_forget
+#
+# Make sudo forget the password when a step of this run used it. The runner
+# calls this before steps without STEP_SUDO and at the end, so that install
+# scripts of third-party packages cannot become root without a prompt.
+upgrade_sudo_forget() {
+  [[ -e "${UPGRADE_SUDO_USED}" ]] || return 0
+  rm -f -- "${UPGRADE_SUDO_USED}"
+  sudo -k
+}
+
 # upgrade_verbose TEXT
 #
 # Print a detail with --verbose only.
@@ -72,7 +85,6 @@ upgrade_verbose() {
 #
 # Remember something the user must do. The runner shows it after the summary.
 upgrade_notice() {
-  # shellcheck disable=SC2154 # set by the runner
   printf '%s\n' "${1}" >>"${UPGRADE_NOTICES}"
 }
 

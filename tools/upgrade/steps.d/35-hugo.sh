@@ -1,6 +1,7 @@
 # shellcheck shell=bash disable=SC2034,SC2154 # the runner reads the STEP_ variables and sets the UPGRADE_ ones
 STEP_TITLE='Hugo'
 STEP_ABOUT='download the latest Hugo with hugov and link it as "hugo".'
+STEP_SUDO='yes'
 
 # Print the hugov script that manages the active hugo binary: hugov links
 # hugo to <hugov folder>/executables/hugo-<version>.

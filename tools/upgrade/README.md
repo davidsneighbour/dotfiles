@@ -19,7 +19,7 @@ After an upgrade, the runner checks the packages again. When some are still outd
 
 ## Password prompts
 
-The command does not run as root. It uses `sudo` for single commands and prints the reason each time, also with `--quiet`. The password is the login password of the current user; only `sudo` reads it. `sudo` remembers it for some minutes, so a long run can ask again. `fwupd` uses a system dialogue instead of `sudo`.
+The command does not run as root. It uses `sudo` for single commands and prints the reason each time, also with `--quiet`. The password is the login password of the current user; only `sudo` reads it. `sudo` remembers it for some minutes, so a long run can ask again. Before the first step that does not need `sudo`, and at the end of the run, the command makes `sudo` forget the password (`sudo -k`). Install scripts of third-party packages can then not become root without a prompt. `fwupd` uses a system dialogue instead of `sudo`.
 
 ## Steps
 
@@ -73,7 +73,7 @@ step_upgrade() {
 | `step_outdated` | No | Print one line per available upgrade with `upgrade_row NAME CURRENT NEW`, and nothing when all is up to date. Without this function, `step_upgrade` always runs, and `--check` reports "not checked". |
 | `step_upgrade` | Yes | Install the upgrades. |
 
-Each step runs in its own subshell without `set -e`: add `|| return 1` to commands that must succeed. When `UPGRADE_YES` is `1`, tell the package manager not to ask questions.
+Each step runs in its own subshell without `set -e`: add `|| return 1` to commands that must succeed. Set `STEP_SUDO='yes'` in a step that uses `sudo`; before all other steps, `sudo` forgets the password. When `UPGRADE_YES` is `1`, tell the package manager not to ask questions.
 
 Helpers from [`lib.sh`](lib.sh):
 

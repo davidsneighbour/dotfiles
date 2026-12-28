@@ -1,6 +1,7 @@
 # shellcheck shell=bash disable=SC2034,SC2154 # the runner reads the STEP_ variables and sets the UPGRADE_ ones
 STEP_TITLE='Ollama'
 STEP_ABOUT='run the official installer when there is a new release. It restarts the Ollama service. Models are not changed.'
+STEP_SUDO='yes'
 
 step_available() {
   [[ "$(command -v ollama)" == /usr/local/bin/ollama ]]
