@@ -39,6 +39,20 @@ def update_accounting_bookmark(content, target):
     return b"".join(lines)
 
 
+def remove_duplicate_bookmarks(content):
+    # Cryptomator appends its bookmark at each unlock without checking for an
+    # existing one. Keep the first of each identical line and its position.
+    seen = set()
+    lines = []
+    for line in content.splitlines(keepends=True):
+        bookmark = line.rstrip(b"\r\n")
+        if bookmark and bookmark in seen:
+            continue
+        seen.add(bookmark)
+        lines.append(line)
+    return b"".join(lines)
+
+
 def atomic_copy(destination, content, mode):
     destination.parent.mkdir(parents=True, exist_ok=True)
     descriptor, temporary = tempfile.mkstemp(
@@ -67,12 +81,16 @@ def sync_bookmarks(live, saved, accounting=None):
         print("Restored missing GTK bookmarks from the repository copy.", file=sys.stderr)
 
     original = content
+    content = remove_duplicate_bookmarks(content)
+    deduplicated = content
     if accounting is not None:
         content = update_accounting_bookmark(content, accounting)
     if was_symlink or not exists or content != original:
         mode = live.stat().st_mode & 0o777 if exists and not was_symlink else 0o600
         atomic_copy(live, content, mode)
-    if content != original:
+    if deduplicated != original:
+        print("Removed duplicate GTK bookmarks.", file=sys.stderr)
+    if content != deduplicated:
         print(f"Updated Accounting bookmark to {accounting}.", file=sys.stderr)
     if was_symlink:
         print("Converted GTK bookmarks to a local regular file.", file=sys.stderr)
@@ -84,7 +102,7 @@ def sync_bookmarks(live, saved, accounting=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--apply", action="store_true", help="update the current Accounting bookmark, preserve local bookmarks, and refresh the repository copy")
+    parser.add_argument("--apply", action="store_true", help="update the current Accounting bookmark, remove duplicates, preserve local bookmarks, and refresh the repository copy")
     parser.add_argument("--verbose", action="store_true", help="report completion even if bookmarks are unchanged")
     args = parser.parse_args()
     if not args.apply:

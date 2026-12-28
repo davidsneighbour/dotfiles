@@ -96,6 +96,14 @@ class BookmarkTests(unittest.TestCase):
         module.sync_bookmarks(self.live, self.saved, target)
         self.assertEqual(self.live.stat().st_mtime_ns, first_stat.st_mtime_ns)
 
+    def test_identical_bookmarks_are_reduced_to_the_first(self):
+        # Cryptomator writes no newline after the last bookmark.
+        self.live.write_bytes(b"file:///vault protected\nfile:///github GitHub\nfile:///vault protected\nfile:///vault other\nfile:///vault protected")
+        module.sync_bookmarks(self.live, self.saved)
+        expected = b"file:///vault protected\nfile:///github GitHub\nfile:///vault other\n"
+        self.assertEqual(self.live.read_bytes(), expected)
+        self.assertEqual(self.saved.read_bytes(), expected)
+
     def test_accounting_is_recreated_after_removal(self):
         target = module.accounting_folder(Path("/home/patrick"), date(2026, 12, 22))
         self.live.write_bytes(b"file:///github GitHub")
