@@ -285,6 +285,25 @@ Run these steps once, in your own terminal. rclone stores the Dropbox sign-in to
 2. Unpack it into a new, empty folder: `tar -xf vault-YYYY-MM-DD.tar -C <folder>`.
 3. In Cryptomator, add the existing vault from `<folder>/vault.cryptomator`, and unlock it with the vault password or the recovery key. Both are in Enpass, outside the vault and the GNOME keyring.
 
+## HAL 2025 backup
+
+[`hal2025-backup.sh`](hal2025-backup.sh) copies the service data of [HAL 2025](../../devices/hal2025.md) to the Storage drive. It runs on Anansi and reads over SSH, so the Raspberry Pi needs no access to Anansi. Each day gets one folder, `/mnt/storage/Backup/Docker/HAL2025/daily/YYYY-MM-DD/`:
+
+| File | Content |
+| --- | --- |
+| `services.tar.gz` | The folders of Uptime Kuma and OwnTracks. Both services stop for some seconds, so that the copy is consistent. |
+| `paperless-*.zip` | The newest [recovery bundle](../../../containers/hal2025/paperless/README.md#create-a-backup) that Paperless made itself, at most 24 hours old. |
+
+The script tests both files before it publishes the folder. The files contain private documents and credentials, so only the owner can read them.
+
+It keeps the newest 14 backups, and the newest six from the first day of a month. Other folders in that location are not changed. It does not delete Paperless bundles on the Raspberry Pi.
+
+`hal2025-backup.timer` runs the script 15 minutes after login and every three hours. The first successful run of a day makes the backup. If the Raspberry Pi is off, or the vault with the SSH key is locked, the next run tries again. `system-checkup --check 32-hal2025-backup` fails when the newest backup is more than two days old.
+
+To restore Uptime Kuma or OwnTracks, stop its stack on the Raspberry Pi, unpack its folder from `services.tar.gz` into `containers/hal2025/`, and start the stack. For Paperless, follow [Recover from a backup](../../../containers/hal2025/paperless/README.md#recover-from-a-backup).
+
+Run the offline test with `bash configs/workspace/storage/tests/hal2025-backup-test.sh` from the repository root.
+
 ## Paperless consumption directory
 
 Anansi mounts HAL2025's Paperless inbox over the local network at `/mnt/storage/Paperless/consume`. The existing `~/Downloads/Paperless` symbolic link points to that location.

@@ -54,9 +54,9 @@ except for restricting their permissions.
 
 The script no longer accepts custom service, target, prefix or timestamp
 options because the recovery bundle has a fixed layout and destination.
-It does not remove completed backups. Monitor space until Anansi has a
-verified off-host copy and a retention policy is agreed. The existing schedule
-is unchanged; no Anansi cron job has been installed.
+It does not remove completed backups. Anansi collects the newest
+bundle once a day, see [HAL 2025 backup](../../../configs/workspace/storage/README.md#hal-2025-backup).
+Monitor the free space here until a retention policy for this folder is agreed.
 
 ### Recover from a backup
 

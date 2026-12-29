@@ -1,0 +1,10 @@
+[Unit]
+Description=Back up the service data of hal2025 after login and every three hours
+
+[Timer]
+OnStartupSec=15min
+OnUnitActiveSec=3h
+AccuracySec=5min
+
+[Install]
+WantedBy=timers.target

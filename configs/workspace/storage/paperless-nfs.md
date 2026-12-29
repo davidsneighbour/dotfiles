@@ -197,7 +197,7 @@ systemctl status nfs-server.service --no-pager
 sudo exportfs -v
 ```
 
-If `reset-failed` reports that the obsolete unit no longer exists, it has already been removed. Do not restore the legacy entry while this NFS export is in use. The older generic Docker backup cron jobs referencing `/mnt/storage/Backup/Docker/HAL2025` still need a separate destination review.
+If `reset-failed` reports that the obsolete unit no longer exists, it has already been removed. Do not restore the legacy entry while this NFS export is in use.
 
 ### Stop or reinstall the client mount
 
