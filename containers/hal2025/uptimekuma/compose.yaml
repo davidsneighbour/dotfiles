@@ -7,5 +7,5 @@ services:
     volumes:
       - ./data:/app/data
     ports:
-      # <Host Port>:<Container Port>
-      - "3020:3001"
+      # Loopback only. Tailscale Serve publishes the port with HTTPS.
+      - "127.0.0.1:3020:3001"

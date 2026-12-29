@@ -21,6 +21,7 @@ Agents MUST prefer DNS hostnames over raw IP addresses. Use this priority order:
 | Device | Hostname | Role |
 | --- | --- | --- |
 | Hal2025 | `hal2025.trout-tortoise.ts.net` | Raspberry Pi infrastructure node: Docker services, infrastructure services, and persistent compute. |
+| Hal2026 | `hal2026.trout-tortoise.ts.net` | Raspberry Pi infrastructure node: Twenty. |
 | Nothing-phone-2 | `nothing-phone-2.trout-tortoise.ts.net` | Mobile device: remote access, service testing, and monitoring. |
 | patricks-s20-ultra | `patricks-s20-ultra.trout-tortoise.ts.net` | Mobile device: remote access, administration, and service interaction. |
 
@@ -40,14 +41,14 @@ Use standard SSH over Tailscale unless Tailscale SSH is explicitly confirmed for
 ssh hal2025.trout-tortoise.ts.net
 ```
 
-For web services, use `http://hal2025.trout-tortoise.ts.net` or `http://hal2025.trout-tortoise.ts.net:PORT`, replacing `PORT` with the actual service port.
+For web services, use the HTTPS address that Tailscale Serve publishes, such as `https://hal2025.trout-tortoise.ts.net:3010`. The [OwnTracks phone address](../../configs/devices/hal2025.md#services) is the only HTTP exception.
 
 ## Service exposure
 
 Services SHOULD remain private. The preferred model is:
 
 ```text
-Service -> Docker container -> LAN -> Tailscale access
+Service -> Docker container on 127.0.0.1 -> Tailscale Serve -> tailnet
 ```
 
 Unless explicitly requested, agents MUST NOT recommend public port exposure, router port forwarding, or insecure service publication.
@@ -58,7 +59,7 @@ Unless explicitly requested, agents MUST NOT recommend public port exposure, rou
 | --- | --- | --- |
 | Subnet routing | Disabled | Do not assume the entire LAN is accessible through Tailscale. Only nodes running the Tailscale agent are reachable under this topology. |
 | Exit nodes | None configured | Mobile internet traffic is not routed through the Tailnet under this configuration. |
-| Tailscale Serve | Intended only on `anansi`, for [Immich](../../containers/anansi/immich/README.md#tailnet) (port `3090`) | Serve is private to the Tailnet. Check `tailscale serve status` before you change it. |
+| Tailscale Serve | Used on `anansi` for [Immich](../../containers/anansi/immich/README.md#tailnet) (port `3090`) and MeTube (port `3037`), on `hal2025` for its [web services](../../configs/devices/hal2025.md#services), and on `hal2026` for Twenty | Serve is private to the Tailnet. Check `tailscale serve status` before you change it. |
 | Tailscale Funnel | Not used | No services are intentionally published to the public internet through Tailscale. |
 | Tailscale SSH | Unknown | Assume standard SSH over Tailscale; do not assume Tailscale SSH is enabled. |
 

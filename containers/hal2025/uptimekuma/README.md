@@ -1,6 +1,6 @@
 # Uptime Kuma on HAL2025
 
-The Compose service publishes port `3020` and mounts `./data` at `/app/data`. Keep the Compose configuration in Git and the complete `data/` directory out of Git.
+The Compose service listens on `127.0.0.1:3020`. Tailscale Serve publishes it at `https://hal2025.trout-tortoise.ts.net:3020`. The service mounts `./data` at `/app/data`. Keep the Compose configuration in Git and the complete `data/` directory out of Git.
 
 ## Data and backups
 
