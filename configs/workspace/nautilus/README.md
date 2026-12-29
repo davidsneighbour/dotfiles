@@ -5,6 +5,7 @@ GNOME Files (Nautilus) shows each executable file in `~/.local/share/nautilus/sc
 | Menu entry | Source | Action |
 | --- | --- | --- |
 | **Open terminal here** | [`open-terminal-here`](open-terminal-here) | Opens the default terminal in the selected folder, or in the parent folder of the selected file. |
+| **Path from root** | [`path-from-root`](path-from-root) | Copies the absolute path of each selected item to the clipboard. |
 | **Send to accounting** | [`send-to-accounting`](../../../tools/accounting/README.md) | Copies the selected files to the accounting folder of the current month. It refuses folders. |
 | **Send to reMarkable** | [`send-to-remarkable`](../../../tools/remarkable/README.md#copy-files-from-the-file-manager) | Copies the selected files to the local sync folder of the tablet. It does not start a sync. |
 
@@ -20,6 +21,16 @@ You can also run it from the command line.
 configs/workspace/nautilus/open-terminal-here --path ~/Downloads
 ```
 
+## Path from root
+
+The script copies the full path, for example `/home/patrick/Downloads/file.pdf`, with `wl-copy` from the `wl-clipboard` package. If more than one item is selected, each path is on its own line. If nothing is selected, the script copies the path of the displayed folder. It does not resolve symbolic links or add a final newline. Remote locations without a local path cause an error notification.
+
+You can also run it from the command line.
+
+```bash
+configs/workspace/nautilus/path-from-root --path ~/Downloads
+```
+
 ## Add a script
 
 1. Add an executable script to this folder, or use an existing tool.
@@ -30,4 +41,9 @@ GNOME Files supplies the selection in `NAUTILUS_SCRIPT_SELECTED_FILE_PATHS`, wit
 
 ## Validation
 
-Run `bash configs/workspace/nautilus/test-open-terminal-here.sh`. The test uses a replacement for `xdg-terminal-exec` and does not open a terminal.
+Run the tests after a change. They use replacements for `xdg-terminal-exec` and `wl-copy`, so they do not open a terminal or change the clipboard.
+
+```bash
+bash configs/workspace/nautilus/test-open-terminal-here.sh
+bash configs/workspace/nautilus/test-path-from-root.sh
+```

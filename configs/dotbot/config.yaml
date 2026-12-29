@@ -70,6 +70,7 @@
     ~/.config/argos/clockify.r.30s+.sh: configs/workspace/argos/clockify.r.30s+.sh
     # GNOME Files scripts menu (see configs/workspace/nautilus/README.md)
     ~/.local/share/nautilus/scripts/Open terminal here: configs/workspace/nautilus/open-terminal-here
+    ~/.local/share/nautilus/scripts/Path from root: configs/workspace/nautilus/path-from-root
     ~/.local/share/nautilus/scripts/Send to accounting: tools/accounting/send-to-accounting
     ~/.local/bin/send-to-accounting: tools/accounting/send-to-accounting
     ~/.local/share/nautilus/scripts/Send to reMarkable: tools/remarkable/send-to-remarkable
