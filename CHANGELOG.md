@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.15.1](https://github.com/davidsneighbour/dotfiles/compare/v3.15.0...v3.15.1) (2026-12-29)
+
+### Refactor
+
+* **workspace:** keep the wallpaper out of git ([ec5d6e6](https://github.com/davidsneighbour/dotfiles/commit/ec5d6e6b4373725cdf3752ddecc82c54b3b6fdab))
+
 ## [3.15.0](https://github.com/davidsneighbour/dotfiles/compare/v3.14.0...v3.15.0) (2026-12-29)
 
 ### Feat
