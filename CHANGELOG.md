@@ -1,5 +1,24 @@
 # Changelog
 
+## [3.15.0](https://github.com/davidsneighbour/dotfiles/compare/v3.14.0...v3.15.0) (2026-12-29)
+
+### Feat
+
+* **workspace:** add a file manager script to copy the path from root ([845b52a](https://github.com/davidsneighbour/dotfiles/commit/845b52a7adeff7d8842bd38d1e6b71c4dd0ed405))
+* **workspace:** add a focus point to the wallpaper crop ([0e5c078](https://github.com/davidsneighbour/dotfiles/commit/0e5c0781f54528a48d152ef88e2b216128ab637f))
+* **workspace:** document the wallpaper crop position option ([69fb2ab](https://github.com/davidsneighbour/dotfiles/commit/69fb2abfd1632c4086cf530d2a736cd3859a9173))
+* **workspace:** replace Unsplash wallpaper ([5e60be4](https://github.com/davidsneighbour/dotfiles/commit/5e60be48164a5a07f6bcace63125511e8502043b))
+* **workspace:** replace Unsplash wallpaper ([bc745a3](https://github.com/davidsneighbour/dotfiles/commit/bc745a30dca19630ed9a91b8b8156c36ff0b6132))
+
+### Fix
+
+* **workspace:** refuse control characters in copied paths ([f63241b](https://github.com/davidsneighbour/dotfiles/commit/f63241b69adb65e34a9c52b8fb33ccdb7aa4b615))
+
+### Build
+
+* **deps:** update stirlingtools/stirling-pdf docker tag to v3.6.3 ([#704](https://github.com/davidsneighbour/dotfiles/issues/704)) ([a118f5f](https://github.com/davidsneighbour/dotfiles/commit/a118f5fdcc17b52a8f7dfff0ece8ed043736d091))
+* **deps:** update valkey/valkey docker tag to v9.2 ([#705](https://github.com/davidsneighbour/dotfiles/issues/705)) ([bce7ef9](https://github.com/davidsneighbour/dotfiles/commit/bce7ef99609604011db011eb1020f98720b41297))
+
 ## [3.14.0](https://github.com/davidsneighbour/dotfiles/compare/v3.13.0...v3.14.0) (2026-12-29)
 
 ### Feat
