@@ -10,9 +10,10 @@ SSH access is a requirement. See the [device page](../../configs/devices/remarka
 remarkable-sync up --dry-run   # show what changes on the tablet
 remarkable-sync up             # make the tablet match the local folder
 remarkable-sync down           # make the local folder match the tablet
+remarkable-sync backup         # save all documents of the tablet
 ```
 
-Each command shows a preview and asks before it changes anything. `--yes` skips the question. Run `remarkable-sync --help` for all options.
+`up` and `down` show a preview and ask before they change anything. `--yes` skips the question. Run `remarkable-sync --help` for all options.
 
 The tablet goes to sleep after some time. If it does not answer, the command asks if it is on, and tries again after you confirm. Without a terminal, it stops with an error.
 
@@ -34,16 +35,31 @@ An upload stops the user interface of the tablet for a few seconds. Do not write
 | --- | --- | --- |
 | `.pdf`, `.epub` | The same document | The original file |
 | `.md` | A PDF in the size of the tablet screen | The Markdown file stays unchanged |
-| `.rmdoc` | A notebook with editable handwriting | The notebook as an `.rmdoc` archive |
+| `.rmdoc` | A notebook with editable handwriting | The notebook as an `.rmdoc` archive, and a PDF in `_annotated/` |
 | Other types | Not uploaded, listed as `skipped` | Not changed |
 
-Handwritten notes on a PDF, an EPUB, or a PDF from Markdown are saved as an `.rmdoc` copy in `_annotated/`. This folder is not uploaded.
+The folder `_annotated/` has readable copies of all handwriting. It is not uploaded.
+
+* A notebook gets a PDF.
+* A PDF, an EPUB, or a PDF from Markdown with handwritten notes gets a PDF with the notes on the pages, and an `.rmdoc` archive that keeps the notes editable. The original file stays unchanged.
 
 Two files in one folder cannot have the same name with different extensions, for example `note.md` and `note.pdf`, because the tablet does not show extensions.
 
 Google Chrome renders the Markdown files. Front matter is removed, and raw HTML is shown as text. An image that changes does not cause a new upload; change the Markdown file too.
 
-Handwriting is not converted to PDF or Markdown yet.
+## Handwriting
+
+[`rmdocs`](https://github.com/Seb-sti1/rmdocs) draws the handwriting. `uv` runs it and downloads it at the first use, with fixed versions. The position of the strokes was compared with the page thumbnails of the tablet. Page templates, for example lines or grids, are not drawn.
+
+If the PDF cannot be made, the command shows a warning and ends with exit code 1. The `.rmdoc` archive is still saved, and the next `down` tries the PDF again. A document that is open on the tablet can cause this, because the tablet saves the page list only when you close it.
+
+Handwriting is not converted to text or Markdown.
+
+## Back up the tablet
+
+`remarkable-sync backup` saves all documents, also those outside `Transfer`, to a tar archive in `~/.local/state/remarkable-sync/backups/`. Use it before a system update of the tablet. `--safe` stops the tablet interface during the copy, so that no document changes while it is read. `--output <path>` selects another folder. Old backups are not deleted.
+
+The archive has the internal file layout of the tablet. There is no restore command.
 
 ## Files
 
@@ -54,7 +70,8 @@ Handwriting is not converted to PDF or Markdown yet.
 | `src/sync.ts` | Applies a plan and saves the sync state |
 | `src/tablet.ts` | Reads and changes the tablet over SSH |
 | `src/local.ts` | Reads and changes the local folder |
-| `src/render.ts` | Converts Markdown to PDF |
+| `src/render.ts` | Converts Markdown to PDF, and starts the handwriting converter |
+| `src/handwriting-to-pdf.py` | Converts an `.rmdoc` archive to a PDF |
 
 The sync state is in `~/.local/state/remarkable-sync/`. If you delete it, documents that exist on both sides become conflicts, except identical PDF and EPUB files.
 

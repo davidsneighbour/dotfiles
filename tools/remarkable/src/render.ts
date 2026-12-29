@@ -7,9 +7,9 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import MarkdownIt from "markdown-it";
-import { must, SyncError } from "./run.ts";
+import { must, run, SyncError } from "./run.ts";
 
 // The page has the size of the reMarkable 2 screen: 1404 x 1872 at 226 dpi.
 const STYLE = `
@@ -72,5 +72,30 @@ export function markdownToPdf(path: string, target: string): void {
       recursive: true,
       retryDelay: 200,
     });
+  }
+}
+
+const NOTES_SCRIPT = fileURLToPath(
+  new URL("handwriting-to-pdf.py", import.meta.url),
+);
+
+/** Convert the handwriting in a `.rmdoc` archive to a PDF. */
+export function notesToPdf(archive: string, target: string): void {
+  const result = run(
+    "uv",
+    [
+      "run",
+      "--quiet",
+      "--script",
+      NOTES_SCRIPT,
+      "--input",
+      archive,
+      "--output",
+      target,
+    ],
+    { timeout: 180_000 },
+  );
+  if (result.status !== 0 || !existsSync(target)) {
+    throw new SyncError(result.stderr.split("\n").at(-1) ?? "unknown error");
   }
 }

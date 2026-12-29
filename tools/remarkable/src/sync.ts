@@ -4,6 +4,7 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
+  writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -17,7 +18,13 @@ import {
   sha256,
   writeAtomic,
 } from "./local.ts";
-import { type Action, planDown, planUp, type State } from "./plan.ts";
+import {
+  type Action,
+  planDown,
+  planUp,
+  type RemoteDocument,
+  type State,
+} from "./plan.ts";
 import { SyncError } from "./run.ts";
 import type { Tablet, TabletListing, Upload } from "./tablet.ts";
 
@@ -37,14 +44,19 @@ export interface Plan {
 
 export interface Settings {
   folder: string;
+  /** Converts the handwriting in a `.rmdoc` archive to a PDF. */
+  notes: (archive: string, target: string) => void;
   render: (source: string, target: string) => void;
   /** Folder for the sync state and the replaced local files. */
   stateFolder: string;
   tablet: Tablet;
 }
 
-function annotatedPath(key: string): string {
-  return join(ANNOTATED, `${key}.rmdoc`);
+/** The local copies that a document with handwriting gets. */
+function copyPaths(key: string, document: RemoteDocument): string[] {
+  const path = join(ANNOTATED, key);
+  if (document.kind === "notebook") return [`${path}.pdf`];
+  return document.annotated ? [`${path}.pdf`, `${path}.rmdoc`] : [];
 }
 
 export function makePlan(
@@ -69,12 +81,12 @@ export function makePlan(
   const wanted = new Set<string>();
   if (direction === "down") {
     for (const [key, document] of tablet.documents) {
-      if (!document.annotated) continue;
-      wanted.add(annotatedPath(key));
+      const paths = copyPaths(key, document);
+      for (const path of paths) wanted.add(path);
       const action = actions.find((item) => item.key === key);
       if (
         action?.type === "same" &&
-        !existsSync(join(settings.folder, annotatedPath(key)))
+        paths.some((path) => !existsSync(join(settings.folder, path)))
       ) {
         action.type = "annotate";
       }
@@ -108,9 +120,11 @@ export function hasChanges(plan: Plan): boolean {
   );
 }
 
-export function applyPlan(settings: Settings, plan: Plan): void {
-  if (plan.direction === "up") applyUp(settings, plan);
-  else applyDown(settings, plan);
+/** Apply the plan and return warnings about copies that were not made. */
+export function applyPlan(settings: Settings, plan: Plan): string[] {
+  if (plan.direction === "down") return applyDown(settings, plan);
+  applyUp(settings, plan);
+  return [];
 }
 
 function saveState(settings: Settings, state: State): void {
@@ -179,7 +193,8 @@ function applyUp(settings: Settings, plan: Plan): void {
   saveState(settings, state);
 }
 
-function applyDown(settings: Settings, plan: Plan): void {
+function applyDown(settings: Settings, plan: Plan): string[] {
+  const warnings: string[] = [];
   const { folder } = settings;
   const { local, tablet } = plan;
   const stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15);
@@ -212,11 +227,29 @@ function applyDown(settings: Settings, plan: Plan): void {
         writeAtomic(join(folder, path), data);
         entry = { file: path, localHash: sha256(data) };
       }
-      if (document.annotated) {
-        const copy = annotatedPath(key);
-        const data = settings.tablet.archive(document.id);
-        retire(folder, copy, backup);
-        writeAtomic(join(folder, copy), data);
+      const paths = copyPaths(key, document);
+      if (paths.length > 0) {
+        const work = mkdtempSync(join(tmpdir(), "remarkable-sync-"));
+        try {
+          const archive = join(work, "document.rmdoc");
+          const pdf = join(work, "document.pdf");
+          writeFileSync(archive, settings.tablet.archive(document.id));
+          try {
+            settings.notes(archive, pdf);
+          } catch (error) {
+            // The archive has all notes, so a missing PDF is only a warning.
+            warnings.push(`No PDF for ${key}: ${(error as Error).message}`);
+          }
+          for (const path of paths) {
+            const source = path.endsWith(".pdf") ? pdf : archive;
+            retire(folder, path, backup);
+            if (existsSync(source)) {
+              writeAtomic(join(folder, path), readFileSync(source));
+            }
+          }
+        } finally {
+          rmSync(work, { force: true, recursive: true });
+        }
       }
       state[key] = { ...entry, id: document.id, remoteHash: document.hash };
     }
@@ -234,4 +267,5 @@ function applyDown(settings: Settings, plan: Plan): void {
     removeEmptyFolder(join(folder, path));
   }
   saveState(settings, state);
+  return warnings;
 }

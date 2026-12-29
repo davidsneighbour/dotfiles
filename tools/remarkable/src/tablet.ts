@@ -22,7 +22,12 @@ const RECORD = "\u001e";
 const FIELD = "\u001f";
 
 /** Runs a shell script on the tablet. */
-export type Shell = (script: string, input?: Buffer) => RunResult;
+export type Shell = (
+  script: string,
+  input?: Buffer,
+  /** File descriptor for the output; without it, the output is returned. */
+  output?: number,
+) => RunResult;
 
 interface Metadata {
   [name: string]: unknown;
@@ -53,11 +58,14 @@ export interface Upload {
 }
 
 export function sshShell(host: string): Shell {
-  return (script, input) =>
+  return (script, input, output) =>
     run(
       "ssh",
       ["-o", "BatchMode=yes", "-o", "ConnectTimeout=10", host, script],
-      input === undefined ? {} : { input },
+      {
+        ...(input === undefined ? {} : { input }),
+        ...(output === undefined ? {} : { output }),
+      },
     );
 }
 
@@ -86,10 +94,11 @@ export class Tablet {
     this.#store = store;
   }
 
-  #run(script: string, input?: Buffer): Buffer {
+  #run(script: string, input?: Buffer, output?: number): Buffer {
     const result = this.#shell(
       `cd '${this.#store}' || exit 1\n${script}`,
       input,
+      output,
     );
     if (result.status === 0) return result.stdout;
     if (result.status === 255) {
@@ -197,7 +206,13 @@ export class Tablet {
       if (key === undefined) continue;
       const cut = body.indexOf(FIELD);
       const content = JSON.parse(body.slice(cut + 1)) as {
-        cPages?: { pages?: { deleted?: unknown; id: string }[] };
+        cPages?: {
+          pages?: {
+            deleted?: unknown;
+            id: string;
+            redir?: { value?: number };
+          }[];
+        };
         fileType?: string;
         pages?: string[];
       };
@@ -215,17 +230,22 @@ export class Tablet {
         }))
         // An EPUB also has a PDF that the tablet generates again as needed.
         .filter(({ name }) => name.endsWith(".rm") || name === `.${kind}`);
+      const strokes = files.some(({ name }) => name.endsWith(".rm"));
+      const live = content.cPages?.pages?.filter(
+        (page) => page.deleted === undefined,
+      );
+      // The tablet can write the page list later than the strokes, so it is a
+      // part of the fingerprint for annotated documents too.
       const pages =
         kind === "notebook"
-          ? (content.cPages?.pages
-              ?.filter((page) => page.deleted === undefined)
-              .map((page) => page.id) ??
-            content.pages ??
-            [])
-          : [];
+          ? (live?.map((page) => page.id) ?? content.pages ?? [])
+          : strokes
+            ? (live?.map((page) => [page.id, page.redir?.value ?? null]) ??
+              content.pages ??
+              [])
+            : [];
       documents.set(key, {
-        annotated:
-          kind !== "notebook" && files.some(({ name }) => name.endsWith(".rm")),
+        annotated: kind !== "notebook" && strokes,
         hash: sha256(JSON.stringify([files, pages])),
         id,
         kind,
@@ -233,6 +253,21 @@ export class Tablet {
       });
     }
     return documents;
+  }
+
+  /**
+   * Write all documents of the tablet, not only the sync folder, as a tar
+   * archive. With `safe`, the user interface stops during the copy.
+   */
+  backup(output: number, safe: boolean): void {
+    const stop = `trap '' HUP PIPE
+      trap 'systemctl reset-failed xochitl; systemctl start xochitl' EXIT
+      systemctl stop xochitl || exit 1\n`;
+    this.#run(
+      `${safe ? stop : ""}tar -cf - -C .. "$(basename "$PWD")"`,
+      undefined,
+      output,
+    );
   }
 
   /** Read the PDF or EPUB source file of a document. */

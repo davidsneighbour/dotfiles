@@ -8,15 +8,25 @@ export interface RunResult {
   stdout: Buffer;
 }
 
+export interface RunOptions {
+  cwd?: string;
+  input?: Buffer;
+  /** File descriptor that receives the standard output. */
+  output?: number;
+  timeout?: number;
+}
+
 /** Run a program without a shell and return its output. */
 export function run(
   program: string,
   args: string[],
-  options: { cwd?: string; input?: Buffer; timeout?: number } = {},
+  options: RunOptions = {},
 ): RunResult {
+  const { output, ...rest } = options;
   const result = spawnSync(program, args, {
-    ...options,
+    ...rest,
     maxBuffer: 2 ** 31 - 1,
+    stdio: ["pipe", output ?? "pipe", "pipe"],
   });
   if (result.error !== undefined) {
     throw new SyncError(`Cannot run ${program}: ${result.error.message}`);
@@ -24,7 +34,7 @@ export function run(
   return {
     status: result.status ?? 1,
     stderr: result.stderr.toString().trim(),
-    stdout: result.stdout,
+    stdout: result.stdout ?? Buffer.alloc(0),
   };
 }
 
@@ -32,7 +42,7 @@ export function run(
 export function must(
   program: string,
   args: string[],
-  options: { cwd?: string; input?: Buffer; timeout?: number } = {},
+  options: RunOptions = {},
 ): Buffer {
   const result = run(program, args, options);
   if (result.status !== 0) {

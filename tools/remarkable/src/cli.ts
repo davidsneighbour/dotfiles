@@ -1,11 +1,18 @@
 #!/usr/bin/env node
-import { mkdirSync } from "node:fs";
+import {
+  closeSync,
+  mkdirSync,
+  openSync,
+  renameSync,
+  rmSync,
+  statSync,
+} from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { parseArgs } from "node:util";
-import { markdownToPdf } from "./render.ts";
-import { SyncError } from "./run.ts";
+import { markdownToPdf, notesToPdf } from "./render.ts";
+import { must, SyncError } from "./run.ts";
 import {
   applyPlan,
   type Direction,
@@ -25,6 +32,7 @@ Description:
 Commands:
   up                     Make the tablet folder match the local folder
   down                   Make the local folder match the tablet folder
+  backup                 Save all documents of the tablet in a tar archive
 
 Options:
   -h, --help             Show help
@@ -34,11 +42,15 @@ Options:
       --folder <name>    Top-level tablet folder (default: Transfer)
       --host <name>      SSH host (default: remarkable)
       --local <path>     Local folder (default: ~/Documents/Remarkable)
+      --output <path>    Folder for the backup (default: backups/ in
+                         ~/.local/state/remarkable-sync)
+      --safe             Stop the tablet interface during the backup
       --verbose          Also list unchanged documents and error details
 
 Examples:
   remarkable-sync up --dry-run
   remarkable-sync down
+  remarkable-sync backup --safe
 `;
 
 const LABELS: Record<string, string> = {
@@ -106,6 +118,28 @@ async function waitForTablet(tablet: Tablet, host: string): Promise<void> {
   }
 }
 
+/** Save the complete document store; keep the file only if it is readable. */
+function backup(tablet: Tablet, folder: string, safe: boolean): void {
+  mkdirSync(folder, { mode: 0o700, recursive: true });
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15);
+  const target = join(folder, `xochitl-${stamp}.tar`);
+  const partial = `${target}.partial`;
+  try {
+    const output = openSync(partial, "wx", 0o600);
+    try {
+      tablet.backup(output, safe);
+    } finally {
+      closeSync(output);
+    }
+    must("tar", ["-tf", partial]);
+    renameSync(partial, target);
+  } finally {
+    rmSync(partial, { force: true });
+  }
+  process.stdout.write(`${target}\n`);
+  log(`Saved ${(statSync(target).size / 1e6).toFixed(1)} MB.`);
+}
+
 async function main(): Promise<number> {
   const { positionals, values } = parseArgs({
     allowPositionals: true,
@@ -119,6 +153,8 @@ async function main(): Promise<number> {
         default: join(homedir(), "Documents/Remarkable"),
         type: "string",
       },
+      output: { type: "string" },
+      safe: { default: false, type: "boolean" },
       verbose: { default: false, type: "boolean" },
       yes: { default: false, short: "y", type: "boolean" },
     },
@@ -128,7 +164,7 @@ async function main(): Promise<number> {
     process.stdout.write(HELP);
     return 0;
   }
-  if (!["down", "up"].includes(command) || positionals.length > 1) {
+  if (!["backup", "down", "up"].includes(command) || positionals.length > 1) {
     log(`Error: unknown command: ${positionals.join(" ")}\n\n${HELP}`);
     return 2;
   }
@@ -142,6 +178,7 @@ async function main(): Promise<number> {
   const pair = `${values.host}-${values.folder}-${folder}`;
   const settings = {
     folder,
+    notes: notesToPdf,
     render: markdownToPdf,
     stateFolder: join(
       stateHome,
@@ -150,9 +187,16 @@ async function main(): Promise<number> {
     ),
     tablet: new Tablet(sshShell(values.host), values.folder),
   };
-  mkdirSync(folder, { recursive: true });
-
   await waitForTablet(settings.tablet, values.host);
+  if (command === "backup") {
+    backup(
+      settings.tablet,
+      resolve(values.output ?? join(stateHome, "remarkable-sync/backups")),
+      values.safe,
+    );
+    return 0;
+  }
+  mkdirSync(folder, { recursive: true });
   const plan = makePlan(settings, direction, values.force);
   preview(plan, values.verbose);
   const conflicts = plan.actions.filter(
@@ -190,13 +234,14 @@ async function main(): Promise<number> {
   }
   // The tablet can fall asleep while the preview is on the screen.
   await waitForTablet(settings.tablet, values.host);
-  applyPlan(settings, plan);
+  const warnings = applyPlan(settings, plan);
+  for (const warning of warnings) log(`Warning: ${warning}`);
   log(
     direction === "up"
       ? "Done. Removed documents are in the tablet Trash."
       : `Done. Replaced and removed files are kept in ${join(settings.stateFolder, "replaced")}.`,
   );
-  return code;
+  return warnings.length > 0 ? 1 : code;
 }
 
 try {

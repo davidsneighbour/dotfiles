@@ -2,9 +2,11 @@
 import assert from "node:assert/strict";
 import {
   chmodSync,
+  closeSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
+  openSync,
   readdirSync,
   readFileSync,
   rmSync,
@@ -52,16 +54,19 @@ function fixture(body: (context: Fixture) => void): void {
 
   const settings: Settings = {
     folder,
+    notes: (archive, target) => {
+      assert.equal(run("unzip", ["-tq", archive]).status, 0);
+      writeFileSync(target, "NOTES");
+    },
     render: (source, target) =>
       writeFileSync(target, `PDF:${readFileSync(source, "utf8")}`),
     stateFolder: join(root, "state"),
     tablet: new Tablet(
-      (script, input) =>
-        run(
-          "sh",
-          ["-c", `PATH='${bin}':"$PATH"\n${script}`],
-          input === undefined ? {} : { input },
-        ),
+      (script, input, output) =>
+        run("sh", ["-c", `PATH='${bin}':"$PATH"\n${script}`], {
+          ...(input === undefined ? {} : { input }),
+          ...(output === undefined ? {} : { output }),
+        }),
       "Transfer",
       store,
     ),
@@ -193,7 +198,15 @@ test("notes on a PDF from Markdown are saved without changing the Markdown", () 
       readFileSync(join(settings.folder, "note.md"), "utf8"),
       "# Hello",
     );
+    assert.ok(existsSync(join(settings.folder, "_annotated/note.pdf")));
     assert.deepEqual(sync("up"), { note: "same" }, "copies are not uploaded");
+
+    // The tablet writes the page list only when the document is closed.
+    writeFileSync(
+      join(store, `${id}.content`),
+      JSON.stringify({ cPages: { pages: [{ id: PAGE }] }, fileType: "pdf" }),
+    );
+    assert.deepEqual(sync("down"), { note: "annotate" });
 
     addItem(store, id, "note", "DocumentType", "");
     assert.deepEqual(sync("down"), { note: "delete" });
@@ -306,4 +319,39 @@ test("an archive with a link is refused before the tablet changes", () =>
     symlinkSync("/etc/hostname", join(store, BOOK, "link"));
     assert.throws(() => sync("down"), /link or special file/);
     assert.deepEqual(readdirSync(settings.folder), []);
+  }));
+
+test("a notebook gets a readable PDF, and a failed one is tried again", () =>
+  fixture(({ settings, store, sync }) => {
+    addNotebook(store, "strokes");
+    const { notes } = settings;
+    settings.notes = () => {
+      throw new Error("no converter");
+    };
+    const warnings = applyPlan(settings, makePlan(settings, "down", false));
+    assert.deepEqual(warnings, ["No PDF for Notes: no converter"]);
+    const archive = join(settings.folder, "Notes.rmdoc");
+    const before = readFileSync(archive);
+    settings.notes = notes;
+    assert.deepEqual(sync("down"), { Notes: "annotate" });
+    assert.ok(existsSync(join(settings.folder, "_annotated/Notes.pdf")));
+    assert.deepEqual(readFileSync(archive), before);
+    assert.deepEqual(sync("down"), { Notes: "same" });
+    assert.deepEqual(sync("up"), { Notes: "same" });
+  }));
+
+test("a backup has all documents, and safe mode restarts the UI", () =>
+  fixture(({ calls, settings, store }) => {
+    addNotebook(store, "strokes");
+    for (const safe of [false, true]) {
+      const target = join(settings.stateFolder, `${safe}.tar`);
+      mkdirSync(settings.stateFolder, { recursive: true });
+      const output = openSync(target, "w");
+      settings.tablet.backup(output, safe);
+      closeSync(output);
+      const names = run("tar", ["-tf", target]).stdout.toString();
+      assert.match(names, new RegExp(`xochitl/${OTHER}.metadata`));
+      assert.match(names, new RegExp(`xochitl/${BOOK}/${PAGE}.rm`));
+      assert.equal(calls(), safe ? "stop\nreset-failed\nstart\n" : "");
+    }
   }));
