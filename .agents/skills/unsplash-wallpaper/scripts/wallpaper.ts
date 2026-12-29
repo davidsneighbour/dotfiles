@@ -21,7 +21,8 @@ Options:
   --input FILE     Downloaded, authorised source image
   --width NUMBER   Output width (default: 1920)
   --height NUMBER  Output height (default: 1080)
-  --position NAME  Sharp crop position (default: centre)
+  --position NAME  Part to keep if the aspect ratio differs: centre, north,
+                   south, east, west, or attention (default: centre)
   --refresh        Reload current.jpg without encoding it again
   --verbose        Show the output dimensions and file size
 `;

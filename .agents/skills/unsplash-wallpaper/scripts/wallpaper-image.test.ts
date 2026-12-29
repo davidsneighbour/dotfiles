@@ -48,6 +48,23 @@ test("checks dimensions after EXIF orientation without encoding first", async ()
   await assert.rejects(renderWallpaper(source, 32, 64), /do not upscale/);
 });
 
+test("position selects the part that a crop keeps", async () => {
+  // The top half is black and the bottom half is white.
+  const source = await sharp(Buffer.alloc(40 * 80).fill(255, 40 * 40), {
+    raw: { width: 40, height: 80, channels: 1 },
+  })
+    .png()
+    .toBuffer();
+  const brightness = async (position: string): Promise<number> => {
+    const output = await renderWallpaper(source, 40, 20, position);
+    return (await sharp(output).stats()).channels[0]?.mean ?? Number.NaN;
+  };
+  assert.ok((await brightness("north")) < 10);
+  assert.ok((await brightness("south")) > 245);
+  await renderWallpaper(source, 40, 20, "attention");
+  await assert.rejects(brightness("nowhere"));
+});
+
 test("rejects invalid sizes and source data", async () => {
   await assert.rejects(
     renderWallpaper(Buffer.alloc(0), 0, 10),
