@@ -22,7 +22,7 @@ Agents MUST prefer DNS hostnames over raw IP addresses. Use this priority order:
 | --- | --- | --- |
 | Hal2025 | `hal2025.trout-tortoise.ts.net` | Raspberry Pi infrastructure node: Docker services, infrastructure services, and persistent compute. |
 | Hal2026 | `hal2026.trout-tortoise.ts.net` | Raspberry Pi infrastructure node: Twenty. |
-| Nothing-phone-2 | `nothing-phone-2.trout-tortoise.ts.net` | Mobile device: remote access, service testing, and monitoring. |
+| Nothing-phone-2 | `phone.trout-tortoise.ts.net` | Mobile device: remote access, service testing, and monitoring. |
 | patricks-s20-ultra | `patricks-s20-ultra.trout-tortoise.ts.net` | Mobile device: remote access, administration, and service interaction. |
 
 ## Network behaviour
@@ -35,9 +35,23 @@ Agents MUST assume devices may be outside the LAN or move between networks. Conn
 
 The rules are in the Tailscale admin console. The workstations and both Raspberry Pi hosts have full access. The phone has `tag:phone` and reaches only the web services, without SSH. When you add a service for the phone, add its port to the rules and to their tests.
 
+If the phone is lost, remove it from the machine list in the admin console. This stops its access at once.
+
+The sign-in keys of these devices expire. Sign in again before the date, or the device loses its Tailscale access:
+
+| Device | Key expires |
+| --- | --- |
+| Phone | 2 March 2027 |
+| Dionysus | 1 April 2027 |
+| Anansi | 11 June 2027 |
+
+The keys of `hal2025` and `hal2026` do not expire. Keep the expiry on the phone, because it can be lost.
+
 ## Mobile access
 
 Mobile devices use the Tailscale application. The setup MUST preserve normal phone functionality while allowing infrastructure service access and remote administration.
+
+On the phone, the Tailscale app uses split tunnelling. An app that is not in its list shows `NXDOMAIN` for `ts.net` addresses. Turn on "Always-on VPN" in Android, so that OwnTracks can send in the background, but do not block connections without VPN.
 
 Use standard SSH over Tailscale unless Tailscale SSH is explicitly confirmed for the task. For workstation-to-Pi access:
 
