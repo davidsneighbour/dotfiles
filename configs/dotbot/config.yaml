@@ -72,6 +72,8 @@
     ~/.local/share/nautilus/scripts/Open terminal here: configs/workspace/nautilus/open-terminal-here
     ~/.local/share/nautilus/scripts/Send to accounting: tools/accounting/send-to-accounting
     ~/.local/bin/send-to-accounting: tools/accounting/send-to-accounting
+    ~/.local/share/nautilus/scripts/Send to reMarkable: tools/remarkable/send-to-remarkable
+    ~/.local/bin/send-to-remarkable: tools/remarkable/send-to-remarkable
     ~/.local/share/vale/styles/config/vocabularies/Local: configs/workspace/vale/vocabularies/Local
 
     # fonts (config.protected.yaml copies the licensed fonts into ~/.fonts/)

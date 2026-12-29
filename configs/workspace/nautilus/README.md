@@ -6,6 +6,7 @@ GNOME Files (Nautilus) shows each executable file in `~/.local/share/nautilus/sc
 | --- | --- | --- |
 | **Open terminal here** | [`open-terminal-here`](open-terminal-here) | Opens the default terminal in the selected folder, or in the parent folder of the selected file. |
 | **Send to accounting** | [`send-to-accounting`](../../../tools/accounting/README.md) | Copies the selected files to the accounting folder of the current month. It refuses folders. |
+| **Send to reMarkable** | [`send-to-remarkable`](../../../tools/remarkable/README.md#copy-files-from-the-file-manager) | Copies the selected files to the local sync folder of the tablet. It does not start a sync. |
 
 The main [Dotbot profile](../../dotbot/README.md) links the scripts. Run `dotfiles` to apply changes. Other applications, such as Claude, can add their own files to the same folder; Dotbot does not change them.
 

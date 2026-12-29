@@ -1,0 +1,182 @@
+#!/bin/bash
+# Copy files into the local sync folder of the reMarkable. See README.md.
+set -u -o pipefail
+
+help() {
+  cat <<'HELP'
+Usage: send-to-remarkable [options] [-- files...]
+
+Description:
+  Copy PDF, EPUB, Markdown, and .rmdoc files into the local sync folder of the
+  reMarkable. Existing names are refused. Nothing is sent to the tablet; run
+  "remarkable-sync up" for that.
+
+Options:
+  --file <path>   Select a file (repeatable)
+  --local <path>  Local sync folder (default: ~/Documents/Remarkable)
+  --no-notify     Disable the desktop notification
+  --verbose       Show each copied file
+  --help          Show this help
+
+Examples:
+  send-to-remarkable --file ./article.pdf
+  send-to-remarkable -- ./notes.md ./book.epub
+HELP
+}
+
+# GNOME Files also passes bare names as arguments. Use its full URIs instead.
+selection="${NAUTILUS_SCRIPT_SELECTED_URIS:-}"
+if [[ "${0}" == */nautilus/scripts/* && -n "${selection}" ]]; then
+  set --
+fi
+for arg in "$@"; do
+  [[ "${arg}" == -- ]] && break
+  if [[ "${arg}" == --help ]]; then
+    help
+    exit 0
+  fi
+done
+if (($# == 0)) && [[ -z "${selection}" ]]; then
+  help
+  exit 0
+fi
+
+REPO_ROOT="$(dirname "$(dirname "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")")")"
+for lib in dnb-core-colors dnb-core-log dnb-core-ui-theme dnb-core-ui; do
+  # shellcheck source=/dev/null
+  source "${REPO_ROOT}/bashrc/lib/00-core/${lib}.bash"
+done
+# Entries go to the shared daily logfile (~/.logs/YYYYMMDD.log).
+export DNB_LOG_SLUG='remarkable'
+
+folder="${HOME}/Documents/Remarkable"
+files=()
+notify=1
+usage_error() {
+  dnb_ui_error "${1}"
+  help >&2
+  exit 2
+}
+while (($#)); do
+  case "${1}" in
+    --file | --local)
+      (($# >= 2)) && [[ -n "${2}" ]] || usage_error "${1} requires a value."
+      if [[ "${1}" == --file ]]; then files+=("${2}"); else folder="${2}"; fi
+      shift 2
+      ;;
+    --no-notify)
+      notify=0
+      shift
+      ;;
+    --verbose)
+      export DNB_VERBOSE=1
+      shift
+      ;;
+    --)
+      shift
+      files+=("$@")
+      break
+      ;;
+    *) usage_error "Unknown option: ${1}" ;;
+  esac
+done
+if ((${#files[@]} == 0)); then
+  while IFS= read -r file; do
+    # Decode after splitting, so that a newline in a name cannot add a path.
+    # Remote URIs stay as they are and are refused below.
+    if [[ "${file}" == file:///* ]]; then
+      file="${file#file://}"
+      file="${file//\\/%5C}"
+      printf -v file '%b' "${file//%/\\x}"
+    fi
+    [[ -n "${file}" ]] && files+=("${file}")
+  done <<<"${selection}"
+fi
+((${#files[@]})) || usage_error 'Select at least one local file.'
+
+copied=()
+failed=()
+fail() {
+  dnb_ui_error "${1}"
+  failed+=("${1}")
+}
+
+# Print the file that already has this name on the tablet, if there is one. The
+# tablet does not show extensions, so note.md and note.pdf are the same name.
+same_name() {
+  local stem="${1}" path name
+  for path in "${folder}"/*; do
+    name="${path##*/}"
+    if [[ -f "${path}" && "${name%.*}" == "${stem}" ]]; then
+      case "${name,,}" in
+        *.pdf | *.epub | *.md | *.rmdoc)
+          printf '%s' "${name}"
+          return
+          ;;
+        *) ;;
+      esac
+    fi
+  done
+}
+
+copy_exclusive() (
+  # noclobber makes the creation exclusive. Remove only our incomplete copy.
+  set -o noclobber
+  exec 3>"${2}" || exit 1
+  trap 'rm -f -- "${2}"' EXIT
+  trap 'exit 1' HUP INT TERM
+  cat -- "${1}" >&3 || exit 1
+  exec 3>&- || exit 1
+  trap - EXIT
+)
+
+if ! mkdir -p -- "${folder}"; then
+  fail "Cannot create the folder: ${folder}"
+  files=()
+fi
+for file in "${files[@]}"; do
+  name="${file##*/}"
+  if [[ ! -f "${file}" || -L "${file}" ]]; then
+    fail "Not a local file: ${name}"
+    continue
+  fi
+  case "${name,,}" in
+    .*)
+      fail "Hidden files are not synced: ${name}"
+      continue
+      ;;
+    *.pdf | *.epub | *.md | *.rmdoc) ;;
+    *)
+      fail "File type is not supported: ${name}"
+      continue
+      ;;
+  esac
+  existing="$(same_name "${name%.*}")"
+  if [[ -n "${existing}" || -e "${folder}/${name}" ]]; then
+    fail "Name already in use by ${existing:-${name}}: ${name}"
+    continue
+  fi
+  if ! copy_exclusive "${file}" "${folder}/${name}"; then
+    fail "Could not copy: ${name}"
+    continue
+  fi
+  copied+=("${name}")
+  printf '%s\n' "${folder}/${name}"
+  [[ "${DNB_VERBOSE:-}" != 1 ]] || dnb_ui_info "Copied ${file}"
+done
+
+if ((notify)); then
+  body=''
+  ((${#copied[@]} == 0)) || body+="$(printf '%s\n' "${copied[@]}")"$'\n\nRun "remarkable-sync up" to send.\n'
+  ((${#failed[@]} == 0)) || body+="$(printf '%s\n' "${failed[@]}")"
+  # Notifications read Pango markup, so escape the file names.
+  body="${body//&/\&amp;}"
+  body="${body//</\&lt;}"
+  body="${body//>/\&gt;}"
+  title="${#copied[@]} file(s) copied for the reMarkable"
+  ((${#failed[@]} == 0)) || title+=", ${#failed[@]} failed"
+  if ! notify-send --app-name=reMarkable --expire-time=12000 "${title}" "${body}"; then
+    dnb_ui_error 'Could not show the desktop notification.'
+  fi
+fi
+((${#failed[@]} == 0))

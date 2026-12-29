@@ -17,6 +17,12 @@ remarkable-sync backup         # save all documents of the tablet
 
 The tablet goes to sleep after some time. If it does not answer, the command asks if it is on, and tries again after you confirm. Without a terminal, it stops with an error.
 
+## Copy files from the file manager
+
+In GNOME Files, select files and use **Scripts > Send to reMarkable**. The script copies them to `~/Documents/Remarkable`. It does not send them to the tablet; run `remarkable-sync up` for that. The command line version is `send-to-remarkable --file <path>`.
+
+The script accepts PDF, EPUB, Markdown, and `.rmdoc` files. It refuses folders, links, and names that are already in use, also with a different extension. Only the file itself is copied, so images that a Markdown file links to with a relative path are missing in the PDF.
+
 ## Mirror rules
 
 The target side becomes a copy of the source side: missing documents are created, changed documents are replaced, and documents that do not exist on the source side are removed.
@@ -65,6 +71,7 @@ The archive has the internal file layout of the tablet. There is no restore comm
 
 | Path | Purpose |
 | --- | --- |
+| `send-to-remarkable` | Copies files from GNOME Files to the local folder |
 | `src/cli.ts` | Command, preview, and confirmation |
 | `src/plan.ts` | Decides what to do with each document |
 | `src/sync.ts` | Applies a plan and saves the sync state |

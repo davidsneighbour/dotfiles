@@ -18,3 +18,4 @@ dnb_register_completion gdrive-pull
 dnb_register_completion gdrive-push
 dnb_register_completion upgrade
 dnb_register_completion remarkable-sync
+dnb_register_completion send-to-remarkable
