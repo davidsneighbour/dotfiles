@@ -255,3 +255,34 @@ test("a sleeping tablet is told apart from an SSH login problem", () => {
     /cannot log in/,
   );
 });
+
+test("tablet names cannot leave the sync folder", () =>
+  fixture(({ settings, store, sync }) => {
+    const names = [" ..", "..", " . ", "../x", " .hidden", "_annotated"];
+    for (const [index, name] of names.entries()) {
+      const folder = `5555555${index}-5555-4555-8555-555555555555`;
+      const document = `6666666${index}-6666-4666-8666-666666666666`;
+      addItem(store, folder, name, "CollectionType", ROOT);
+      addItem(store, document, name, "DocumentType", folder);
+      writeFileSync(
+        join(store, `${document}.content`),
+        JSON.stringify({ fileType: "pdf" }),
+      );
+      writeFileSync(join(store, `${document}.pdf`), name);
+    }
+    const parent = join(settings.folder, "..");
+    const before = readdirSync(parent).sort();
+    sync("down");
+    assert.deepEqual(
+      readdirSync(parent).sort(),
+      [...before, "state"].sort(),
+      "only the state folder is new",
+    );
+    const files = readdirSync(settings.folder, { recursive: true })
+      .map(String)
+      .filter((name) => name.endsWith(".pdf"));
+    assert.equal(files.length, names.length);
+    assert.ok(files.every((name) => !/(^|\/)\./.test(name)));
+    assert.ok(!existsSync(join(settings.folder, "_annotated")));
+    assert.ok(Object.values(sync("up")).every((type) => type === "same"));
+  }));

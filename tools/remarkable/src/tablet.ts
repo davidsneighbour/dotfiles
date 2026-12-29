@@ -11,7 +11,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
-import { sha256 } from "./local.ts";
+import { ANNOTATED, sha256 } from "./local.ts";
 import type { RemoteDocument, RemoteKind } from "./plan.ts";
 import { must, type RunResult, run, SyncError } from "./run.ts";
 
@@ -148,7 +148,8 @@ export class Tablet {
 
     const folders = new Map([["", root[0]]]);
     const paths = new Map<string, string>();
-    const used = new Set<string>();
+    // The local folder for annotated copies must not mix with a tablet folder.
+    const used = new Set<string>([ANNOTATED]);
     const walk = (parent: string, path: string): void => {
       const children = [...items]
         .filter(([, { metadata }]) => metadata.parent === parent)
@@ -158,8 +159,9 @@ export class Tablet {
         const name =
           metadata.visibleName
             .replace(/[/\p{Cc}]/gu, "_")
-            .replace(/^\./, "_")
-            .trim() || "Untitled";
+            .trim()
+            // After the trim, so that " .." cannot leave the sync folder.
+            .replace(/^\.+/, "_") || "Untitled";
         let key = join(path, name);
         for (let count = 2; used.has(key); count += 1) {
           key = join(path, `${name} (${count})`);
