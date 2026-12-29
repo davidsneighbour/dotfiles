@@ -58,3 +58,4 @@ Mils
 Flathub
 Gotenberg
 Gradia
+reMarkable

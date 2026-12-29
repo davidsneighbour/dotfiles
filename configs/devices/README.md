@@ -12,6 +12,7 @@ Patrick confirmed the following inventory on 19 December 2026. This records the 
 | `dionysus` | Side station and media computer, running Ubuntu 22.04 LTS on an old Mac. Do not upgrade to a later Ubuntu release. |
 | [`hal2025`](hal2025.md) | Pi 5 infrastructure node, Debian 12, 4 GB RAM, NVMe storage. |
 | [`hal2026`](hal2026.md) | Pi 4 in an Argon ONE V2 case, Debian 13, 8 GB RAM, microSD storage. |
+| [`remarkable`](remarkable.md) | reMarkable 2 tablet, SSH over Wi-Fi. Added on 29 December 2026. |
 
 The two Raspberry Pi identities and their hardware were verified on 21 December 2026. Read the [shared Raspberry Pi maintenance guide](raspberry-pi.md) and the relevant machine record before updating either Pi.
 

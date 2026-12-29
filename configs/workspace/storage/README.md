@@ -233,6 +233,18 @@ Do not change the autostart option in the Cryptomator settings. Cryptomator wrot
 
 When a Cryptomator package update changes `/usr/share/applications/org.cryptomator.Cryptomator.desktop`, copy the changes into the repository file and keep the `Exec` line.
 
+### SSH known hosts
+
+`~/.ssh` is in the vault, but `known_hosts` must be outside it. OpenSSH opens the file in read and append mode to save a new host key, and the vault rejects that mode with `Input/output error`. SSH then asks to confirm the same host key at each connection. `ssh-keygen -R` also fails in the vault, because it makes its backup with a hard link.
+
+The `Host *` block in `~/.ssh/config` therefore sets the location:
+
+```sshconfig
+UserKnownHostsFile ~/.local/state/ssh/known_hosts
+```
+
+On a new installation, create the folder before the first connection with `mkdir -p -m 700 ~/.local/state/ssh`. To remove a host key, name the file: `ssh-keygen -f ~/.local/state/ssh/known_hosts -R <host>`. A `known_hosts` file that remains in `~/.ssh` is not used.
+
 ## Vault backup
 
 [`vault-backup.sh`](vault-backup.sh) backs up the **encrypted** vault folder `~/.protected/protected/`, never the decrypted mount, and refuses to read from a FUSE mount. It works the same whether the vault is locked or unlocked:
