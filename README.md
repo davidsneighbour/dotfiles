@@ -39,7 +39,7 @@ The workstation uses GNOME on Wayland. See [GNOME keyboard shortcuts](.agents/re
 
 See the [machine inventory and legacy policy](configs/devices/README.md#machine-inventory) for the current computers, operating system constraints, and retired installation policy.
 
-Use [`/unsplash-wallpaper URL`](.agents/skills/unsplash-wallpaper/SKILL.md) to replace the [desktop wallpaper](configs/workspace/wallpaper/README.md), apply it to GNOME, and commit it.
+Use [`/unsplash-wallpaper URL`](.agents/skills/unsplash-wallpaper/SKILL.md) to replace the [desktop wallpaper](configs/workspace/wallpaper/README.md) and apply it to GNOME. Git ignores the wallpaper.
 
 ## LICENSE
 

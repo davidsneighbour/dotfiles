@@ -200,6 +200,7 @@ Optional: anansi also has Docker Desktop. It was installed from a downloaded pac
 2. Install Dropbox with `sudo apt install nautilus-dropbox`.
 3. Install Sublime Text and Sublime Merge with `bash configs/installs/50-sublime.sh`.
 4. Install Obsidian with `bash configs/installs/50-obsidian.sh`. The script downloads the latest `.deb` package and installs it.
+5. Find a nice wallpaper on [Unsplash](https://unsplash.com/), then run `/unsplash-wallpaper URL centre` in an agent session on the GNOME desktop. Git does not contain the [wallpaper](configs/workspace/wallpaper/README.md), so a new workstation has none.
 
 ## Updates
 

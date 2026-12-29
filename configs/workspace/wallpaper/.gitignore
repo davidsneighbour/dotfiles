@@ -1,4 +1,4 @@
-# Subscription images stay on this individual workstation.
-# The skill explicitly stages verified free photos only.
+# The wallpaper and its details are local state of this workstation.
 current.jpg
 current.jpg.*.tmp
+current.md
