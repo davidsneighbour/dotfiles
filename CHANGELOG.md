@@ -1,5 +1,29 @@
 # Changelog
 
+## [3.14.0](https://github.com/davidsneighbour/dotfiles/compare/v3.13.0...v3.14.0) (2026-12-29)
+
+### Feat
+
+* **tools:** add a file manager script to copy files for the remarkable ([8358575](https://github.com/davidsneighbour/dotfiles/commit/8358575105a2e01ef029f0c78b47d73d3d45abda))
+* **tools:** add remarkable-sync for the tablet transfer folder ([1250099](https://github.com/davidsneighbour/dotfiles/commit/1250099bf53a63c6ac9159daebab272c03dce671))
+* **tools:** convert remarkable handwriting to pdf and add a backup command ([cddada7](https://github.com/davidsneighbour/dotfiles/commit/cddada7eb783494b3a72649fd2b4f85d523a8e5a))
+
+### Fix
+
+* **bashrc:** restore scheduled mailbox monitor ([d7aaf69](https://github.com/davidsneighbour/dotfiles/commit/d7aaf697778f87c9c7befec254e9f064a68c6a76))
+* **tools:** keep remarkable downloads inside the sync folder ([b752fd7](https://github.com/davidsneighbour/dotfiles/commit/b752fd722eabff21037152c85e0a6eeb0c177669))
+* **tools:** refuse links in remarkable document archives ([7982959](https://github.com/davidsneighbour/dotfiles/commit/7982959e5aaa44ce974c199d0cd907a88cfab339))
+
+### Refactor
+
+* **bashrc:** remove the old remarkable transfer helper ([f7ca44d](https://github.com/davidsneighbour/dotfiles/commit/f7ca44dbd2b9a12204b1cf37490806f714e8e423))
+
+### Docs
+
+* **configs:** explain how to find the remarkable ip address ([b9fbebc](https://github.com/davidsneighbour/dotfiles/commit/b9fbebc5bbb4d98d28db941bc9dc653522b292c5))
+* **configs:** record remarkable ssh access and known_hosts location ([c67838a](https://github.com/davidsneighbour/dotfiles/commit/c67838a16cb645839f36165a52367cf4354b1e60))
+* **configs:** record the remarkable dhcp reservation ([1bdc2d8](https://github.com/davidsneighbour/dotfiles/commit/1bdc2d8848e0d480fb1a189f3141c92e3292cbb3))
+
 ## [3.13.0](https://github.com/davidsneighbour/dotfiles/compare/v3.12.1...v3.13.0) (2026-12-28)
 
 ### Feat
