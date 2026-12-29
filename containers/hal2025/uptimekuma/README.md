@@ -10,7 +10,7 @@ Back up the whole directory, including `kuma.db`, any SQLite journal files, `db-
 
 The existing [container backup helper](../../../bashrc/cronjobs/docker-backup.sh) stops each Compose stack, copies its complete directory with `rsync`, and starts it again. It does not exclude Git-ignored files, so ignoring `data/` does not exclude it from this backup. No separate database backup script is needed for that route.
 
-For the existing HAL2025 backup destination, a normal dated copy is stored under `/mnt/storage/Backup/Docker/HAL2025/uptimekuma/YYYYMMDD/data/`. Normal backups rotate according to the helper's retention setting; `--keep` copies are excluded from rotation. The running host's schedule and latest successful backup must be checked before relying on this path. Monitoring pauses while the stack is stopped.
+The scheduled backup does not work at present, because its destination does not exist; see [HAL 2025](../../../configs/devices/hal2025.md#local-paperless-storage). When it works, a normal dated copy is stored under `/mnt/storage/Backup/Docker/HAL2025/uptimekuma/YYYYMMDD/data/`. Normal backups rotate according to the helper's retention setting; `--keep` copies are excluded from rotation. The running host's schedule and latest successful backup must be checked before relying on this path. Monitoring pauses while the stack is stopped.
 
 Keep backup storage access restricted and retain another private copy on a separate device. Check database integrity and test a restore in an isolated instance before treating the backup as recoverable.
 

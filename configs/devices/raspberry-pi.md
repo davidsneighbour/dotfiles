@@ -159,4 +159,4 @@ The two current installations were verified using this digest. Do not blindly up
 
 ## Operating system updates
 
-Verify the device record and free disk space before any package upgrades. Run `sudo apt update` and review `apt list --upgradable` on the target. Install only the intended updates; do not perform a Debian major-release upgrade without a separate decision. HAL 2026 requires interactive sudo. Do not reboot either device or restart its workloads without considering its service role.
+Verify the device record and free disk space before any package upgrades. Run `sudo apt update` and review `apt list --upgradable` on the target. Install only the intended updates; do not perform a Debian major-release upgrade without a separate decision. Both hosts require the sudo password. Do not reboot either device or restart its workloads without considering its service role.

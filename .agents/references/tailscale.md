@@ -31,11 +31,15 @@ The expected access model is a private, encrypted mesh network. Devices connect 
 
 Agents MUST assume devices may be outside the LAN or move between networks. Connectivity must work through Tailscale; do not depend on LAN-only access.
 
+## Access rules
+
+The rules are in the Tailscale admin console. The workstations and both Raspberry Pi hosts have full access. The phone has `tag:phone` and reaches only the web services, without SSH. When you add a service for the phone, add its port to the rules and to their tests.
+
 ## Mobile access
 
 Mobile devices use the Tailscale application. The setup MUST preserve normal phone functionality while allowing infrastructure service access and remote administration.
 
-Use standard SSH over Tailscale unless Tailscale SSH is explicitly confirmed for the task. For workstation-to-Pi or mobile-to-Pi access:
+Use standard SSH over Tailscale unless Tailscale SSH is explicitly confirmed for the task. For workstation-to-Pi access:
 
 ```bash
 ssh hal2025.trout-tortoise.ts.net

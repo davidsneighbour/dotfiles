@@ -211,6 +211,19 @@ findmnt --mountpoint /mnt/storage/Paperless/consume
 
 The final command should show no mount. The underlying local directory is retained. To reinstall or update the units, follow [Anansi setup](#set-up-anansi). If permanently removing the mount, do not leave the Downloads shortcut in use as though it were a live Paperless inbox.
 
+### The server does not start after a restart
+
+`error starting threads: errno 12 (Cannot allocate memory)` in the journal of `nfs-server.service` means that the free kernel memory of the Pi is too fragmented. Stop the remaining threads, compact the memory, and start the server again:
+
+```bash
+sudo rpc.nfsd 0
+sudo sysctl vm.drop_caches=1 vm.compact_memory=1
+sudo systemctl reset-failed nfs-server.service
+sudo systemctl start nfs-server.service
+```
+
+The message `unable to interpret port name n` also appears when the server starts normally.
+
 ## Verification record
 
 On 21 December 2026, HAL2025's legacy mount was disabled, its NFS service restarted successfully and enabled at boot, and the Paperless web server remained healthy. Anansi's installed systemd units were subsequently confirmed to match the repository, the automount was enabled and active, and the live NFSv4.2 mount resolved the Downloads link to the server with UID and GID `1000:1000`. A write test from the restricted agent session was not performed.
