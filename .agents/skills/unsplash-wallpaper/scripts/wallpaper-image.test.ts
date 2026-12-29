@@ -65,6 +65,42 @@ test("position selects the part that a crop keeps", async () => {
   await assert.rejects(brightness("nowhere"));
 });
 
+test("a focus point centres the crop and stays in the image", async () => {
+  // Brightness equals the distance from the start, for both orientations.
+  const ramp = Buffer.from(Array.from({ length: 200 }, (_, index) => index));
+  const strip = (width: number, height: number): Promise<Buffer> =>
+    sharp(ramp, { raw: { width, height, channels: 1 } })
+      .resize(width === 1 ? 40 : width, height === 1 ? 40 : height, {
+        fit: "fill",
+      })
+      .png()
+      .toBuffer();
+  const brightness = async (
+    source: Buffer,
+    position: string,
+  ): Promise<number> => {
+    const output = await renderWallpaper(source, 40, 40, position);
+    return (await sharp(output).stats()).channels[0]?.mean ?? Number.NaN;
+  };
+  const near = (actual: number, expected: number): void =>
+    assert.ok(Math.abs(actual - expected) < 3, `${actual} is not ${expected}`);
+  const wide = await strip(200, 1);
+  const tall = await strip(1, 200);
+  near(await brightness(wide, "30/50"), 60);
+  near(await brightness(wide, "30/0"), 60);
+  near(await brightness(tall, "50/30"), 60);
+  near(await brightness(tall, "50/62.5"), 125);
+  // The crop stops at the edges.
+  near(await brightness(wide, "0/50"), 20);
+  near(await brightness(wide, "100/50"), 180);
+  // Percentages apply to the image as displayed, after EXIF rotation.
+  const rotated = await sharp(wide).withMetadata({ orientation: 6 }).toBuffer();
+  near(await brightness(rotated, "50/30"), 60);
+  for (const invalid of ["101/50", "50/", "/50", "-1/50", "30/50/70", "a/b"]) {
+    await assert.rejects(brightness(wide, invalid), /from 0 to 100/);
+  }
+});
+
 test("rejects invalid sizes and source data", async () => {
   await assert.rejects(
     renderWallpaper(Buffer.alloc(0), 0, 10),

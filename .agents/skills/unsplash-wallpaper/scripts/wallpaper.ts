@@ -22,7 +22,9 @@ Options:
   --width NUMBER   Output width (default: 1920)
   --height NUMBER  Output height (default: 1080)
   --position NAME  Part to keep if the aspect ratio differs: centre, north,
-                   south, east, west, or attention (default: centre)
+                   south, east, west, attention, or a focus point in per
+                   cent from the left and the top, such as 30/50
+                   (default: centre)
   --refresh        Reload current.jpg without encoding it again
   --verbose        Show the output dimensions and file size
 `;

@@ -17,6 +17,9 @@ The invocation accepts an optional crop position, for example `/unsplash-wallpap
 | `north`, `south` | Keeps the top or the bottom. For photos that are taller than the screen ratio, such as 3:2 on a 16:9 screen. |
 | `west`, `east` | Keeps the left or the right side. For photos that are wider than the screen ratio. |
 | `attention` | `sharp` selects the area with the most detail, colour, and skin tones on this workstation. No upload is necessary. |
+| `30/50` | Focus point in per cent: 30% from the left and 50% from the top. The crop is centred on this point and stops at the edges of the photo. Values from 0 to 100, with optional decimals; `50/50` is the centre. |
+
+The crop always keeps the full width or the full height. For a 3:2 photo on a 16:9 screen, only the second value of a focus point has an effect; for a photo that is wider than the screen ratio, only the first.
 
 If Patrick supplies a position, use it. If not, use `centre` for an image that cannot be inspected, such as an Unsplash+ photo, and report how many source pixels the crop removes from each side. Name the alternative positions, so that Patrick can look at the desktop and select one. To change only the crop, run the helper again with the same input and the new position, and update the crop in the wallpaper readme.
 
