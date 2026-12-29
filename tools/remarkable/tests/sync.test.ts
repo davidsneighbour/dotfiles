@@ -8,6 +8,7 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -285,4 +286,24 @@ test("tablet names cannot leave the sync folder", () =>
     assert.ok(files.every((name) => !/(^|\/)\./.test(name)));
     assert.ok(!existsSync(join(settings.folder, "_annotated")));
     assert.ok(Object.values(sync("up")).every((type) => type === "same"));
+  }));
+
+test("an archive with a link is refused before the tablet changes", () =>
+  fixture(({ calls, names, settings, store, sync }) => {
+    const work = join(settings.stateFolder, "work");
+    mkdirSync(work, { recursive: true });
+    writeFileSync(join(work, `${BOOK}.content`), "{}");
+    symlinkSync("/etc/hostname", join(work, `${BOOK}.pdf`));
+    const target = join(settings.folder, "bad.rmdoc");
+    const zip = run("zip", ["-qry", target, "."], { cwd: work });
+    assert.equal(zip.status, 0);
+    assert.throws(() => sync("up"), /link or special file/);
+    assert.equal(calls(), "");
+    assert.deepEqual(names(), []);
+    rmSync(target);
+
+    addNotebook(store, "strokes");
+    symlinkSync("/etc/hostname", join(store, BOOK, "link"));
+    assert.throws(() => sync("down"), /link or special file/);
+    assert.deepEqual(readdirSync(settings.folder), []);
   }));

@@ -16,6 +16,8 @@ import type { RemoteDocument, RemoteKind } from "./plan.ts";
 import { must, type RunResult, run, SyncError } from "./run.ts";
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+/** Name endings of the files that make up a document; "" is its folder. */
+const PARTS = [".content", ".metadata", ".pagedata", ".pdf", ".epub", ""];
 const RECORD = "\u001e";
 const FIELD = "\u001f";
 
@@ -247,7 +249,18 @@ export class Tablet {
       );
       must("tar", ["-xf", "-", "-C", folder], { input: data });
       const target = join(folder, "document.rmdoc");
-      must("zip", ["-qrX", target, ...readdirSync(folder)], { cwd: folder });
+      refuseLinks(folder);
+      const names = PARTS.map((part) => `${id}${part}`);
+      must(
+        "zip",
+        [
+          "-qrXy",
+          target,
+          "--",
+          ...names.filter((name) => existsSync(join(folder, name))),
+        ],
+        { cwd: folder },
+      );
       return readFileSync(target);
     } finally {
       rmSync(folder, { force: true, recursive: true });
@@ -368,6 +381,20 @@ export class Tablet {
   }
 }
 
+/** Stop if an extracted archive has anything but regular files and folders. */
+function refuseLinks(folder: string): void {
+  for (const item of readdirSync(folder, {
+    recursive: true,
+    withFileTypes: true,
+  })) {
+    if (!item.isFile() && !item.isDirectory()) {
+      throw new SyncError(
+        `The document archive contains a link or special file: ${item.name}`,
+      );
+    }
+  }
+}
+
 /** Unpack a `.rmdoc` archive into the stage under a new identifier. */
 function unpack(source: string, stage: string, id: string): void {
   const names = must("unzip", ["-Z1", source]).toString().trim().split("\n");
@@ -379,7 +406,8 @@ function unpack(source: string, stage: string, id: string): void {
   const folder = mkdtempSync(join(tmpdir(), "remarkable-sync-"));
   try {
     must("unzip", ["-q", source, "-d", folder]);
-    for (const extension of [".content", ".pagedata", ".pdf", ".epub", ""]) {
+    refuseLinks(folder);
+    for (const extension of PARTS.filter((part) => part !== ".metadata")) {
       const path = join(folder, `${old}${extension}`);
       if (existsSync(path)) {
         cpSync(path, join(stage, `${id}${extension}`), { recursive: true });
