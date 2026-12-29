@@ -20,6 +20,8 @@ ssh remarkable
 
 The host `remarkable` uses Wi-Fi, and `remarkable2` uses USB. Both are defined in `~/.ssh/conf.d/davidsneighbour` in the vault. If the tablet does not answer, wake it first.
 
+The Wi-Fi address is `192.168.1.23`. If it changes, find the current address on the tablet under Settings > Help > Copyrights and licenses, and update `Hostname` for the host `remarkable` in `~/.ssh/conf.d/davidsneighbour`.
+
 The address stays fixed only if the router (`http://192.168.1.1`) has a DHCP reservation for it. The reservation was not verified. Read the MAC address for the reservation from the tablet:
 
 ```bash
@@ -28,7 +30,7 @@ ssh remarkable cat /sys/class/net/wlan0/address
 
 ## Set up access again
 
-1. Find the current IP address and the SSH password on the tablet: Menu > Settings > Help > Copyright and licenses, below "GPLv3 Compliance".
+1. Find the current IP address and the SSH password on the tablet: Menu > Settings > Help > Copyrights and licenses, below "GPLv3 Compliance".
 2. If port 22 is closed on Wi-Fi, connect USB and run `ssh remarkable2 rm-ssh-over-wlan on`. According to the [reMarkable guide](https://remarkable.guide/guide/access/ssh.html), this setting survives system updates.
 3. Install the key with `ssh-copy-id -i ~/.ssh/id_ed25519.pub remarkable`.
 
