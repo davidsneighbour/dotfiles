@@ -35,6 +35,11 @@ fail() {
   exit "${1}"
 }
 
+# A pasted newline or escape character could run a command in a terminal.
+refuse_control() {
+  [[ "${1}" != *[[:cntrl:]]* ]] || fail 2 'The path contains control characters.'
+}
+
 paths=()
 verbose=0
 while (($#)); do
@@ -42,7 +47,9 @@ while (($#)); do
     --path)
       (($# >= 2)) && [[ -n "${2}" ]] || fail 2 '--path requires a value.'
       [[ -e "${2}" || -L "${2}" ]] || fail 2 "Not found: ${2}"
+      refuse_control "${2}"
       path="$(realpath --no-symlinks -- "${2}")" || fail 2 "Cannot resolve: ${2}"
+      refuse_control "${path}"
       paths+=("${path}")
       shift 2
       ;;
@@ -66,13 +73,18 @@ done
 if ((${#paths[@]})); then
   text="$(printf '%s\n' "${paths[@]}")"
 elif [[ -n "${NAUTILUS_SCRIPT_SELECTED_FILE_PATHS:-}" ]]; then
-  # Already absolute, with one path on each line.
+  # Already absolute, with one path on each line. A newline in a name looks like
+  # a separator here, but the URIs encode it.
+  [[ ! "${NAUTILUS_SCRIPT_SELECTED_URIS:-}" =~ %([01][0-9A-Fa-f]|7[Ff]) ]] ||
+    fail 2 'The path contains control characters.'
   text="${NAUTILUS_SCRIPT_SELECTED_FILE_PATHS%$'\n'}"
+  refuse_control "${text//$'\n'/}"
 elif [[ -n "${NAUTILUS_SCRIPT_SELECTED_URIS:-}" ]]; then
   fail 2 'The selected item is not on a local file system.'
 elif [[ "${NAUTILUS_SCRIPT_CURRENT_URI:-}" == file://* ]]; then
   # GNOME Files starts scripts in the displayed folder.
   text="${PWD}"
+  refuse_control "${text}"
 elif [[ -n "${NAUTILUS_SCRIPT_CURRENT_URI+set}" ]]; then
   fail 2 'This location is not a local folder.'
 else

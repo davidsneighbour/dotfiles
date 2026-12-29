@@ -43,4 +43,14 @@ expect "${work}"
 refuse env NAUTILUS_SCRIPT_SELECTED_URIS=$'sftp://host/file\n' "${TOOL}" file
 [[ -s "${work}/notification" ]]
 refuse env NAUTILUS_SCRIPT_CURRENT_URI=trash:/// "${TOOL}"
+
+# Control characters in names must not reach the clipboard.
+bad="${work}/bad"$'\n'"name"
+mkdir "${bad}"
+refuse "${TOOL}" --path "${bad}"
+refuse env NAUTILUS_SCRIPT_SELECTED_FILE_PATHS="${bad}"$'\n' \
+  NAUTILUS_SCRIPT_SELECTED_URIS="file://${work}/bad%0Aname"$'\n' "${TOOL}" bad
+refuse env NAUTILUS_SCRIPT_SELECTED_FILE_PATHS="${work}/"$'a\rb\n' "${TOOL}" x
+cd "${bad}"
+refuse "${TOOL}"
 printf 'Path from root tests passed.\n'

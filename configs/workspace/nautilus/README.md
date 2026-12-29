@@ -23,7 +23,7 @@ configs/workspace/nautilus/open-terminal-here --path ~/Downloads
 
 ## Path from root
 
-The script copies the full path, for example `/home/patrick/Downloads/file.pdf`, with `wl-copy` from the `wl-clipboard` package. If more than one item is selected, each path is on its own line. If nothing is selected, the script copies the path of the displayed folder. It does not resolve symbolic links or add a final newline. Remote locations without a local path cause an error notification.
+The script copies the full path, for example `/home/patrick/Downloads/file.pdf`, with `wl-copy` from the `wl-clipboard` package. If more than one item is selected, each path is on its own line. If nothing is selected, the script copies the path of the displayed folder. It does not resolve symbolic links or add a final newline. Remote locations without a local path cause an error notification. Names that contain control characters, such as a newline, are also refused, because a paste into a terminal could run them as a command.
 
 You can also run it from the command line.
 
