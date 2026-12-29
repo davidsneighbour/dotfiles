@@ -11,6 +11,6 @@
         ${HOME}/.dotfiles/bashrc/helpers/dnb-log --slug mailbox-monitor --run -- ${HOME}/.dotfiles/bashrc/helpers/mailbox-monitor/run-mailbox-monitor.sh --env-file "${HOME}/.dotfiles/bashrc/helpers/mailbox-monitor/.env"
     - id: mailbox-monitor-startup
       cron: "@reboot"
-      comment: check Pair mailbox quotas 90 seconds after boot
+      comment: check Pair mailbox quotas five minutes after boot
       command: >-
-        sleep 90; ${HOME}/.dotfiles/bashrc/helpers/dnb-log --slug mailbox-monitor --run -- ${HOME}/.dotfiles/bashrc/helpers/mailbox-monitor/run-mailbox-monitor.sh --env-file "${HOME}/.dotfiles/bashrc/helpers/mailbox-monitor/.env"
+        sleep 300; ${HOME}/.dotfiles/bashrc/helpers/dnb-log --slug mailbox-monitor --run -- ${HOME}/.dotfiles/bashrc/helpers/mailbox-monitor/run-mailbox-monitor.sh --env-file "${HOME}/.dotfiles/bashrc/helpers/mailbox-monitor/.env" --wait 1800

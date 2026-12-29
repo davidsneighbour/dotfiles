@@ -41,13 +41,15 @@ The monitor has no npm dependencies. It needs Node and the `ssh` client. The wra
 ./run-mailbox-monitor.sh --env-file .env
 ```
 
-The cron profile [`cron.yaml`](cron.yaml) runs the monitor every eight hours (00:00, 08:00, and 16:00) and 90 seconds after boot. The output goes to the daily log in `~/.logs`. The main Dotbot profile includes it (see [`includes.yaml`](../../../configs/dotbot/includes.yaml)). To install only these two cron entries, run this from the repository root:
+The cron profile [`cron.yaml`](cron.yaml) runs the monitor every eight hours (00:00, 08:00, and 16:00) and five minutes after boot. The output goes to the daily log in `~/.logs`. The main Dotbot profile includes it (see [`includes.yaml`](../../../configs/dotbot/includes.yaml)). To install only these two cron entries, run this from the repository root:
 
 ```bash
 dotbot --base-directory "$PWD" --config-file bashrc/helpers/mailbox-monitor/cron.yaml
 ```
 
 If cron runs without your SSH agent, the key file given in `MAILBOX_MONITOR_SSH_KEY` is used directly.
+
+The SSH key is in the Cryptomator vault `protected`, which is unlocked only after login. The startup job therefore uses `--wait 1800`: it waits up to 30 minutes until the key is readable and the SSH port of the mail server accepts connections. If the key is still not readable, the check is skipped with a warning in the daily log and without a Discord message. If only the server is unreachable, the monitor runs and reports the failure. The eight-hour job does not wait.
 
 ## Reports and failures
 

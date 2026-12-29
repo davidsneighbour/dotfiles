@@ -27,6 +27,9 @@ Operational instructions are in [README.md](README.md).
 
 * `show_help` — prints wrapper options.
 * `load_env` — sources the selected private configuration file.
+* `ssh_key_readable`: tests whether the SSH key can be read.
+* `ssh_server_reachable`: tests whether the SSH port accepts connections.
+* `wait_for_access`: waits for the SSH key and the mail server (`--wait`).
 * `run_monitor` — runs Node in the configured directory.
 * `main` — parses wrapper arguments and starts the monitor.
 
