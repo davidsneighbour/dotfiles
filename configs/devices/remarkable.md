@@ -1,6 +1,6 @@
 # reMarkable 2
 
-SSH access over Wi-Fi was set up and verified from Anansi on 29 December 2026. The sync and conversion tools are not rebuilt yet; treat the [existing transfer helper](../../bashrc/helpers/remarkable/README.md) as a draft.
+SSH access over Wi-Fi was set up and verified from Anansi on 29 December 2026. Use [`remarkable-sync`](../../tools/remarkable/README.md) to sync the `Transfer` folder.
 
 | Property | Observed value |
 | --- | --- |

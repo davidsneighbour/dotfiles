@@ -1,0 +1,29 @@
+#!/bin/bash
+#
+# remarkable-sync - sync the Transfer folder of the reMarkable tablet.
+#
+# Runs `tools/remarkable/src/cli.ts`.
+
+set -Eeuo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" >/dev/null && pwd)"
+DOTFILES_ROOT="$(cd "${SCRIPT_DIR}/.." >/dev/null && pwd)"
+TARGET="${DOTFILES_ROOT}/tools/remarkable/src/cli.ts"
+
+if [[ ${#} -eq 0 ]]; then
+  set -- --help
+fi
+
+if [[ ! -f "${TARGET}" || ! -r "${TARGET}" ]]; then
+  printf 'Error: target script is missing or unreadable: %s\n' "${TARGET}" >&2
+  printf 'Usage: %s <command> [options]\nRun with --help after restoring the target script.\n' "${0##*/}" >&2
+  exit 1
+fi
+
+if ! command -v node >/dev/null 2>&1; then
+  printf 'Error: node is not on PATH; load the configured Node environment and retry.\n' >&2
+  printf 'Usage: %s <command> [options]\nRun with --help once Node is available.\n' "${0##*/}" >&2
+  exit 1
+fi
+
+exec node "${TARGET}" "$@"
