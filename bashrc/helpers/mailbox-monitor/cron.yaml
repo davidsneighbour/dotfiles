@@ -1,0 +1,16 @@
+---
+# Pair mailbox quota monitor; preserves unrelated cron entries.
+- plugins:
+    - configs/dotbot/plugins/crontab.py
+
+- crontab:
+    - id: mailbox-monitor-periodic
+      cron: "0 */8 * * *"
+      comment: check Pair mailbox quotas every eight hours
+      command: >-
+        ${HOME}/.dotfiles/bashrc/helpers/dnb-log --slug mailbox-monitor --run -- ${HOME}/.dotfiles/bashrc/helpers/mailbox-monitor/run-mailbox-monitor.sh --env-file "${HOME}/.dotfiles/bashrc/helpers/mailbox-monitor/.env"
+    - id: mailbox-monitor-startup
+      cron: "@reboot"
+      comment: check Pair mailbox quotas 90 seconds after boot
+      command: >-
+        sleep 90; ${HOME}/.dotfiles/bashrc/helpers/dnb-log --slug mailbox-monitor --run -- ${HOME}/.dotfiles/bashrc/helpers/mailbox-monitor/run-mailbox-monitor.sh --env-file "${HOME}/.dotfiles/bashrc/helpers/mailbox-monitor/.env"

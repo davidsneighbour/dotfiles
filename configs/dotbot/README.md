@@ -31,4 +31,6 @@ The main profile also includes the [msgvault cron profile](../../tools/msgvault/
 
 It also includes the [Google Drive sync cron profile](../workspace/storage/cron.yaml), which syncs Google Drive down to the Storage drive every six hours and five minutes after boot.
 
+It also includes the [mailbox monitor cron profile](../../bashrc/helpers/mailbox-monitor/cron.yaml), which checks the Pair mailbox quotas every eight hours and 90 seconds after boot.
+
 The local cron plugin supports managed entries with stable IDs. Validate changes with `npm run test:dotbot-crontab`; this test does not alter the installed cron jobs.

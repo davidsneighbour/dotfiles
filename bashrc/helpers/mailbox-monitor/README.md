@@ -41,10 +41,10 @@ The monitor has no npm dependencies. It needs Node and the `ssh` client. The wra
 ./run-mailbox-monitor.sh --env-file .env
 ```
 
-Example daily run at 07:15 in cron's configured timezone:
+The cron profile [`cron.yaml`](cron.yaml) runs the monitor every eight hours (00:00, 08:00, and 16:00) and 90 seconds after boot. The output goes to the daily log in `~/.logs`. The main Dotbot profile includes it (see [`includes.yaml`](../../../configs/dotbot/includes.yaml)). To install only these two cron entries, run this from the repository root:
 
-```cron
-15 7 * * * /bin/bash -c 'umask 077; exec "$HOME/.dotfiles/bashrc/helpers/dnb-log" --slug mailbox-monitor --run -- "$HOME/.dotfiles/bashrc/helpers/mailbox-monitor/run-mailbox-monitor.sh" --env-file "$HOME/.dotfiles/bashrc/helpers/mailbox-monitor/.env'
+```bash
+dotbot --base-directory "$PWD" --config-file bashrc/helpers/mailbox-monitor/cron.yaml
 ```
 
 If cron runs without your SSH agent, the key file given in `MAILBOX_MONITOR_SSH_KEY` is used directly.
