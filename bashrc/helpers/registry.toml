@@ -7,6 +7,5 @@ paths=[
     "logs",
     "obsidian",
     "packages",
-    "remarkable",
     "workspace",
 ]

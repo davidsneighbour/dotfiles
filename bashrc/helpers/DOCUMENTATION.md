@@ -23,7 +23,6 @@ Bash helpers are standalone helper commands unless noted otherwise. Several Type
 * [`logs/`](./logs/DOCUMENTATION.md)
 * [`mailbox-monitor/`](./mailbox-monitor/README.md)
 * `packages/`
-* [`remarkable/`](./remarkable/DOCUMENTATION.md)
 * [`tests/`](#tests)
 
 ## Top-level helper files
@@ -550,13 +549,6 @@ See `packages/DOCUMENTATION.md`.
 
 * `packages/README.md`: Existing guide for package archive helper configuration.
 * `packages/create.sh`: Creates zip archives from line-oriented `[packages.NAME]` TOML sections.
-
-### `remarkable/`
-
-See [`remarkable/DOCUMENTATION.md`](./remarkable/DOCUMENTATION.md).
-
-* `remarkable/README.md`: Existing user guide for reMarkable transfers.
-* `remarkable/transfer.ts`: Transfers PDF/EPUB files to/from a reMarkable tablet and supports raw rsync backups.
 
 ### `tests/`
 
