@@ -22,7 +22,7 @@ The host `remarkable` uses Wi-Fi, and `remarkable2` uses USB. Both are defined i
 
 The Wi-Fi address is `192.168.1.23`. If it changes, find the current address on the tablet under Settings > Help > Copyrights and licenses, and update `Hostname` for the host `remarkable` in `~/.ssh/conf.d/davidsneighbour`.
 
-The address stays fixed only if the router (`http://192.168.1.1`) has a DHCP reservation for it. The reservation was not verified. Read the MAC address for the reservation from the tablet:
+Patrick confirmed on 29 December 2026 that the router (`http://192.168.1.1`) has a DHCP reservation for this address. Only the router can show the reservation. To set it again, read the MAC address from the tablet:
 
 ```bash
 ssh remarkable cat /sys/class/net/wlan0/address
