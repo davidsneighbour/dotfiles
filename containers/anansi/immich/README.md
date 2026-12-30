@@ -91,3 +91,5 @@ curl --fail http://127.0.0.1:3090/api/server/ping
 ## Backup
 
 Back up `/mnt/storage/Pictures` and the database together. `bashrc/cronjobs/docker-backup.sh` copies this folder, including the database, but not `/mnt/storage/Pictures`.
+
+Immich dumps its database to `/mnt/storage/Pictures/backups` every day at 12:00 and keeps the last 14 dumps. The Immich default is 02:00, but this machine is usually off at that time, and Immich does not make up for a missed run. The schedule is stored in the Immich database, not in this repository. After a new installation, set the cron expression to `0 12 * * *` in the backup settings of the Immich administration page.
