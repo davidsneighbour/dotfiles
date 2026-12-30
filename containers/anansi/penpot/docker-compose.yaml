@@ -26,7 +26,7 @@ networks:
 services:
   penpot-frontend:
     # secretlint-disable-next-line @secretlint/secretlint-rule-secp256k1-privatekey
-    image: penpotapp/frontend:2.20@sha256:5b4669098f62e3d4dffc1fb692322bb3a2e9ba2c9c8f314ae093e45841e2306e
+    image: penpotapp/frontend:2.20@sha256:abd8ecadae9cb2b57c774fb05ab0afed2dc06ee3a0556783bfdab78f4d82b295
     container_name: penpot-frontend
     restart: unless-stopped
     ports:
