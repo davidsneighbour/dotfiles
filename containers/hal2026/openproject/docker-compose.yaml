@@ -154,7 +154,7 @@ services:
 
   hocuspocus:
     # secretlint-disable-next-line @secretlint/secretlint-rule-secp256k1-privatekey
-    image: openproject/hocuspocus:17.9.12@sha256:cc8ae5cae9493ae7e65a36bf179fed9c64c26392024a6adff4befd2faf1c92c1
+    image: openproject/hocuspocus:18.0.3@sha256:6dda833b3f89a1144a16ca1ae3039a56fea125d44f898fa6e7ef460212af394f
     <<: *restart_policy
     environment:
       SECRET: ${COLLABORATIVE_SERVER_SECRET:?Set COLLABORATIVE_SERVER_SECRET in .env}
