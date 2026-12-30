@@ -74,7 +74,7 @@ services:
 
   penpot-mcp:
     # secretlint-disable-next-line @secretlint/secretlint-rule-secp256k1-privatekey
-    image: penpotapp/mcp:2.20@sha256:b47fb79fb8db9c2a15a4be6325a758f9d0c0ea6683967c73229266ba37b75f55
+    image: penpotapp/mcp:2.20@sha256:68b8401aee51d8dc91a6060cc6553fef6fe7bee9425e6b852f60440f51c5bd61
     container_name: penpot-mcp
     restart: unless-stopped
     networks:
