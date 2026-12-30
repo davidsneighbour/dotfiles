@@ -3,6 +3,7 @@
 Small, self-contained utilities that are part of the workstation environment
 but do not justify separate repositories.
 
+* `dmarcery/`: Import DMARC reports from Gmail on a schedule and post a summary to Discord.
 * `git-collection/` — Collect Git commit information in a database.
 * `google-alerts-manager/` — Import Google Alerts from Google Takeout and plan alert changes offline; private data stays in its ignored `data/` folder.
 * `msgvault/`: Sync and back up a msgvault mailbox archive.

@@ -15,5 +15,6 @@ config.yaml:
   - ${HOME}/.dotfiles/tools/msgvault/cron.yaml
   - ${HOME}/.dotfiles/configs/workspace/storage/cron.yaml
   - ${HOME}/.dotfiles/bashrc/helpers/mailbox-monitor/cron.yaml
+  - ${HOME}/.dotfiles/tools/dmarcery/cron.yaml
   - config.protected.yaml
   - config.ai.yaml

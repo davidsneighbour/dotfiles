@@ -1,0 +1,16 @@
+---
+# Apply only the DMARC import jobs; preserve unrelated cron entries.
+- plugins:
+    - configs/dotbot/plugins/crontab.py
+
+- crontab:
+    - id: dmarcery-import-startup
+      cron: "@reboot"
+      comment: import DMARC reports from Gmail two minutes after boot
+      command: >-
+        sleep 120; ${HOME}/.dotfiles/bashrc/helpers/dnb-log --slug dmarcery/import --run -- ${HOME}/.dotfiles/tools/dmarcery/import.sh --run --wait 1800
+    - id: dmarcery-import-periodic
+      cron: "0 */12 * * *"
+      comment: import DMARC reports from Gmail every twelve hours
+      command: >-
+        ${HOME}/.dotfiles/bashrc/helpers/dnb-log --slug dmarcery/import --run -- ${HOME}/.dotfiles/tools/dmarcery/import.sh --run

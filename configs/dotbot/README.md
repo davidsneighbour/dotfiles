@@ -33,4 +33,6 @@ It also includes the [Google Drive sync cron profile](../workspace/storage/cron.
 
 It also includes the [mailbox monitor cron profile](../../bashrc/helpers/mailbox-monitor/cron.yaml), which checks the Pair mailbox quotas every eight hours and five minutes after boot.
 
+It also includes the [DMARC import cron profile](../../tools/dmarcery/cron.yaml), which imports DMARC reports from Gmail every twelve hours and two minutes after boot.
+
 The local cron plugin supports managed entries with stable IDs. Validate changes with `npm run test:dotbot-crontab`; this test does not alter the installed cron jobs.
